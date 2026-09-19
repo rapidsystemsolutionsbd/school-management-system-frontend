@@ -52,8 +52,6 @@ export interface ClientPaginationConfig {
     mode: "client";
 
     pageSize?: number;
-
-    pageSizeOptions?: number[];
 }
 
 export interface ServerPaginationConfig {
@@ -64,8 +62,6 @@ export interface ServerPaginationConfig {
     pageSize: number;
 
     total: number;
-
-    pageSizeOptions?: number[];
 
     onPageChange: (page: number) => void;
 
@@ -101,6 +97,7 @@ export interface DataTableProps<
 
     pagination?: TablePaginationConfig;
 }
+
 
 /* =========================
    DataTable
@@ -578,9 +575,6 @@ export function DataTable<
                     page={activePage}
                     totalItems={totalItems}
                     pageSize={activePageSize}
-                    pageSizeOptions={
-                        pagination.pageSizeOptions
-                    }
                     onPageChange={
                         handlePageChange
                     }

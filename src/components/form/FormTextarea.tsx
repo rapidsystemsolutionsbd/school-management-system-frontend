@@ -9,9 +9,9 @@ import {
 
 import { cn } from "@/lib/utils";
 
-export interface FormFieldProps<T extends FieldValues>
+export interface FormTextareaProps<T extends FieldValues>
     extends Omit<
-        React.InputHTMLAttributes<HTMLInputElement>,
+        React.TextareaHTMLAttributes<HTMLTextAreaElement>,
         "name"
     > {
     name: Path<T>;
@@ -20,14 +20,14 @@ export interface FormFieldProps<T extends FieldValues>
     helperText?: string;
 }
 
-export function FormField<T extends FieldValues>({
+export function FormTextarea<T extends FieldValues>({
     name,
     label,
     required = false,
     helperText,
     className,
     ...props
-}: FormFieldProps<T>) {
+}: FormTextareaProps<T>) {
     const {
         register,
         formState: { errors },
@@ -35,34 +35,29 @@ export function FormField<T extends FieldValues>({
 
     const error = errors[name];
 
-    const errorMessage =
-        error?.message?.toString();
+    const errorMessage = error?.message?.toString();
 
     return (
         <div className="w-full">
             <div className="relative">
-                <input
+                <textarea
                     id={name}
                     placeholder=" "
                     {...register(name)}
                     {...props}
                     className={cn(
-                        "peer w-full rounded-md border",
+                        "peer w-full min-h-25 rounded-md border",
                         "border-input bg-background",
-                        "px-3 pt-3 pb-2",
+                        "px-3 pt-4 pb-2",
                         "text-sm text-foreground",
                         "outline-none",
+                        "resize-y",
                         "transition-all duration-200",
-
                         "focus:border-primary",
-                        // "focus:ring-2 focus:ring-ring/20",
-
                         errorMessage &&
                         "border-danger focus:border-danger",
-
                         "disabled:cursor-not-allowed",
                         "disabled:opacity-50",
-
                         className
                     )}
                 />
@@ -71,21 +66,16 @@ export function FormField<T extends FieldValues>({
                     htmlFor={name}
                     className={cn(
                         "pointer-events-none absolute",
-                        "left-3 top-1/2",
-                        "-translate-y-1/2",
+                        "left-3 top-4",
                         "bg-background px-1",
                         "text-sm text-muted",
                         "transition-all duration-200",
 
-                        // Focus হলে উপরে যাবে
                         "peer-focus:top-0",
-                        "peer-focus:-translate-y-1/2",
                         "peer-focus:text-xs",
                         "peer-focus:text-primary",
 
-                        // Value থাকলেও উপরে থাকবে
                         "peer-[:not(:placeholder-shown)]:top-0",
-                        "peer-[:not(:placeholder-shown)]:-translate-y-1/2",
                         "peer-[:not(:placeholder-shown)]:text-xs",
 
                         errorMessage &&
