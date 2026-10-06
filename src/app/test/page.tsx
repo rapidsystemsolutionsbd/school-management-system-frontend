@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+import { useForm } from "react-hook-form";
+
 import { z } from "zod";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -11,7 +13,6 @@ import {
 } from "@/components/common/buttons";
 
 import {
-  Form,
   FormCheckbox,
   FormField,
   FormFile,
@@ -260,7 +261,7 @@ export default function Home() {
           </h2>
 
           <div className="max-w-xl rounded-lg border border-border bg-card p-6">
-            <Form<LoginFormValues>
+            <form
               onSubmit={
                 handleSubmit
               }
@@ -357,7 +358,7 @@ export default function Home() {
                   Reset
                 </Button>
               </div>
-            </Form>
+            </form>
           </div>
         </section>
 

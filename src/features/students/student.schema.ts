@@ -186,6 +186,9 @@ export const studentAdmissionSchema = z.object({
     presentUpazila: z
         .string()
         .min(1, "Upazila is required"),
+    presentUnion: z
+        .string()
+        .min(1, "Union is required"),
 
     presentPostOffice: z
         .string()
@@ -216,6 +219,10 @@ export const studentAdmissionSchema = z.object({
     permanentUpazila: z
         .string()
         .min(1, "Upazila is required"),
+
+    permanentUnion: z
+        .string()
+        .min(1, "Union is required"),
 
     permanentPostOffice: z
         .string()

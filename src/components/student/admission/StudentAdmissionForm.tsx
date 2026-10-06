@@ -27,13 +27,6 @@ import {
     GuardianInfo,
 } from "./GuardianInfo";
 
-// import {
-//     AddressInfo,
-// } from "./AddressInfo";
-
-import {
-    studentAdmissionSchema,
-} from "@/features/students/student.schema";
 
 import type {
     StudentAdmissionFormValues,
@@ -162,6 +155,7 @@ const defaultValues: StudentAdmissionFormValues = {
     presentDivision: "",
     presentDistrict: "",
     presentUpazila: "",
+    presentUnion: "",
     presentPostOffice: "",
     presentVillageRoad: "",
     presentHouseNo: "",
@@ -171,6 +165,7 @@ const defaultValues: StudentAdmissionFormValues = {
     permanentDivision: "",
     permanentDistrict: "",
     permanentUpazila: "",
+    permanentUnion: "",
     permanentPostOffice: "",
     permanentVillageRoad: "",
     permanentHouseNo: "",

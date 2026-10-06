@@ -3,41 +3,30 @@
 import * as React from "react";
 import {
     FormProvider,
-    useForm,
-    type DefaultValues,
     type FieldValues,
-    type SubmitHandler,
-    type UseFormProps,
+    type UseFormReturn,
 } from "react-hook-form";
 
-interface FormProps<T extends FieldValues>
+export interface FormProps<T extends FieldValues>
     extends Omit<
         React.FormHTMLAttributes<HTMLFormElement>,
         "onSubmit"
     > {
-    defaultValues?: DefaultValues<T>;
-    onSubmit: SubmitHandler<T>;
-    children: React.ReactNode;
-    options?: UseFormProps<T>;
+    form: UseFormReturn<T>;
+    onSubmit: (data: T) => void | Promise<void>;
 }
 
 export function Form<T extends FieldValues>({
-    defaultValues,
+    form,
     onSubmit,
     children,
-    options,
     ...props
 }: FormProps<T>) {
-    const methods = useForm<T>({
-        defaultValues,
-        ...options,
-    });
-
     return (
-        <FormProvider {...methods}>
+        <FormProvider {...form}>
             <form
                 {...props}
-                onSubmit={methods.handleSubmit(onSubmit)}
+                onSubmit={form.handleSubmit(onSubmit)}
             >
                 {children}
             </form>

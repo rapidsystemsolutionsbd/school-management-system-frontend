@@ -3,6 +3,7 @@
 import * as React from "react";
 import {
     useFormContext,
+    useWatch,
     type FieldValues,
     type Path,
 } from "react-hook-form";
@@ -18,6 +19,7 @@ export interface FormFieldProps<T extends FieldValues>
     label: string;
     required?: boolean;
     helperText?: string;
+    placeholder?: string
 }
 
 export function FormField<T extends FieldValues>({
@@ -26,6 +28,7 @@ export function FormField<T extends FieldValues>({
     required = false,
     helperText,
     className,
+    placeholder,
     ...props
 }: FormFieldProps<T>) {
     const {
@@ -33,17 +36,24 @@ export function FormField<T extends FieldValues>({
         formState: { errors },
     } = useFormContext<T>();
 
+    const value = useWatch({
+        name,
+    });
+
     const error = errors[name];
 
-    const errorMessage =
-        error?.message?.toString();
+    const errorMessage = error?.message?.toString();
+
+    const isFilled =
+        value !== undefined &&
+        value !== null &&
+        String(value).trim() !== "";
 
     return (
         <div className="w-full">
             <div className="relative">
                 <input
                     id={name}
-                    placeholder=" "
                     {...register(name)}
                     {...props}
                     className={cn(
@@ -54,10 +64,11 @@ export function FormField<T extends FieldValues>({
                         "outline-none",
                         "transition-all duration-200",
                         "focus:border-primary",
-                        errorMessage && "border-danger focus:border-danger",
+                        errorMessage &&
+                        "border-danger focus:border-danger",
                         "disabled:cursor-not-allowed",
                         "disabled:opacity-50",
-                        className
+                        className,
                     )}
                 />
 
@@ -71,19 +82,26 @@ export function FormField<T extends FieldValues>({
                         "text-sm text-muted",
                         "transition-all duration-200",
 
-                        // Focus হলে উপরে যাবে
+                        // Focus
                         "peer-focus:top-0",
                         "peer-focus:-translate-y-1/2",
                         "peer-focus:text-xs",
                         "peer-focus:text-primary",
 
-                        // Value থাকলেও উপরে থাকবে
-                        "peer-[:not(:placeholder-shown)]:top-0",
-                        "peer-[:not(:placeholder-shown)]:-translate-y-1/2",
-                        "peer-[:not(:placeholder-shown)]:text-xs",
+                        // Existing value / Edit mode
+                        isFilled && [
+                            "top-0",
+                            "-translate-y-1/2",
+                            "text-xs",
+                        ],
+
+                        // Error
+                        errorMessage &&
+                        "peer-focus:text-danger",
 
                         errorMessage &&
-                        "peer-focus:text-danger"
+                        isFilled &&
+                        "text-danger",
                     )}
                 >
                     {label}

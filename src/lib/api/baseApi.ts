@@ -15,5 +15,6 @@ export const baseApi = createApi({
         "Teacher",
         "Class",
         "Attendance",
+        "Role"
     ],
 });
