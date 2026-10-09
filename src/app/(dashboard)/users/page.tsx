@@ -1,37 +1,23 @@
-
 "use client";
 
-import {
-    Building2,
-    Mail,
-    ShieldCheck,
-    UserPlus,
-    Users,
-    X,
-} from "lucide-react";
+import { Building2, Mail, ShieldCheck, UserPlus, Users, X } from "lucide-react";
 
 import { useState } from "react";
 
 import { Button } from "@/components/common/buttons";
 
-import {
-    DataTable,
-    TableColumn,
-} from "@/components/common/tables";
+import { DataTable, TableColumn } from "@/components/common/tables";
 
 import { cn } from "@/lib/utils";
 
 import AddUser from "./AddUser";
 
-import type {
-    IUser,
-} from "./user.types";
+import type { IUser } from "./user.types";
 
 const users: IUser[] = [
     {
         id: "9f8e7d6c-5b4a-4321-9b8a-0c1d2e3f4a5b",
-        tenantId:
-            "e7a1f3c2-4d5b-4f2a-9c6d-1a2b3c4d5e6f",
+        tenantId: "e7a1f3c2-4d5b-4f2a-9c6d-1a2b3c4d5e6f",
         username: "jdoe",
         email: "jdoe@acme.edu",
         firstName: "John",
@@ -47,8 +33,7 @@ const users: IUser[] = [
     },
     {
         id: "a1b2c3d4-e5f6-4789-8a0b-1c2d3e4f5a6b",
-        tenantId:
-            "b2c3d4e5-6f78-4a9b-8c7d-0e1f2a3b4c5d",
+        tenantId: "b2c3d4e5-6f78-4a9b-8c7d-0e1f2a3b4c5d",
         username: "jsmith",
         email: "jsmith@contoso.edu",
         firstName: "Jane",
@@ -64,8 +49,7 @@ const users: IUser[] = [
     },
     {
         id: "c1d2e3f4-a5b6-4789-0c1d-2e3f4a5b6c7d",
-        tenantId:
-            "b2c3d4e5-6f78-4a9b-8c7d-0e1f2a3b4c5d",
+        tenantId: "b2c3d4e5-6f78-4a9b-8c7d-0e1f2a3b4c5d",
         username: "admin",
         email: "admin@contoso.edu",
         firstName: "System",
@@ -82,14 +66,11 @@ const users: IUser[] = [
 ];
 
 export default function UsersPage() {
-    const [openModal, setOpenModal] =
-        useState(false);
+    const [openModal, setOpenModal] = useState(false);
 
-    const [selectedUser, setSelectedUser] =
-        useState<IUser | null>(null);
+    const [selectedUser, setSelectedUser] = useState<IUser | null>(null);
 
-    const [viewOpen, setViewOpen] =
-        useState(false);
+    const [viewOpen, setViewOpen] = useState(false);
 
     const handleCreate = () => {
         setSelectedUser(null);
@@ -123,39 +104,16 @@ export default function UsersPage() {
             className: "min-w-[240px]",
             render: (value, row) => (
                 <div className="flex items-center gap-3">
-                    <div
-                        className="
-                            flex size-10 shrink-0
-                            items-center justify-center
-                            rounded-xl
-                            bg-primary-50
-                            text-primary
-                        "
-                    >
+                    <div className="bg-primary-50 text-primary flex size-10 shrink-0 items-center justify-center rounded-xl">
                         <UserPlus className="size-5" />
                     </div>
 
                     <div className="min-w-0">
-                        <p
-                            className="
-                                truncate
-                                font-semibold
-                                text-foreground
-                            "
-                        >
-                            {row.firstName}{" "}
-                            {row.lastName}
+                        <p className="text-foreground truncate font-semibold">
+                            {row.firstName} {row.lastName}
                         </p>
 
-                        <p
-                            className="
-                                truncate
-                                text-xs
-                                text-muted
-                            "
-                        >
-                            @{row.username}
-                        </p>
+                        <p className="text-muted truncate text-xs">@{row.username}</p>
                     </div>
                 </div>
             ),
@@ -167,11 +125,9 @@ export default function UsersPage() {
             className: "min-w-[220px]",
             render: (value) => (
                 <div className="flex items-center gap-2">
-                    <Mail className="size-4 text-muted" />
+                    <Mail className="text-muted size-4" />
 
-                    <span className="text-sm text-foreground">
-                        {String(value)}
-                    </span>
+                    <span className="text-foreground text-sm">{String(value)}</span>
                 </div>
             ),
         },
@@ -182,17 +138,9 @@ export default function UsersPage() {
             className: "min-w-[220px]",
             render: (value) => (
                 <div className="flex items-center gap-2">
-                    <Building2 className="size-4 text-muted" />
+                    <Building2 className="text-muted size-4" />
 
-                    <span
-                        className="
-                            max-w-[180px]
-                            truncate
-                            text-sm
-                            text-foreground
-                        "
-                        title={String(value)}
-                    >
+                    <span className="text-foreground max-w-[180px] truncate text-sm" title={String(value)}>
                         {String(value)}
                     </span>
                 </div>
@@ -204,35 +152,16 @@ export default function UsersPage() {
             header: "Role",
             className: "min-w-[130px]",
             render: (value) => {
-                const roles =
-                    (value as IUser["roles"]) ?? [];
+                const roles = (value as IUser["roles"]) ?? [];
 
                 if (!roles.length) {
-                    return (
-                        <span className="text-sm text-muted">
-                            No Role
-                        </span>
-                    );
+                    return <span className="text-muted text-sm">No Role</span>;
                 }
 
                 return (
                     <div className="flex flex-wrap gap-1.5">
                         {roles.map((role) => (
-                            <span
-                                key={role.id}
-                                className="
-                                    inline-flex
-                                    items-center
-                                    gap-1.5
-                                    rounded-full
-                                    bg-primary/10
-                                    px-2.5
-                                    py-1
-                                    text-xs
-                                    font-medium
-                                    text-primary
-                                "
-                            >
+                            <span key={role.id} className="bg-primary/10 text-primary inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium">
                                 <ShieldCheck className="size-3.5" />
 
                                 {role.name}
@@ -255,29 +184,12 @@ export default function UsersPage() {
                             "inline-flex items-center gap-1.5",
                             "rounded-full px-2.5 py-1",
                             "text-xs font-medium",
-                            active
-                                ? [
-                                    "bg-success/10",
-                                    "text-success",
-                                ]
-                                : [
-                                    "bg-danger/10",
-                                    "text-danger",
-                                ],
+                            active ? ["bg-success/10", "text-success"] : ["bg-danger/10", "text-danger"],
                         )}
                     >
-                        <span
-                            className={cn(
-                                "size-1.5 rounded-full",
-                                active
-                                    ? "bg-success"
-                                    : "bg-danger",
-                            )}
-                        />
+                        <span className={cn("size-1.5 rounded-full", active ? "bg-success" : "bg-danger")} />
 
-                        {active
-                            ? "Active"
-                            : "Inactive"}
+                        {active ? "Active" : "Inactive"}
                     </span>
                 );
             },
@@ -286,203 +198,77 @@ export default function UsersPage() {
         {
             key: "createdAt",
             header: "Created",
-            render: (value) => (
-                <span className="text-sm text-muted">
-                    {value
-                        ? new Date(
-                            String(value),
-                        ).toLocaleDateString()
-                        : "-"}
-                </span>
-            ),
+            render: (value) => <span className="text-muted text-sm">{value ? new Date(String(value)).toLocaleDateString() : "-"}</span>,
         },
     ];
 
-    const activeUsers =
-        users.filter(
-            (user) => user.isActive,
-        ).length;
+    const activeUsers = users.filter((user) => user.isActive).length;
 
-    const adminUsers =
-        users.filter((user) =>
-            user.roles?.some(
-                (role) =>
-                    role.name.toLowerCase() ===
-                    "admin",
-            ),
-        ).length;
+    const adminUsers = users.filter((user) => user.roles?.some((role) => role.name.toLowerCase() === "admin")).length;
 
     return (
         <div className="space-y-6">
             {/* Header */}
 
-            <div
-                className="
-                    flex flex-col
-                    gap-4
-                    sm:flex-row
-                    sm:items-center
-                    sm:justify-between
-                "
-            >
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h1
-                        className="
-                            text-2xl
-                            font-bold
-                            tracking-tight
-                            text-foreground
-                        "
-                    >
-                        Users
-                    </h1>
+                    <h1 className="text-foreground text-2xl font-bold tracking-tight">Users</h1>
 
-                    <p className="mt-1 text-sm text-muted">
-                        Manage system users and their access.
-                    </p>
+                    <p className="text-muted mt-1 text-sm">Manage system users and their access.</p>
                 </div>
 
-                <Button
-                    type="submit"
-                    size="md"
-                    onClick={handleCreate}
-                >
+                <Button type="submit" size="md" onClick={handleCreate}>
                     Add User
                 </Button>
             </div>
 
             {/* Summary */}
 
-            <div
-                className="
-                    grid
-                    grid-cols-1
-                    gap-4
-                    sm:grid-cols-3
-                "
-            >
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 {/* Total */}
 
-                <div
-                    className="
-                        rounded-xl
-                        border border-border
-                        bg-card
-                        p-4
-                    "
-                >
+                <div className="border-border bg-card rounded-xl border p-4">
                     <div className="flex items-center gap-3">
-                        <div
-                            className="
-                                flex size-10
-                                items-center justify-center
-                                rounded-lg
-                                bg-primary-50
-                                text-primary
-                            "
-                        >
+                        <div className="bg-primary-50 text-primary flex size-10 items-center justify-center rounded-lg">
                             <Users className="size-5" />
                         </div>
 
                         <div>
-                            <p className="text-sm text-muted">
-                                Total Users
-                            </p>
+                            <p className="text-muted text-sm">Total Users</p>
 
-                            <p
-                                className="
-                                    mt-1
-                                    text-2xl
-                                    font-bold
-                                    text-foreground
-                                "
-                            >
-                                {users.length}
-                            </p>
+                            <p className="text-foreground mt-1 text-2xl font-bold">{users.length}</p>
                         </div>
                     </div>
                 </div>
 
                 {/* Active */}
 
-                <div
-                    className="
-                        rounded-xl
-                        border border-border
-                        bg-card
-                        p-4
-                    "
-                >
+                <div className="border-border bg-card rounded-xl border p-4">
                     <div className="flex items-center gap-3">
-                        <div
-                            className="
-                                flex size-10
-                                items-center justify-center
-                                rounded-lg
-                                bg-success/10
-                                text-success
-                            "
-                        >
+                        <div className="bg-success/10 text-success flex size-10 items-center justify-center rounded-lg">
                             <UserPlus className="size-5" />
                         </div>
 
                         <div>
-                            <p className="text-sm text-muted">
-                                Active Users
-                            </p>
+                            <p className="text-muted text-sm">Active Users</p>
 
-                            <p
-                                className="
-                                    mt-1
-                                    text-2xl
-                                    font-bold
-                                    text-success
-                                "
-                            >
-                                {activeUsers}
-                            </p>
+                            <p className="text-success mt-1 text-2xl font-bold">{activeUsers}</p>
                         </div>
                     </div>
                 </div>
 
                 {/* Admin */}
 
-                <div
-                    className="
-                        rounded-xl
-                        border border-border
-                        bg-card
-                        p-4
-                    "
-                >
+                <div className="border-border bg-card rounded-xl border p-4">
                     <div className="flex items-center gap-3">
-                        <div
-                            className="
-                                flex size-10
-                                items-center justify-center
-                                rounded-lg
-                                bg-primary-50
-                                text-primary
-                            "
-                        >
+                        <div className="bg-primary-50 text-primary flex size-10 items-center justify-center rounded-lg">
                             <ShieldCheck className="size-5" />
                         </div>
 
                         <div>
-                            <p className="text-sm text-muted">
-                                Admin Users
-                            </p>
+                            <p className="text-muted text-sm">Admin Users</p>
 
-                            <p
-                                className="
-                                    mt-1
-                                    text-2xl
-                                    font-bold
-                                    text-primary
-                                "
-                            >
-                                {adminUsers}
-                            </p>
+                            <p className="text-primary mt-1 text-2xl font-bold">{adminUsers}</p>
                         </div>
                     </div>
                 </div>
@@ -517,19 +303,13 @@ export default function UsersPage() {
                 user={
                     selectedUser
                         ? {
-                            tenantId:
-                                selectedUser.tenantId,
-                            username:
-                                selectedUser.username,
-                            email:
-                                selectedUser.email,
-                            firstName:
-                                selectedUser.firstName,
-                            lastName:
-                                selectedUser.lastName,
-                            isActive:
-                                selectedUser.isActive,
-                        }
+                              tenantId: selectedUser.tenantId,
+                              username: selectedUser.username,
+                              email: selectedUser.email,
+                              firstName: selectedUser.firstName,
+                              lastName: selectedUser.lastName,
+                              isActive: selectedUser.isActive,
+                          }
                         : null
                 }
             />
@@ -537,72 +317,24 @@ export default function UsersPage() {
             {/* View Modal */}
 
             {viewOpen && selectedUser && (
-                <div
-                    className="
-                        fixed inset-0 z-[100]
-                        flex items-center justify-center
-                        bg-foreground/40
-                        p-4
-                        backdrop-blur-sm
-                    "
-                    onMouseDown={() =>
-                        setViewOpen(false)
-                    }
-                >
+                <div className="bg-foreground/40 fixed inset-0 z-100 flex items-center justify-center p-4 backdrop-blur-sm" onMouseDown={() => setViewOpen(false)}>
                     <div
                         role="dialog"
                         aria-modal="true"
-                        className="
-                            w-full
-                            max-w-lg
-                            overflow-hidden
-                            rounded-2xl
-                            border border-border
-                            bg-card
-                            shadow-2xl
-                        "
-                        onMouseDown={(event) =>
-                            event.stopPropagation()
-                        }
+                        className="border-border bg-card w-full max-w-lg overflow-hidden rounded-2xl border shadow-2xl"
+                        onMouseDown={(event) => event.stopPropagation()}
                     >
-                        <div
-                            className="
-                                flex items-center
-                                justify-between
-                                border-b border-border
-                                px-5 py-4
-                            "
-                        >
+                        <div className="border-border flex items-center justify-between border-b px-5 py-4">
                             <div>
-                                <h2
-                                    className="
-                                        text-lg
-                                        font-bold
-                                        text-foreground
-                                    "
-                                >
-                                    User Details
-                                </h2>
+                                <h2 className="text-foreground text-lg font-bold">User Details</h2>
 
-                                <p className="text-sm text-muted">
-                                    View user information.
-                                </p>
+                                <p className="text-muted text-sm">View user information.</p>
                             </div>
 
                             <button
                                 type="button"
-                                onClick={() =>
-                                    setViewOpen(false)
-                                }
-                                className="
-                                    inline-flex size-9
-                                    cursor-pointer
-                                    items-center justify-center
-                                    rounded-lg
-                                    text-muted
-                                    hover:bg-muted-background
-                                    hover:text-foreground
-                                "
+                                onClick={() => setViewOpen(false)}
+                                className="text-muted hover:bg-muted-background hover:text-foreground inline-flex size-9 cursor-pointer items-center justify-center rounded-lg"
                             >
                                 <X className="size-5" />
                             </button>
@@ -610,95 +342,51 @@ export default function UsersPage() {
 
                         <div className="space-y-4 p-5">
                             <div>
-                                <p className="text-xs text-muted">
-                                    Name
-                                </p>
+                                <p className="text-muted text-xs">Name</p>
 
-                                <p className="mt-1 font-medium text-foreground">
-                                    {selectedUser.firstName}{" "}
-                                    {selectedUser.lastName}
+                                <p className="text-foreground mt-1 font-medium">
+                                    {selectedUser.firstName} {selectedUser.lastName}
                                 </p>
                             </div>
 
                             <div>
-                                <p className="text-xs text-muted">
-                                    Username
-                                </p>
+                                <p className="text-muted text-xs">Username</p>
 
-                                <p className="mt-1 font-medium text-foreground">
-                                    @{selectedUser.username}
-                                </p>
+                                <p className="text-foreground mt-1 font-medium">@{selectedUser.username}</p>
                             </div>
 
                             <div>
-                                <p className="text-xs text-muted">
-                                    Email
-                                </p>
+                                <p className="text-muted text-xs">Email</p>
 
-                                <p className="mt-1 font-medium text-foreground">
-                                    {selectedUser.email}
-                                </p>
+                                <p className="text-foreground mt-1 font-medium">{selectedUser.email}</p>
                             </div>
 
                             <div>
-                                <p className="text-xs text-muted">
-                                    Tenant ID
-                                </p>
+                                <p className="text-muted text-xs">Tenant ID</p>
 
-                                <p className="mt-1 break-all text-sm text-foreground">
-                                    {selectedUser.tenantId}
-                                </p>
+                                <p className="text-foreground mt-1 text-sm break-all">{selectedUser.tenantId}</p>
                             </div>
 
                             <div>
-                                <p className="text-xs text-muted">
-                                    Roles
-                                </p>
+                                <p className="text-muted text-xs">Roles</p>
 
                                 <div className="mt-2 flex flex-wrap gap-2">
                                     {selectedUser.roles?.length ? (
-                                        selectedUser.roles.map(
-                                            (role) => (
-                                                <span
-                                                    key={role.id}
-                                                    className="
-                                                        rounded-full
-                                                        bg-primary/10
-                                                        px-3 py-1
-                                                        text-xs
-                                                        font-medium
-                                                        text-primary
-                                                    "
-                                                >
-                                                    {role.name}
-                                                </span>
-                                            ),
-                                        )
+                                        selectedUser.roles.map((role) => (
+                                            <span key={role.id} className="bg-primary/10 text-primary rounded-full px-3 py-1 text-xs font-medium">
+                                                {role.name}
+                                            </span>
+                                        ))
                                     ) : (
-                                        <span className="text-sm text-muted">
-                                            No Role
-                                        </span>
+                                        <span className="text-muted text-sm">No Role</span>
                                     )}
                                 </div>
                             </div>
 
                             <div>
-                                <p className="text-xs text-muted">
-                                    Status
-                                </p>
+                                <p className="text-muted text-xs">Status</p>
 
-                                <p
-                                    className={cn(
-                                        "mt-1 text-sm font-medium",
-                                        selectedUser.isActive
-                                            ? "text-success"
-                                            : "text-danger",
-                                    )}
-                                >
-                                    {selectedUser.isActive
-                                        ? "Active"
-                                        : "Inactive"}
-                                </p>
+                                <p className={cn("mt-1 text-sm font-medium", selectedUser.isActive ? "text-success" : "text-danger")}>{selectedUser.isActive ? "Active" : "Inactive"}</p>
                             </div>
                         </div>
                     </div>

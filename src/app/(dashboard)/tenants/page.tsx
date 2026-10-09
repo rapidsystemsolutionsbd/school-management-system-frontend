@@ -1,27 +1,17 @@
 "use client";
 
-import {
-    Building2,
-    Globe,
-    Users,
-    X,
-} from "lucide-react";
+import { Building2, Globe, Users, X } from "lucide-react";
 
 import { useState } from "react";
 
 import { Button } from "@/components/common/buttons";
-import {
-    DataTable,
-    TableColumn,
-} from "@/components/common/tables";
+import { DataTable, TableColumn } from "@/components/common/tables";
 
 import { cn } from "@/lib/utils";
 
 import AddTenant from "./AddTenant";
 
-import type {
-    ITenant,
-} from "./tenant.types";
+import type { ITenant } from "./tenant.types";
 
 const tenants: ITenant[] = [
     {
@@ -41,14 +31,11 @@ const tenants: ITenant[] = [
 ];
 
 export default function TenantsPage() {
-    const [openModal, setOpenModal] =
-        useState(false);
+    const [openModal, setOpenModal] = useState(false);
 
-    const [selectedTenant, setSelectedTenant] =
-        useState<ITenant | null>(null);
+    const [selectedTenant, setSelectedTenant] = useState<ITenant | null>(null);
 
-    const [viewOpen, setViewOpen] =
-        useState(false);
+    const [viewOpen, setViewOpen] = useState(false);
 
     const handleCreate = () => {
         setSelectedTenant(null);
@@ -82,38 +69,14 @@ export default function TenantsPage() {
             className: "min-w-[220px]",
             render: (value, row) => (
                 <div className="flex items-center gap-3">
-                    <div
-                        className="
-                            flex size-10 shrink-0
-                            items-center justify-center
-                            rounded-xl
-                            bg-primary-50
-                            text-primary
-                        "
-                    >
+                    <div className="bg-primary-50 text-primary flex size-10 shrink-0 items-center justify-center rounded-xl">
                         <Building2 className="size-5" />
                     </div>
 
                     <div className="min-w-0">
-                        <p
-                            className="
-                                truncate
-                                font-semibold
-                                text-foreground
-                            "
-                        >
-                            {String(value)}
-                        </p>
+                        <p className="text-foreground truncate font-semibold">{String(value)}</p>
 
-                        <p
-                            className="
-                                truncate
-                                text-xs
-                                text-muted
-                            "
-                        >
-                            ID: {row.id}
-                        </p>
+                        <p className="text-muted truncate text-xs">ID: {row.id}</p>
                     </div>
                 </div>
             ),
@@ -125,11 +88,9 @@ export default function TenantsPage() {
             className: "min-w-[180px]",
             render: (value) => (
                 <div className="flex items-center gap-2">
-                    <Globe className="size-4 text-muted" />
+                    <Globe className="text-muted size-4" />
 
-                    <span className="text-sm text-foreground">
-                        {String(value)}
-                    </span>
+                    <span className="text-foreground text-sm">{String(value)}</span>
                 </div>
             ),
         },
@@ -146,29 +107,12 @@ export default function TenantsPage() {
                             "inline-flex items-center gap-1.5",
                             "rounded-full px-2.5 py-1",
                             "text-xs font-medium",
-                            active
-                                ? [
-                                    "bg-success/10",
-                                    "text-success",
-                                ]
-                                : [
-                                    "bg-danger/10",
-                                    "text-danger",
-                                ],
+                            active ? ["bg-success/10", "text-success"] : ["bg-danger/10", "text-danger"],
                         )}
                     >
-                        <span
-                            className={cn(
-                                "size-1.5 rounded-full",
-                                active
-                                    ? "bg-success"
-                                    : "bg-danger",
-                            )}
-                        />
+                        <span className={cn("size-1.5 rounded-full", active ? "bg-success" : "bg-danger")} />
 
-                        {active
-                            ? "Active"
-                            : "Inactive"}
+                        {active ? "Active" : "Inactive"}
                     </span>
                 );
             },
@@ -177,166 +121,69 @@ export default function TenantsPage() {
         {
             key: "createdAt",
             header: "Created",
-            render: (value) => (
-                <span className="text-sm text-muted">
-                    {new Date(
-                        String(value),
-                    ).toLocaleDateString()}
-                </span>
-            ),
+            render: (value) => <span className="text-muted text-sm">{new Date(String(value)).toLocaleDateString()}</span>,
         },
     ];
 
-    const activeTenants =
-        tenants.filter(
-            (tenant) => tenant.isActive,
-        ).length;
+    const activeTenants = tenants.filter((tenant) => tenant.isActive).length;
 
     return (
         <div className="space-y-6">
             {/* Header */}
 
-            <div
-                className="
-                    flex flex-col
-                    gap-4
-                    sm:flex-row
-                    sm:items-center
-                    sm:justify-between
-                "
-            >
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h1
-                        className="
-                            text-2xl
-                            font-bold
-                            tracking-tight
-                            text-foreground
-                        "
-                    >
-                        Tenants
-                    </h1>
+                    <h1 className="text-foreground text-2xl font-bold tracking-tight">Tenants</h1>
 
-                    <p className="mt-1 text-sm text-muted">
-                        Manage organizations and tenant
-                        configurations.
-                    </p>
+                    <p className="text-muted mt-1 text-sm">Manage organizations and tenant configurations.</p>
                 </div>
 
-                <Button
-                    type="submit"
-                    size="md"
-                    onClick={handleCreate}
-                >
+                <Button type="submit" size="md" onClick={handleCreate}>
                     Add Tenant
                 </Button>
             </div>
 
             {/* Summary */}
 
-            <div
-                className="
-                    grid
-                    grid-cols-1
-                    gap-4
-                    sm:grid-cols-3
-                "
-            >
-                <div
-                    className="
-                        rounded-xl
-                        border border-border
-                        bg-card
-                        p-4
-                    "
-                >
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <div className="border-border bg-card rounded-xl border p-4">
                     <div className="flex items-center gap-3">
-                        <div
-                            className="
-                                flex size-10
-                                items-center justify-center
-                                rounded-lg
-                                bg-primary-50
-                                text-primary
-                            "
-                        >
+                        <div className="bg-primary-50 text-primary flex size-10 items-center justify-center rounded-lg">
                             <Building2 className="size-5" />
                         </div>
 
                         <div>
-                            <p className="text-sm text-muted">
-                                Total Tenants
-                            </p>
+                            <p className="text-muted text-sm">Total Tenants</p>
 
-                            <p className="mt-1 text-2xl font-bold text-foreground">
-                                {tenants.length}
-                            </p>
+                            <p className="text-foreground mt-1 text-2xl font-bold">{tenants.length}</p>
                         </div>
                     </div>
                 </div>
 
-                <div
-                    className="
-                        rounded-xl
-                        border border-border
-                        bg-card
-                        p-4
-                    "
-                >
+                <div className="border-border bg-card rounded-xl border p-4">
                     <div className="flex items-center gap-3">
-                        <div
-                            className="
-                                flex size-10
-                                items-center justify-center
-                                rounded-lg
-                                bg-success/10
-                                text-success
-                            "
-                        >
+                        <div className="bg-success/10 text-success flex size-10 items-center justify-center rounded-lg">
                             <Users className="size-5" />
                         </div>
 
                         <div>
-                            <p className="text-sm text-muted">
-                                Active Tenants
-                            </p>
+                            <p className="text-muted text-sm">Active Tenants</p>
 
-                            <p className="mt-1 text-2xl font-bold text-success">
-                                {activeTenants}
-                            </p>
+                            <p className="text-success mt-1 text-2xl font-bold">{activeTenants}</p>
                         </div>
                     </div>
                 </div>
 
-                <div
-                    className="
-                        rounded-xl
-                        border border-border
-                        bg-card
-                        p-4
-                    "
-                >
+                <div className="border-border bg-card rounded-xl border p-4">
                     <div className="flex items-center gap-3">
-                        <div
-                            className="
-                                flex size-10
-                                items-center justify-center
-                                rounded-lg
-                                bg-primary-50
-                                text-primary
-                            "
-                        >
+                        <div className="bg-primary-50 text-primary flex size-10 items-center justify-center rounded-lg">
                             <Globe className="size-5" />
                         </div>
 
                         <div>
-                            <p className="text-sm text-muted">
-                                Domains
-                            </p>
+                            <p className="text-muted text-sm">Domains</p>
 
-                            <p className="mt-1 text-2xl font-bold text-primary">
-                                {tenants.length}
-                            </p>
+                            <p className="text-primary mt-1 text-2xl font-bold">{tenants.length}</p>
                         </div>
                     </div>
                 </div>
@@ -371,18 +218,13 @@ export default function TenantsPage() {
                 tenant={
                     selectedTenant
                         ? {
-                            name:
-                                selectedTenant.name,
-                            domain:
-                                selectedTenant.domain,
-                            isActive:
-                                selectedTenant.isActive,
-                        }
+                              name: selectedTenant.name,
+                              domain: selectedTenant.domain,
+                              isActive: selectedTenant.isActive,
+                          }
                         : null
                 }
             />
         </div>
     );
 }
-
-

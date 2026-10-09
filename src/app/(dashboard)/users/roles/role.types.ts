@@ -30,7 +30,6 @@
 //     permissions: Permission[];
 // }
 
-
 export interface IRoleForm {
     name: string;
     description: string;

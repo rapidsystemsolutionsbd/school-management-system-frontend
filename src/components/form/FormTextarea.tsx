@@ -1,33 +1,18 @@
 "use client";
 
 import * as React from "react";
-import {
-    useFormContext,
-    type FieldValues,
-    type Path,
-} from "react-hook-form";
+import { useFormContext, type FieldValues, type Path } from "react-hook-form";
 
 import { cn } from "@/lib/utils";
 
-export interface FormTextareaProps<T extends FieldValues>
-    extends Omit<
-        React.TextareaHTMLAttributes<HTMLTextAreaElement>,
-        "name"
-    > {
+export interface FormTextareaProps<T extends FieldValues> extends Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, "name"> {
     name: Path<T>;
     label: string;
     required?: boolean;
     helperText?: string;
 }
 
-export function FormTextarea<T extends FieldValues>({
-    name,
-    label,
-    required = false,
-    helperText,
-    className,
-    ...props
-}: FormTextareaProps<T>) {
+export function FormTextarea<T extends FieldValues>({ name, label, required = false, helperText, className, ...props }: FormTextareaProps<T>) {
     const {
         register,
         formState: { errors },
@@ -46,19 +31,18 @@ export function FormTextarea<T extends FieldValues>({
                     {...register(name)}
                     {...props}
                     className={cn(
-                        "peer w-full min-h-25 rounded-md border",
+                        "peer min-h-25 w-full rounded-md border",
                         "border-input bg-background",
                         "px-3 pt-4 pb-2",
-                        "text-sm text-foreground",
+                        "text-foreground text-sm",
                         "outline-none",
                         "resize-y",
                         "transition-all duration-200",
                         "focus:border-primary",
-                        errorMessage &&
-                        "border-danger focus:border-danger",
+                        errorMessage && "border-danger focus:border-danger",
                         "disabled:cursor-not-allowed",
                         "disabled:opacity-50",
-                        className
+                        className,
                     )}
                 />
 
@@ -66,9 +50,9 @@ export function FormTextarea<T extends FieldValues>({
                     htmlFor={name}
                     className={cn(
                         "pointer-events-none absolute",
-                        "left-3 top-4",
+                        "top-4 left-3",
                         "bg-background px-1",
-                        "text-sm text-muted",
+                        "text-muted text-sm",
                         "transition-all duration-200",
 
                         "peer-focus:top-0",
@@ -78,29 +62,16 @@ export function FormTextarea<T extends FieldValues>({
                         "peer-[:not(:placeholder-shown)]:top-0",
                         "peer-[:not(:placeholder-shown)]:text-xs",
 
-                        errorMessage &&
-                        "peer-focus:text-danger"
+                        errorMessage && "peer-focus:text-danger",
                     )}
                 >
                     {label}
 
-                    {required && (
-                        <span className="ml-1 text-danger">
-                            *
-                        </span>
-                    )}
+                    {required && <span className="text-danger ml-1">*</span>}
                 </label>
             </div>
 
-            {errorMessage ? (
-                <p className="mt-1 text-sm text-danger">
-                    {errorMessage}
-                </p>
-            ) : helperText ? (
-                <p className="mt-1 text-sm text-muted">
-                    {helperText}
-                </p>
-            ) : null}
+            {errorMessage ? <p className="text-danger mt-1 text-sm">{errorMessage}</p> : helperText ? <p className="text-muted mt-1 text-sm">{helperText}</p> : null}
         </div>
     );
 }

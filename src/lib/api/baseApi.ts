@@ -9,12 +9,5 @@ export const baseApi = createApi({
 
     endpoints: () => ({}),
 
-    tagTypes: [
-        "Auth",
-        "Student",
-        "Teacher",
-        "Class",
-        "Attendance",
-        "Role"
-    ],
+    tagTypes: ["Auth", "Student", "Teacher", "Class", "Attendance", "Role"],
 });

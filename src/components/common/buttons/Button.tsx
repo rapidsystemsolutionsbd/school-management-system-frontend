@@ -1,25 +1,13 @@
-
 "use client";
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
-export type ButtonType =
-    | "submit"
-    | "cancel"
-    | "reset"
-    | "search";
+export type ButtonType = "submit" | "cancel" | "reset" | "search";
 
-export type ButtonSize =
-    | "sm"
-    | "md"
-    | "lg";
+export type ButtonSize = "sm" | "md" | "lg";
 
-export interface ButtonProps
-    extends Omit<
-        React.ButtonHTMLAttributes<HTMLButtonElement>,
-        "type"
-    > {
+export interface ButtonProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "type"> {
     type?: ButtonType;
     size?: ButtonSize;
     loading?: boolean;
@@ -159,20 +147,8 @@ const buttonText: Record<ButtonType, string> = {
  * Button Component
  * -------------------------------- */
 
-export function Button({
-    type = "submit",
-    size = "md",
-    loading = false,
-    loadingText,
-    disabled,
-    children,
-    className,
-    ...props
-}: ButtonProps) {
-    const htmlType =
-        type === "cancel" || type === "search"
-            ? "button"
-            : type;
+export function Button({ type = "submit", size = "md", loading = false, loadingText, disabled, children, className, ...props }: ButtonProps) {
+    const htmlType = type === "cancel" || type === "search" ? "button" : type;
 
     return (
         <button
@@ -190,29 +166,12 @@ export function Button({
                 sizeStyles[size],
 
                 // Custom
-                className
+                className,
             )}
         >
-            {loading && (
-                <span
-                    aria-hidden="true"
-                    className="
-                        size-4
-                        shrink-0
-                        animate-spin
-                        rounded-full
-                        border-2
-                        border-current
-                        border-t-transparent
-                    "
-                />
-            )}
+            {loading && <span aria-hidden="true" className="size-4 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent" />}
 
-            <span>
-                {loading
-                    ? loadingText ?? "Processing..."
-                    : children ?? buttonText[type]}
-            </span>
+            <span>{loading ? (loadingText ?? "Processing...") : (children ?? buttonText[type])}</span>
         </button>
     );
 }

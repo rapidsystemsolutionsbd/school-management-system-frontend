@@ -16,9 +16,7 @@ export const roleApi = baseApi.injectEndpoints({
                 url: `/api/roles/${id}`,
                 method: "GET",
             }),
-            providesTags: (_result, _error, id) => [
-                { type: "Role", id },
-            ],
+            providesTags: (_result, _error, id) => [{ type: "Role", id }],
         }),
 
         createRole: builder.mutation<IRole, IRoleForm>({
@@ -30,19 +28,13 @@ export const roleApi = baseApi.injectEndpoints({
             invalidatesTags: ["Role"],
         }),
 
-        updateRole: builder.mutation<
-            IRole,
-            { id: string; body: IRoleForm }
-        >({
+        updateRole: builder.mutation<IRole, { id: string; body: IRoleForm }>({
             query: ({ id, body }) => ({
                 url: `/api/roles/${id}`,
                 method: "PUT",
                 body,
             }),
-            invalidatesTags: (_result, _error, { id }) => [
-                "Role",
-                { type: "Role", id },
-            ],
+            invalidatesTags: (_result, _error, { id }) => ["Role", { type: "Role", id }],
         }),
 
         deleteRole: builder.mutation<void, string>({
@@ -55,10 +47,4 @@ export const roleApi = baseApi.injectEndpoints({
     }),
 });
 
-export const {
-    useGetRolesQuery,
-    useGetRoleQuery,
-    useCreateRoleMutation,
-    useUpdateRoleMutation,
-    useDeleteRoleMutation,
-} = roleApi;
+export const { useGetRolesQuery, useGetRoleQuery, useCreateRoleMutation, useUpdateRoleMutation, useDeleteRoleMutation } = roleApi;

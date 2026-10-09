@@ -1,45 +1,28 @@
-
 "use client";
 
 import { useEffect, useMemo } from "react";
-import {
-    useFormContext,
-    useWatch,
-} from "react-hook-form";
+import { useFormContext, useWatch } from "react-hook-form";
 
-import {
-    FormField,
-    FormSelect,
-    FormCheckbox,
-} from "@/components/form";
+import { FormField, FormSelect, FormCheckbox } from "@/components/form";
 
-import {
-    useBangladeshLocation,
-} from "@/hooks/useBangladeshLocation";
+import { useBangladeshLocation } from "@/hooks/useBangladeshLocation";
 
-import type {
-    StudentAdmissionFormValues,
-} from "@/features/students/student.types";
+import type { StudentAdmissionFormValues } from "@/features/students/student.types";
 
 export default function AddressInfo() {
-    const {
-        control,
-        setValue,
-    } = useFormContext<StudentAdmissionFormValues>();
+    const { control, setValue } = useFormContext<StudentAdmissionFormValues>();
 
     /* ========================================
        PRESENT LOCATION
     ======================================== */
 
-    const presentLocation =
-        useBangladeshLocation();
+    const presentLocation = useBangladeshLocation();
 
     /* ========================================
        PERMANENT LOCATION
     ======================================== */
 
-    const permanentLocation =
-        useBangladeshLocation();
+    const permanentLocation = useBangladeshLocation();
 
     /* ========================================
        WATCH PRESENT ADDRESS
@@ -125,14 +108,8 @@ export default function AddressInfo() {
             return;
         }
 
-        presentLocation.loadDistricts(
-            presentDivision
-        );
-    }, [
-        presentDivision,
-        presentLocation.loadDistricts,
-        setValue,
-    ]);
+        presentLocation.loadDistricts(presentDivision);
+    }, [presentDivision, presentLocation.loadDistricts, setValue]);
 
     /* ========================================
        PRESENT → LOAD UPAZILAS
@@ -145,14 +122,8 @@ export default function AddressInfo() {
             return;
         }
 
-        presentLocation.loadUpazilas(
-            presentDistrict
-        );
-    }, [
-        presentDistrict,
-        presentLocation.loadUpazilas,
-        setValue,
-    ]);
+        presentLocation.loadUpazilas(presentDistrict);
+    }, [presentDistrict, presentLocation.loadUpazilas, setValue]);
 
     /* ========================================
        PRESENT → LOAD UNIONS
@@ -164,14 +135,8 @@ export default function AddressInfo() {
             return;
         }
 
-        presentLocation.loadUnions(
-            presentUpazila
-        );
-    }, [
-        presentUpazila,
-        presentLocation.loadUnions,
-        setValue,
-    ]);
+        presentLocation.loadUnions(presentUpazila);
+    }, [presentUpazila, presentLocation.loadUnions, setValue]);
 
     /* ========================================
        PERMANENT → LOAD DISTRICTS
@@ -185,14 +150,8 @@ export default function AddressInfo() {
             return;
         }
 
-        permanentLocation.loadDistricts(
-            permanentDivision
-        );
-    }, [
-        permanentDivision,
-        permanentLocation.loadDistricts,
-        setValue,
-    ]);
+        permanentLocation.loadDistricts(permanentDivision);
+    }, [permanentDivision, permanentLocation.loadDistricts, setValue]);
 
     /* ========================================
        PERMANENT → LOAD UPAZILAS
@@ -205,14 +164,8 @@ export default function AddressInfo() {
             return;
         }
 
-        permanentLocation.loadUpazilas(
-            permanentDistrict
-        );
-    }, [
-        permanentDistrict,
-        permanentLocation.loadUpazilas,
-        setValue,
-    ]);
+        permanentLocation.loadUpazilas(permanentDistrict);
+    }, [permanentDistrict, permanentLocation.loadUpazilas, setValue]);
 
     /* ========================================
        PERMANENT → LOAD UNIONS
@@ -224,14 +177,8 @@ export default function AddressInfo() {
             return;
         }
 
-        permanentLocation.loadUnions(
-            permanentUpazila
-        );
-    }, [
-        permanentUpazila,
-        permanentLocation.loadUnions,
-        setValue,
-    ]);
+        permanentLocation.loadUnions(permanentUpazila);
+    }, [permanentUpazila, permanentLocation.loadUnions, setValue]);
 
     /* ========================================
        SAME AS PRESENT
@@ -246,228 +193,120 @@ export default function AddressInfo() {
             return;
         }
 
-        setValue(
-            "permanentDivision",
-            presentDivision || ""
-        );
+        setValue("permanentDivision", presentDivision || "");
 
-        setValue(
-            "permanentDistrict",
-            presentDistrict || ""
-        );
+        setValue("permanentDistrict", presentDistrict || "");
 
-        setValue(
-            "permanentUpazila",
-            presentUpazila || ""
-        );
+        setValue("permanentUpazila", presentUpazila || "");
 
-        setValue(
-            "permanentUnion",
-            presentUnion || ""
-        );
+        setValue("permanentUnion", presentUnion || "");
 
-        setValue(
-            "permanentPostOffice",
-            presentPostOffice || ""
-        );
+        setValue("permanentPostOffice", presentPostOffice || "");
 
-        setValue(
-            "permanentVillageRoad",
-            presentVillageRoad || ""
-        );
+        setValue("permanentVillageRoad", presentVillageRoad || "");
 
-        setValue(
-            "permanentHouseNo",
-            presentHouseNo || ""
-        );
-    }, [
-        sameAsPresentAddress,
-
-        presentDivision,
-        presentDistrict,
-        presentUpazila,
-        presentUnion,
-        presentPostOffice,
-        presentVillageRoad,
-        presentHouseNo,
-
-        setValue,
-    ]);
+        setValue("permanentHouseNo", presentHouseNo || "");
+    }, [sameAsPresentAddress, presentDivision, presentDistrict, presentUpazila, presentUnion, presentPostOffice, presentVillageRoad, presentHouseNo, setValue]);
 
     /* ========================================
        OPTIONS
     ======================================== */
 
-    const presentDivisionOptions =
-        useMemo(
-            () =>
-                presentLocation.divisions.map(
-                    (item) => ({
-                        label: item.name,
-                        value: String(item.id),
-                    })
-                ),
-            [presentLocation.divisions]
-        );
+    const presentDivisionOptions = useMemo(
+        () =>
+            presentLocation.divisions.map((item) => ({
+                label: item.name,
+                value: String(item.id),
+            })),
+        [presentLocation.divisions],
+    );
 
-    const presentDistrictOptions =
-        useMemo(
-            () =>
-                presentLocation.districts.map(
-                    (item) => ({
-                        label: item.name,
-                        value: String(item.id),
-                    })
-                ),
-            [presentLocation.districts]
-        );
+    const presentDistrictOptions = useMemo(
+        () =>
+            presentLocation.districts.map((item) => ({
+                label: item.name,
+                value: String(item.id),
+            })),
+        [presentLocation.districts],
+    );
 
-    const presentUpazilaOptions =
-        useMemo(
-            () =>
-                presentLocation.upazilas.map(
-                    (item) => ({
-                        label: item.name,
-                        value: String(item.id),
-                    })
-                ),
-            [presentLocation.upazilas]
-        );
+    const presentUpazilaOptions = useMemo(
+        () =>
+            presentLocation.upazilas.map((item) => ({
+                label: item.name,
+                value: String(item.id),
+            })),
+        [presentLocation.upazilas],
+    );
 
-    const presentUnionOptions =
-        useMemo(
-            () =>
-                presentLocation.unions.map(
-                    (item) => ({
-                        label: item.name,
-                        value: String(item.id),
-                    })
-                ),
-            [presentLocation.unions]
-        );
+    const presentUnionOptions = useMemo(
+        () =>
+            presentLocation.unions.map((item) => ({
+                label: item.name,
+                value: String(item.id),
+            })),
+        [presentLocation.unions],
+    );
 
-    const permanentDivisionOptions =
-        useMemo(
-            () =>
-                permanentLocation.divisions.map(
-                    (item) => ({
-                        label: item.name,
-                        value: String(item.id),
-                    })
-                ),
-            [permanentLocation.divisions]
-        );
+    const permanentDivisionOptions = useMemo(
+        () =>
+            permanentLocation.divisions.map((item) => ({
+                label: item.name,
+                value: String(item.id),
+            })),
+        [permanentLocation.divisions],
+    );
 
-    const permanentDistrictOptions =
-        useMemo(
-            () =>
-                permanentLocation.districts.map(
-                    (item) => ({
-                        label: item.name,
-                        value: String(item.id),
-                    })
-                ),
-            [permanentLocation.districts]
-        );
+    const permanentDistrictOptions = useMemo(
+        () =>
+            permanentLocation.districts.map((item) => ({
+                label: item.name,
+                value: String(item.id),
+            })),
+        [permanentLocation.districts],
+    );
 
-    const permanentUpazilaOptions =
-        useMemo(
-            () =>
-                permanentLocation.upazilas.map(
-                    (item) => ({
-                        label: item.name,
-                        value: String(item.id),
-                    })
-                ),
-            [permanentLocation.upazilas]
-        );
+    const permanentUpazilaOptions = useMemo(
+        () =>
+            permanentLocation.upazilas.map((item) => ({
+                label: item.name,
+                value: String(item.id),
+            })),
+        [permanentLocation.upazilas],
+    );
 
-    const permanentUnionOptions =
-        useMemo(
-            () =>
-                permanentLocation.unions.map(
-                    (item) => ({
-                        label: item.name,
-                        value: String(item.id),
-                    })
-                ),
-            [permanentLocation.unions]
-        );
+    const permanentUnionOptions = useMemo(
+        () =>
+            permanentLocation.unions.map((item) => ({
+                label: item.name,
+                value: String(item.id),
+            })),
+        [permanentLocation.unions],
+    );
 
     return (
         <div className="space-y-8">
-
             {/* ========================================
                 PRESENT ADDRESS
             ======================================== */}
 
             <section className="space-y-4">
-                <h3 className="text-lg font-semibold text-foreground">
-                    Present Address
-                </h3>
+                <h3 className="text-foreground text-lg font-semibold">Present Address</h3>
 
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+                    <FormSelect name="presentDivision" label="Division" options={presentDivisionOptions} required disabled={presentLocation.loadingDivisions} />
 
-                    <FormSelect
-                        name="presentDivision"
-                        label="Division"
-                        options={presentDivisionOptions}
-                        required
-                        disabled={
-                            presentLocation.loadingDivisions
-                        }
-                    />
+                    <FormSelect name="presentDistrict" label="District" options={presentDistrictOptions} required disabled={!presentDivision || presentLocation.loadingDistricts} />
 
-                    <FormSelect
-                        name="presentDistrict"
-                        label="District"
-                        options={presentDistrictOptions}
-                        required
-                        disabled={
-                            !presentDivision ||
-                            presentLocation.loadingDistricts
-                        }
-                    />
+                    <FormSelect name="presentUpazila" label="Upazila" options={presentUpazilaOptions} required disabled={!presentDistrict || presentLocation.loadingUpazilas} />
 
-                    <FormSelect
-                        name="presentUpazila"
-                        label="Upazila"
-                        options={presentUpazilaOptions}
-                        required
-                        disabled={
-                            !presentDistrict ||
-                            presentLocation.loadingUpazilas
-                        }
-                    />
+                    <FormSelect name="presentUnion" label="Union" options={presentUnionOptions} required disabled={!presentUpazila || presentLocation.loadingUnions} />
 
-                    <FormSelect
-                        name="presentUnion"
-                        label="Union"
-                        options={presentUnionOptions}
-                        required
-                        disabled={
-                            !presentUpazila ||
-                            presentLocation.loadingUnions
-                        }
-                    />
+                    <FormField name="presentPostOffice" label="Post Office" required />
 
-                    <FormField
-                        name="presentPostOffice"
-                        label="Post Office"
-                        required
-                    />
+                    <FormField name="presentVillageRoad" label="Village / Road" required />
 
-                    <FormField
-                        name="presentVillageRoad"
-                        label="Village / Road"
-                        required
-                    />
-
-                    <FormField
-                        name="presentHouseNo"
-                        label="House No."
-                    />
-
+                    <FormField name="presentHouseNo" label="House No." />
                 </div>
             </section>
 
@@ -476,10 +315,7 @@ export default function AddressInfo() {
             ======================================== */}
 
             <div>
-                <FormCheckbox
-                    name="sameAsPresentAddress"
-                    label="Permanent Address Same as Present Address"
-                />
+                <FormCheckbox name="sameAsPresentAddress" label="Permanent Address Same as Present Address" />
             </div>
 
             {/* ========================================
@@ -487,96 +323,36 @@ export default function AddressInfo() {
             ======================================== */}
 
             <section className="space-y-4">
-                <h3 className="text-lg font-semibold text-foreground">
-                    Permanent Address
-                </h3>
+                <h3 className="text-foreground text-lg font-semibold">Permanent Address</h3>
 
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-
-                    <FormSelect
-                        name="permanentDivision"
-                        label="Division"
-                        options={
-                            permanentDivisionOptions
-                        }
-                        required
-                        disabled={
-                            sameAsPresentAddress ||
-                            permanentLocation.loadingDivisions
-                        }
-                    />
+                    <FormSelect name="permanentDivision" label="Division" options={permanentDivisionOptions} required disabled={sameAsPresentAddress || permanentLocation.loadingDivisions} />
 
                     <FormSelect
                         name="permanentDistrict"
                         label="District"
-                        options={
-                            permanentDistrictOptions
-                        }
+                        options={permanentDistrictOptions}
                         required
-                        disabled={
-                            sameAsPresentAddress ||
-                            !permanentDivision ||
-                            permanentLocation.loadingDistricts
-                        }
+                        disabled={sameAsPresentAddress || !permanentDivision || permanentLocation.loadingDistricts}
                     />
 
                     <FormSelect
                         name="permanentUpazila"
                         label="Upazila"
-                        options={
-                            permanentUpazilaOptions
-                        }
+                        options={permanentUpazilaOptions}
                         required
-                        disabled={
-                            sameAsPresentAddress ||
-                            !permanentDistrict ||
-                            permanentLocation.loadingUpazilas
-                        }
+                        disabled={sameAsPresentAddress || !permanentDistrict || permanentLocation.loadingUpazilas}
                     />
 
-                    <FormSelect
-                        name="permanentUnion"
-                        label="Union"
-                        options={
-                            permanentUnionOptions
-                        }
-                        required
-                        disabled={
-                            sameAsPresentAddress ||
-                            !permanentUpazila ||
-                            permanentLocation.loadingUnions
-                        }
-                    />
+                    <FormSelect name="permanentUnion" label="Union" options={permanentUnionOptions} required disabled={sameAsPresentAddress || !permanentUpazila || permanentLocation.loadingUnions} />
 
-                    <FormField
-                        name="permanentPostOffice"
-                        label="Post Office"
-                        required
-                        disabled={
-                            sameAsPresentAddress
-                        }
-                    />
+                    <FormField name="permanentPostOffice" label="Post Office" required disabled={sameAsPresentAddress} />
 
-                    <FormField
-                        name="permanentVillageRoad"
-                        label="Village / Road"
-                        required
-                        disabled={
-                            sameAsPresentAddress
-                        }
-                    />
+                    <FormField name="permanentVillageRoad" label="Village / Road" required disabled={sameAsPresentAddress} />
 
-                    <FormField
-                        name="permanentHouseNo"
-                        label="House No."
-                        disabled={
-                            sameAsPresentAddress
-                        }
-                    />
-
+                    <FormField name="permanentHouseNo" label="House No." disabled={sameAsPresentAddress} />
                 </div>
             </section>
-
         </div>
     );
 }

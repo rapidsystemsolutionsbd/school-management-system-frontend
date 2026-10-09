@@ -1,11 +1,7 @@
 "use client";
 
 import * as React from "react";
-import {
-    useFormContext,
-    type FieldValues,
-    type Path,
-} from "react-hook-form";
+import { useFormContext, type FieldValues, type Path } from "react-hook-form";
 
 import { cn } from "@/lib/utils";
 
@@ -24,15 +20,7 @@ export interface FormRadioProps<T extends FieldValues> {
     className?: string;
 }
 
-export function FormRadio<T extends FieldValues>({
-    name,
-    label,
-    options,
-    required = false,
-    helperText,
-    disabled = false,
-    className,
-}: FormRadioProps<T>) {
+export function FormRadio<T extends FieldValues>({ name, label, options, required = false, helperText, disabled = false, className }: FormRadioProps<T>) {
     const {
         register,
         formState: { errors },
@@ -44,50 +32,23 @@ export function FormRadio<T extends FieldValues>({
 
     return (
         <div className={cn("w-full", className)}>
-            <div className="mb-2 text-sm font-medium text-foreground">
+            <div className="text-foreground mb-2 text-sm font-medium">
                 {label}
 
-                {required && (
-                    <span className="ml-1 text-danger">
-                        *
-                    </span>
-                )}
+                {required && <span className="text-danger ml-1">*</span>}
             </div>
 
             <div className="flex flex-wrap gap-5">
                 {options.map((option) => (
-                    <label
-                        key={option.value}
-                        className={cn(
-                            "flex items-center gap-2",
-                            "text-sm text-foreground",
-                            disabled
-                                ? "cursor-not-allowed opacity-50"
-                                : "cursor-pointer"
-                        )}
-                    >
-                        <input
-                            type="radio"
-                            value={option.value}
-                            disabled={disabled}
-                            {...register(name)}
-                            className="h-4 w-4 accent-primary"
-                        />
+                    <label key={option.value} className={cn("flex items-center gap-2", "text-foreground text-sm", disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer")}>
+                        <input type="radio" value={option.value} disabled={disabled} {...register(name)} className="accent-primary h-4 w-4" />
 
                         {option.label}
                     </label>
                 ))}
             </div>
 
-            {errorMessage ? (
-                <p className="mt-1 text-sm text-danger">
-                    {errorMessage}
-                </p>
-            ) : helperText ? (
-                <p className="mt-1 text-sm text-muted">
-                    {helperText}
-                </p>
-            ) : null}
+            {errorMessage ? <p className="text-danger mt-1 text-sm">{errorMessage}</p> : helperText ? <p className="text-muted mt-1 text-sm">{helperText}</p> : null}
         </div>
     );
 }

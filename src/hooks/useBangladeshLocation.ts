@@ -1,11 +1,6 @@
-
 "use client";
 
-import {
-    useCallback,
-    useEffect,
-    useState,
-} from "react";
+import { useCallback, useEffect, useState } from "react";
 
 const BD_API_BASE_URL = "https://bdapis.pro.bd";
 
@@ -35,14 +30,9 @@ interface UseBangladeshLocationReturn {
    SIMPLE API CACHE
 ======================================== */
 
-const locationCache = new Map<
-    string,
-    LocationOption[]
->();
+const locationCache = new Map<string, LocationOption[]>();
 
-async function fetchLocations(
-    endpoint: string
-): Promise<LocationOption[]> {
+async function fetchLocations(endpoint: string): Promise<LocationOption[]> {
     /* Return cached data if already loaded */
     const cached = locationCache.get(endpoint);
 
@@ -50,22 +40,15 @@ async function fetchLocations(
         return cached;
     }
 
-    const response = await fetch(
-        `${BD_API_BASE_URL}${endpoint}`
-    );
+    const response = await fetch(`${BD_API_BASE_URL}${endpoint}`);
 
     if (!response.ok) {
-        throw new Error(
-            `Failed to fetch ${endpoint}`
-        );
+        throw new Error(`Failed to fetch ${endpoint}`);
     }
 
     const result = await response.json();
 
-    const data: LocationOption[] =
-        Array.isArray(result)
-            ? result
-            : result?.data ?? [];
+    const data: LocationOption[] = Array.isArray(result) ? result : (result?.data ?? []);
 
     /* Save response in cache */
     locationCache.set(endpoint, data);
@@ -74,29 +57,21 @@ async function fetchLocations(
 }
 
 export function useBangladeshLocation(): UseBangladeshLocationReturn {
-    const [divisions, setDivisions] =
-        useState<LocationOption[]>([]);
+    const [divisions, setDivisions] = useState<LocationOption[]>([]);
 
-    const [districts, setDistricts] =
-        useState<LocationOption[]>([]);
+    const [districts, setDistricts] = useState<LocationOption[]>([]);
 
-    const [upazilas, setUpazilas] =
-        useState<LocationOption[]>([]);
+    const [upazilas, setUpazilas] = useState<LocationOption[]>([]);
 
-    const [unions, setUnions] =
-        useState<LocationOption[]>([]);
+    const [unions, setUnions] = useState<LocationOption[]>([]);
 
-    const [loadingDivisions, setLoadingDivisions] =
-        useState(false);
+    const [loadingDivisions, setLoadingDivisions] = useState(false);
 
-    const [loadingDistricts, setLoadingDistricts] =
-        useState(false);
+    const [loadingDistricts, setLoadingDistricts] = useState(false);
 
-    const [loadingUpazilas, setLoadingUpazilas] =
-        useState(false);
+    const [loadingUpazilas, setLoadingUpazilas] = useState(false);
 
-    const [loadingUnions, setLoadingUnions] =
-        useState(false);
+    const [loadingUnions, setLoadingUnions] = useState(false);
 
     /* ========================================
        LOAD DIVISIONS
@@ -107,17 +82,11 @@ export function useBangladeshLocation(): UseBangladeshLocationReturn {
             try {
                 setLoadingDivisions(true);
 
-                const data =
-                    await fetchLocations(
-                        "/geo/v2.0/divisions"
-                    );
+                const data = await fetchLocations("/geo/v2.0/divisions");
 
                 setDivisions(data);
             } catch (error) {
-                console.error(
-                    "Failed to load divisions:",
-                    error
-                );
+                console.error("Failed to load divisions:", error);
 
                 setDivisions([]);
             } finally {
@@ -132,103 +101,76 @@ export function useBangladeshLocation(): UseBangladeshLocationReturn {
        LOAD DISTRICTS
     ======================================== */
 
-    const loadDistricts = useCallback(
-        async (divisionId: string) => {
-            if (!divisionId) {
-                setDistricts([]);
-                return;
-            }
+    const loadDistricts = useCallback(async (divisionId: string) => {
+        if (!divisionId) {
+            setDistricts([]);
+            return;
+        }
 
-            try {
-                setLoadingDistricts(true);
+        try {
+            setLoadingDistricts(true);
 
-                const data =
-                    await fetchLocations(
-                        `/geo/v2.0/districts/${divisionId}`
-                    );
+            const data = await fetchLocations(`/geo/v2.0/districts/${divisionId}`);
 
-                setDistricts(data);
-            } catch (error) {
-                console.error(
-                    "Failed to load districts:",
-                    error
-                );
+            setDistricts(data);
+        } catch (error) {
+            console.error("Failed to load districts:", error);
 
-                setDistricts([]);
-            } finally {
-                setLoadingDistricts(false);
-            }
-        },
-        []
-    );
+            setDistricts([]);
+        } finally {
+            setLoadingDistricts(false);
+        }
+    }, []);
 
     /* ========================================
        LOAD UPAZILAS
     ======================================== */
 
-    const loadUpazilas = useCallback(
-        async (districtId: string) => {
-            if (!districtId) {
-                setUpazilas([]);
-                return;
-            }
+    const loadUpazilas = useCallback(async (districtId: string) => {
+        if (!districtId) {
+            setUpazilas([]);
+            return;
+        }
 
-            try {
-                setLoadingUpazilas(true);
+        try {
+            setLoadingUpazilas(true);
 
-                const data =
-                    await fetchLocations(
-                        `/geo/v2.0/upazilas/${districtId}`
-                    );
+            const data = await fetchLocations(`/geo/v2.0/upazilas/${districtId}`);
 
-                setUpazilas(data);
-            } catch (error) {
-                console.error(
-                    "Failed to load upazilas:",
-                    error
-                );
+            setUpazilas(data);
+        } catch (error) {
+            console.error("Failed to load upazilas:", error);
 
-                setUpazilas([]);
-            } finally {
-                setLoadingUpazilas(false);
-            }
-        },
-        []
-    );
+            setUpazilas([]);
+        } finally {
+            setLoadingUpazilas(false);
+        }
+    }, []);
 
     /* ========================================
        LOAD UNIONS
     ======================================== */
 
-    const loadUnions = useCallback(
-        async (upazilaId: string) => {
-            if (!upazilaId) {
-                setUnions([]);
-                return;
-            }
+    const loadUnions = useCallback(async (upazilaId: string) => {
+        if (!upazilaId) {
+            setUnions([]);
+            return;
+        }
 
-            try {
-                setLoadingUnions(true);
+        try {
+            setLoadingUnions(true);
 
-                const data =
-                    await fetchLocations(
-                        `/geo/v2.0/unions/${upazilaId}`
-                    );
+            const data = await fetchLocations(`/geo/v2.0/unions/${upazilaId}`);
 
-                setUnions(data);
-            } catch (error) {
-                console.error(
-                    "Failed to load unions:",
-                    error
-                );
+            setUnions(data);
+        } catch (error) {
+            console.error("Failed to load unions:", error);
 
-                setUnions([]);
-            } finally {
-                setLoadingUnions(false);
-            }
-        },
-        []
-    );
+            setUnions([]);
+        } finally {
+            setLoadingUnions(false);
+        }
+    }, []);
 
     return {
         divisions,

@@ -1,11 +1,7 @@
 "use client";
 
 import * as React from "react";
-import {
-    useFormContext,
-    type FieldValues,
-    type Path,
-} from "react-hook-form";
+import { useFormContext, type FieldValues, type Path } from "react-hook-form";
 
 import { cn } from "@/lib/utils";
 
@@ -14,11 +10,7 @@ export interface SelectOption {
     value: string;
 }
 
-export interface FormSelectProps<T extends FieldValues>
-    extends Omit<
-        React.SelectHTMLAttributes<HTMLSelectElement>,
-        "name"
-    > {
+export interface FormSelectProps<T extends FieldValues> extends Omit<React.SelectHTMLAttributes<HTMLSelectElement>, "name"> {
     name: Path<T>;
     label: string;
     options: SelectOption[];
@@ -27,16 +19,7 @@ export interface FormSelectProps<T extends FieldValues>
     placeholder?: string;
 }
 
-export function FormSelect<T extends FieldValues>({
-    name,
-    label,
-    options,
-    required = false,
-    helperText,
-    placeholder = "Select an option",
-    className,
-    ...props
-}: FormSelectProps<T>) {
+export function FormSelect<T extends FieldValues>({ name, label, options, required = false, helperText, placeholder = "Select an option", className, ...props }: FormSelectProps<T>) {
     const {
         register,
         formState: { errors },
@@ -44,8 +27,7 @@ export function FormSelect<T extends FieldValues>({
 
     const error = errors[name];
 
-    const errorMessage =
-        error?.message?.toString();
+    const errorMessage = error?.message?.toString();
 
     return (
         <div className="w-full">
@@ -57,8 +39,8 @@ export function FormSelect<T extends FieldValues>({
                     className={cn(
                         "peer w-full appearance-none rounded-md border",
                         "border-input bg-background",
-                        "px-3 pt-3 pb-2 pr-10",
-                        "text-sm text-foreground",
+                        "px-3 pt-3 pr-10 pb-2",
+                        "text-foreground text-sm",
                         "outline-none",
                         "transition-all duration-200",
 
@@ -69,18 +51,13 @@ export function FormSelect<T extends FieldValues>({
                         "disabled:cursor-not-allowed",
                         "disabled:opacity-50",
 
-                        className
+                        className,
                     )}
                 >
-                    <option value="">
-                        {placeholder}
-                    </option>
+                    <option value="">{placeholder}</option>
 
                     {options.map((option) => (
-                        <option
-                            key={option.value}
-                            value={option.value}
-                        >
+                        <option key={option.value} value={option.value}>
                             {option.label}
                         </option>
                     ))}
@@ -90,51 +67,27 @@ export function FormSelect<T extends FieldValues>({
                     htmlFor={name}
                     className={cn(
                         "pointer-events-none absolute",
-                        "left-3 top-0",
+                        "top-0 left-3",
                         "-translate-y-1/2",
                         "bg-background px-1",
-                        "text-xs text-muted",
+                        "text-muted text-xs",
                         "transition-all duration-200",
 
                         "peer-focus:text-primary",
 
-                        errorMessage &&
-                        "text-danger"
+                        errorMessage && "text-danger",
                     )}
                 >
                     {label}
 
-                    {required && (
-                        <span className="ml-1 text-danger">
-                            *
-                        </span>
-                    )}
+                    {required && <span className="text-danger ml-1">*</span>}
                 </label>
 
                 {/* Dropdown Arrow */}
-                <span
-                    className="
-                        pointer-events-none
-                        absolute
-                        right-3
-                        top-1/2
-                        -translate-y-1/2
-                        text-muted
-                    "
-                >
-                    ▾
-                </span>
+                <span className="text-muted pointer-events-none absolute top-1/2 right-3 -translate-y-1/2">▾</span>
             </div>
 
-            {errorMessage ? (
-                <p className="mt-1 text-sm text-danger">
-                    {errorMessage}
-                </p>
-            ) : helperText ? (
-                <p className="mt-1 text-sm text-muted">
-                    {helperText}
-                </p>
-            ) : null}
+            {errorMessage ? <p className="text-danger mt-1 text-sm">{errorMessage}</p> : helperText ? <p className="text-muted mt-1 text-sm">{helperText}</p> : null}
         </div>
     );
 }

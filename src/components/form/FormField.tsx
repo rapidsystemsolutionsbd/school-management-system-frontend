@@ -1,36 +1,19 @@
 "use client";
 
 import * as React from "react";
-import {
-    useFormContext,
-    useWatch,
-    type FieldValues,
-    type Path,
-} from "react-hook-form";
+import { useFormContext, useWatch, type FieldValues, type Path } from "react-hook-form";
 
 import { cn } from "@/lib/utils";
 
-export interface FormFieldProps<T extends FieldValues>
-    extends Omit<
-        React.InputHTMLAttributes<HTMLInputElement>,
-        "name"
-    > {
+export interface FormFieldProps<T extends FieldValues> extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "name"> {
     name: Path<T>;
     label: string;
     required?: boolean;
     helperText?: string;
-    placeholder?: string
+    placeholder?: string;
 }
 
-export function FormField<T extends FieldValues>({
-    name,
-    label,
-    required = false,
-    helperText,
-    className,
-    placeholder,
-    ...props
-}: FormFieldProps<T>) {
+export function FormField<T extends FieldValues>({ name, label, required = false, helperText, className, placeholder, ...props }: FormFieldProps<T>) {
     const {
         register,
         formState: { errors },
@@ -44,10 +27,7 @@ export function FormField<T extends FieldValues>({
 
     const errorMessage = error?.message?.toString();
 
-    const isFilled =
-        value !== undefined &&
-        value !== null &&
-        String(value).trim() !== "";
+    const isFilled = value !== undefined && value !== null && String(value).trim() !== "";
 
     return (
         <div className="w-full">
@@ -60,12 +40,11 @@ export function FormField<T extends FieldValues>({
                         "peer w-full rounded-md border",
                         "border-input bg-background",
                         "px-3 pt-3 pb-2",
-                        "text-sm text-foreground",
+                        "text-foreground text-sm",
                         "outline-none",
                         "transition-all duration-200",
                         "focus:border-primary",
-                        errorMessage &&
-                        "border-danger focus:border-danger",
+                        errorMessage && "border-danger focus:border-danger",
                         "disabled:cursor-not-allowed",
                         "disabled:opacity-50",
                         className,
@@ -76,10 +55,10 @@ export function FormField<T extends FieldValues>({
                     htmlFor={name}
                     className={cn(
                         "pointer-events-none absolute",
-                        "left-3 top-1/2",
+                        "top-1/2 left-3",
                         "-translate-y-1/2",
                         "bg-background px-1",
-                        "text-sm text-muted",
+                        "text-muted text-sm",
                         "transition-all duration-200",
 
                         // Focus
@@ -89,40 +68,21 @@ export function FormField<T extends FieldValues>({
                         "peer-focus:text-primary",
 
                         // Existing value / Edit mode
-                        isFilled && [
-                            "top-0",
-                            "-translate-y-1/2",
-                            "text-xs",
-                        ],
+                        isFilled && ["top-0", "-translate-y-1/2", "text-xs"],
 
                         // Error
-                        errorMessage &&
-                        "peer-focus:text-danger",
+                        errorMessage && "peer-focus:text-danger",
 
-                        errorMessage &&
-                        isFilled &&
-                        "text-danger",
+                        errorMessage && isFilled && "text-danger",
                     )}
                 >
                     {label}
 
-                    {required && (
-                        <span className="ml-1 text-danger">
-                            *
-                        </span>
-                    )}
+                    {required && <span className="text-danger ml-1">*</span>}
                 </label>
             </div>
 
-            {errorMessage ? (
-                <p className="mt-1 text-sm text-danger">
-                    {errorMessage}
-                </p>
-            ) : helperText ? (
-                <p className="mt-1 text-sm text-muted">
-                    {helperText}
-                </p>
-            ) : null}
+            {errorMessage ? <p className="text-danger mt-1 text-sm">{errorMessage}</p> : helperText ? <p className="text-muted mt-1 text-sm">{helperText}</p> : null}
         </div>
     );
 }

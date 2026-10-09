@@ -8,9 +8,7 @@ export function MotherInfo() {
     return (
         <section className="space-y-5">
             <div>
-                <h2 className="text-lg font-semibold">
-                    Mother`s Information
-                </h2>
+                <h2 className="text-lg font-semibold">Mother`s Information</h2>
             </div>
 
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -21,17 +19,9 @@ export function MotherInfo() {
                     required
                 />
 
-                <FormField<StudentAdmissionFormValues>
-                    name="motherNid"
-                    label="Mother's NID"
+                <FormField<StudentAdmissionFormValues> name="motherNid" label="Mother's NID" />
 
-                />
-
-                <FormField<StudentAdmissionFormValues>
-                    name="motherOccupation"
-                    label="Mother's Occupation"
-
-                />
+                <FormField<StudentAdmissionFormValues> name="motherOccupation" label="Mother's Occupation" />
 
                 <FormField<StudentAdmissionFormValues>
                     name="motherMobile"

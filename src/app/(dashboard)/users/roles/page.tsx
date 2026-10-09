@@ -5,7 +5,6 @@
 //     X,
 // } from "lucide-react";
 
-
 // import { Button } from "@/components/common/buttons";
 // import { cn } from "@/lib/utils";
 // import { DataTable, TableColumn } from "@/components/common/tables";
@@ -118,7 +117,6 @@
 //         setSelectedRole(null);
 //     };
 
-
 //     const handleEdit = (role: Role) => {
 //         console.log("Edit role:", role);
 //     };
@@ -126,7 +124,6 @@
 //     const handleDelete = (role: Role) => {
 //         console.log("Delete role:", role);
 //     };
-
 
 //     /* =========================
 //        Columns
@@ -417,7 +414,7 @@
 //             {viewOpen && selectedRole && (
 //                 <div
 //                     className="
-//             fixed inset-0 z-[100]
+//             fixed inset-0 z-100
 //             flex items-center justify-center
 //             bg-foreground/40
 //             p-4
@@ -720,28 +717,18 @@
 // }
 "use client";
 
-import {
-    ShieldCheck,
-    Users,
-    Globe,
-} from "lucide-react";
+import { ShieldCheck, Users, Globe } from "lucide-react";
 
 import { useState } from "react";
 
 import { Button } from "@/components/common/buttons";
-import {
-    DataTable,
-    TableColumn,
-} from "@/components/common/tables";
+import { DataTable, TableColumn } from "@/components/common/tables";
 
 import { cn } from "@/lib/utils";
 
 import AddRole from "./AddRole";
 
-import type {
-    IRole,
-    IRoleForm,
-} from "./role.types";
+import type { IRole, IRoleForm } from "./role.types";
 
 const roles: IRole[] = [
     {
@@ -805,8 +792,7 @@ const roles: IRole[] = [
 export default function RolesPage() {
     const [openModal, setOpenModal] = useState(false);
 
-    const [selectedRole, setSelectedRole] =
-        useState<IRole | null>(null);
+    const [selectedRole, setSelectedRole] = useState<IRole | null>(null);
 
     const handleCreate = () => {
         setSelectedRole(null);
@@ -839,38 +825,14 @@ export default function RolesPage() {
             className: "min-w-[220px]",
             render: (value, row) => (
                 <div className="flex items-center gap-3">
-                    <div
-                        className="
-                            flex size-10 shrink-0
-                            items-center justify-center
-                            rounded-xl
-                            bg-primary-50
-                            text-primary
-                        "
-                    >
+                    <div className="bg-primary-50 text-primary flex size-10 shrink-0 items-center justify-center rounded-xl">
                         <ShieldCheck className="size-5" />
                     </div>
 
                     <div className="min-w-0">
-                        <p
-                            className="
-                                truncate
-                                font-semibold
-                                text-foreground
-                            "
-                        >
-                            {String(value)}
-                        </p>
+                        <p className="text-foreground truncate font-semibold">{String(value)}</p>
 
-                        <p
-                            className="
-                                truncate
-                                text-xs
-                                text-muted
-                            "
-                        >
-                            ID: {row.id}
-                        </p>
+                        <p className="text-muted truncate text-xs">ID: {row.id}</p>
                     </div>
                 </div>
             ),
@@ -880,186 +842,83 @@ export default function RolesPage() {
             key: "description",
             header: "Description",
             className: "min-w-[300px]",
-            render: (value) => (
-                <span className="text-sm text-foreground">
-                    {String(value) || "—"}
-                </span>
-            ),
+            render: (value) => <span className="text-foreground text-sm">{String(value) || "—"}</span>,
         },
 
         {
             key: "createdAt",
             header: "Created",
-            render: (value) => (
-                <span className="text-sm text-muted">
-                    {value
-                        ? new Date(
-                            String(value),
-                        ).toLocaleDateString()
-                        : "—"}
-                </span>
-            ),
+            render: (value) => <span className="text-muted text-sm">{value ? new Date(String(value)).toLocaleDateString() : "—"}</span>,
         },
     ];
 
-    const systemRoles = roles.filter(
-        (role) => role.tenantId === null,
-    ).length;
+    const systemRoles = roles.filter((role) => role.tenantId === null).length;
 
-    const tenantRoles = roles.filter(
-        (role) => role.tenantId !== null,
-    ).length;
+    const tenantRoles = roles.filter((role) => role.tenantId !== null).length;
 
     return (
         <div className="space-y-6">
             {/* Header */}
 
-            <div
-                className="
-                    flex flex-col
-                    gap-4
-                    sm:flex-row
-                    sm:items-center
-                    sm:justify-between
-                "
-            >
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h1
-                        className="
-                            text-2xl
-                            font-bold
-                            tracking-tight
-                            text-foreground
-                        "
-                    >
-                        Roles
-                    </h1>
+                    <h1 className="text-foreground text-2xl font-bold tracking-tight">Roles</h1>
 
-                    <p className="mt-1 text-sm text-muted">
-                        Manage roles and access configurations.
-                    </p>
+                    <p className="text-muted mt-1 text-sm">Manage roles and access configurations.</p>
                 </div>
 
-                <Button
-                    type="submit"
-                    size="md"
-                    onClick={handleCreate}
-                >
+                <Button type="submit" size="md" onClick={handleCreate}>
                     Add Role
                 </Button>
             </div>
 
             {/* Summary */}
 
-            <div
-                className="
-                    grid
-                    grid-cols-1
-                    gap-4
-                    sm:grid-cols-3
-                "
-            >
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 {/* Total Roles */}
 
-                <div
-                    className="
-                        rounded-xl
-                        border border-border
-                        bg-card
-                        p-4
-                    "
-                >
+                <div className="border-border bg-card rounded-xl border p-4">
                     <div className="flex items-center gap-3">
-                        <div
-                            className="
-                                flex size-10
-                                items-center justify-center
-                                rounded-lg
-                                bg-primary-50
-                                text-primary
-                            "
-                        >
+                        <div className="bg-primary-50 text-primary flex size-10 items-center justify-center rounded-lg">
                             <ShieldCheck className="size-5" />
                         </div>
 
                         <div>
-                            <p className="text-sm text-muted">
-                                Total Roles
-                            </p>
+                            <p className="text-muted text-sm">Total Roles</p>
 
-                            <p className="mt-1 text-2xl font-bold text-foreground">
-                                {roles.length}
-                            </p>
+                            <p className="text-foreground mt-1 text-2xl font-bold">{roles.length}</p>
                         </div>
                     </div>
                 </div>
 
                 {/* Tenant Roles */}
 
-                <div
-                    className="
-                        rounded-xl
-                        border border-border
-                        bg-card
-                        p-4
-                    "
-                >
+                <div className="border-border bg-card rounded-xl border p-4">
                     <div className="flex items-center gap-3">
-                        <div
-                            className="
-                                flex size-10
-                                items-center justify-center
-                                rounded-lg
-                                bg-success/10
-                                text-success
-                            "
-                        >
+                        <div className="bg-success/10 text-success flex size-10 items-center justify-center rounded-lg">
                             <Users className="size-5" />
                         </div>
 
                         <div>
-                            <p className="text-sm text-muted">
-                                Tenant Roles
-                            </p>
+                            <p className="text-muted text-sm">Tenant Roles</p>
 
-                            <p className="mt-1 text-2xl font-bold text-success">
-                                {tenantRoles}
-                            </p>
+                            <p className="text-success mt-1 text-2xl font-bold">{tenantRoles}</p>
                         </div>
                     </div>
                 </div>
 
                 {/* System Roles */}
 
-                <div
-                    className="
-                        rounded-xl
-                        border border-border
-                        bg-card
-                        p-4
-                    "
-                >
+                <div className="border-border bg-card rounded-xl border p-4">
                     <div className="flex items-center gap-3">
-                        <div
-                            className="
-                                flex size-10
-                                items-center justify-center
-                                rounded-lg
-                                bg-primary-50
-                                text-primary
-                            "
-                        >
+                        <div className="bg-primary-50 text-primary flex size-10 items-center justify-center rounded-lg">
                             <Globe className="size-5" />
                         </div>
 
                         <div>
-                            <p className="text-sm text-muted">
-                                System Roles
-                            </p>
+                            <p className="text-muted text-sm">System Roles</p>
 
-                            <p className="mt-1 text-2xl font-bold text-primary">
-                                {systemRoles}
-                            </p>
+                            <p className="text-primary mt-1 text-2xl font-bold">{systemRoles}</p>
                         </div>
                     </div>
                 </div>

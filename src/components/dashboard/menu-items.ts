@@ -1,15 +1,4 @@
-import {
-    BarChart3,
-    BookOpen,
-    CalendarCheck,
-    ClipboardList,
-    GraduationCap,
-    LayoutDashboard,
-    Settings,
-    UserRound,
-    Wallet,
-    type LucideIcon,
-} from "lucide-react";
+import { BarChart3, BookOpen, CalendarCheck, ClipboardList, GraduationCap, LayoutDashboard, Settings, UserRound, Wallet, type LucideIcon } from "lucide-react";
 
 export interface MenuItem {
     title: string;
@@ -23,6 +12,22 @@ export const mainMenuItems: MenuItem[] = [
         title: "Dashboard",
         href: "/",
         icon: LayoutDashboard,
+    },
+    {
+        title: "Admisson",
+        icon: UserRound,
+        children: [
+            {
+                title: "Registration Form",
+                href: "/admission",
+                icon: UserRound,
+            },
+            {
+                title: "Admission Test Marks",
+                href: "/admission/test-marks",
+                icon: UserRound,
+            },
+        ],
     },
 
     {
@@ -85,8 +90,28 @@ export const mainMenuItems: MenuItem[] = [
                 icon: UserRound,
             },
             {
-                title: "Roles & Permissions",
+                title: "Roles",
                 href: "/users/roles",
+                icon: UserRound,
+            },
+            {
+                title: "Permissions",
+                href: "/users/permissions",
+                icon: UserRound,
+            },
+            {
+                title: "User Roles",
+                href: "/users/user-roles",
+                icon: UserRound,
+            },
+            {
+                title: "User Permissions",
+                href: "/users/user-permission",
+                icon: UserRound,
+            },
+            {
+                title: "Endpoint Permissions",
+                href: "/users/endpoint-permission",
                 icon: UserRound,
             },
         ],

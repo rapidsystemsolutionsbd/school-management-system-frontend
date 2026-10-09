@@ -1,14 +1,8 @@
 "use client";
 
-import {
-    FormField,
-    FormSelect,
-} from "@/components/form";
+import { FormField, FormSelect } from "@/components/form";
 
-import {
-    guardianTypeOptions,
-    relationshipOptions,
-} from "@/features/students/student.constants";
+import { guardianTypeOptions, relationshipOptions } from "@/features/students/student.constants";
 
 import type { StudentAdmissionFormValues } from "@/features/students/student.types";
 
@@ -16,18 +10,11 @@ export function GuardianInfo() {
     return (
         <section className="space-y-5">
             <div>
-                <h2 className="text-lg font-semibold">
-                    Guardian Information
-                </h2>
+                <h2 className="text-lg font-semibold">Guardian Information</h2>
             </div>
 
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-                <FormSelect<StudentAdmissionFormValues>
-                    name="guardianType"
-                    label="Guardian Type"
-                    options={guardianTypeOptions}
-                    required
-                />
+                <FormSelect<StudentAdmissionFormValues> name="guardianType" label="Guardian Type" options={guardianTypeOptions} required />
 
                 <FormField<StudentAdmissionFormValues>
                     name="guardianName"
@@ -36,12 +23,7 @@ export function GuardianInfo() {
                     required
                 />
 
-                <FormSelect<StudentAdmissionFormValues>
-                    name="guardianRelationship"
-                    label="Relationship"
-                    options={relationshipOptions}
-                    required
-                />
+                <FormSelect<StudentAdmissionFormValues> name="guardianRelationship" label="Relationship" options={relationshipOptions} required />
 
                 <FormField<StudentAdmissionFormValues>
                     name="guardianMobile"
@@ -51,17 +33,9 @@ export function GuardianInfo() {
                     required
                 />
 
-                <FormField<StudentAdmissionFormValues>
-                    name="guardianNid"
-                    label="NID"
+                <FormField<StudentAdmissionFormValues> name="guardianNid" label="NID" />
 
-                />
-
-                <FormField<StudentAdmissionFormValues>
-                    name="guardianOccupation"
-                    label="Occupation"
-
-                />
+                <FormField<StudentAdmissionFormValues> name="guardianOccupation" label="Occupation" />
             </div>
         </section>
     );

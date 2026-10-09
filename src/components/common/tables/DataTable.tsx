@@ -1,20 +1,12 @@
-
 "use client";
 
 import * as React from "react";
 
-import {
-    Pencil,
-    Trash2,
-    Eye,
-    Printer,
-} from "lucide-react";
+import { Pencil, Trash2, Eye, Printer } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-import {
-    TablePagination,
-} from "./TablePagination";
+import { TablePagination } from "./TablePagination";
 
 /* =========================
    Column
@@ -26,11 +18,7 @@ export interface TableColumn<T> {
 
     className?: string;
 
-    render?: (
-        value: unknown,
-        row: T,
-        index: number
-    ) => React.ReactNode;
+    render?: (value: unknown, row: T, index: number) => React.ReactNode;
 }
 
 /* =========================
@@ -65,22 +53,16 @@ export interface ServerPaginationConfig {
 
     onPageChange: (page: number) => void;
 
-    onPageSizeChange: (
-        pageSize: number
-    ) => void;
+    onPageSizeChange: (pageSize: number) => void;
 }
 
-export type TablePaginationConfig =
-    | ClientPaginationConfig
-    | ServerPaginationConfig;
+export type TablePaginationConfig = ClientPaginationConfig | ServerPaginationConfig;
 
 /* =========================
    DataTable Props
 ========================= */
 
-export interface DataTableProps<
-    T extends object
-> {
+export interface DataTableProps<T extends object> {
     data: T[];
 
     columns: TableColumn<T>[];
@@ -98,122 +80,63 @@ export interface DataTableProps<
     pagination?: TablePaginationConfig;
 }
 
-
 /* =========================
    DataTable
 ========================= */
 
-export function DataTable<
-    T extends object
->({
-    data,
-    columns,
-    actions,
-    loading = false,
-    emptyMessage = "No data found.",
-    rowKey,
-    className,
-    pagination,
-}: DataTableProps<T>) {
+export function DataTable<T extends object>({ data, columns, actions, loading = false, emptyMessage = "No data found.", rowKey, className, pagination }: DataTableProps<T>) {
     /* =========================
        Actions
     ========================= */
 
-    const hasActions =
-        !!actions &&
-        (!!actions.view ||
-            !!actions.edit ||
-            !!actions.delete ||
-            !!actions.print);
+    const hasActions = !!actions && (!!actions.view || !!actions.edit || !!actions.delete || !!actions.print);
 
     /* =========================
        Client Pagination State
     ========================= */
 
-    const [
-        clientPage,
-        setClientPage,
-    ] = React.useState(1);
+    const [clientPage, setClientPage] = React.useState(1);
 
-    const [
-        clientPageSize,
-        setClientPageSize,
-    ] = React.useState(
-        pagination?.mode === "client"
-            ? pagination.pageSize ?? 10
-            : 10
-    );
+    const [clientPageSize, setClientPageSize] = React.useState(pagination?.mode === "client" ? (pagination.pageSize ?? 10) : 10);
 
     /* =========================
        Pagination Mode
     ========================= */
 
-    const isClientPagination =
-        pagination?.mode === "client";
+    const isClientPagination = pagination?.mode === "client";
 
-    const isServerPagination =
-        pagination?.mode === "server";
+    const isServerPagination = pagination?.mode === "server";
 
     /* =========================
        Active Pagination
     ========================= */
 
-    const activePage =
-        isServerPagination
-            ? pagination.page
-            : clientPage;
+    const activePage = isServerPagination ? pagination.page : clientPage;
 
-    const activePageSize =
-        isServerPagination
-            ? pagination.pageSize
-            : clientPageSize;
+    const activePageSize = isServerPagination ? pagination.pageSize : clientPageSize;
 
-    const totalItems =
-        isServerPagination
-            ? pagination.total
-            : data.length;
+    const totalItems = isServerPagination ? pagination.total : data.length;
 
     /* =========================
        Client Pagination
     ========================= */
 
-    const paginatedData =
-        isClientPagination
-            ? data.slice(
-                (clientPage - 1) *
-                clientPageSize,
-                clientPage *
-                clientPageSize
-            )
-            : data;
+    const paginatedData = isClientPagination ? data.slice((clientPage - 1) * clientPageSize, clientPage * clientPageSize) : data;
 
     /* =========================
        Page Change
     ========================= */
 
-    const handlePageChange = (
-        newPage: number
-    ) => {
+    const handlePageChange = (newPage: number) => {
         if (isServerPagination) {
-            pagination.onPageChange(
-                newPage
-            );
+            pagination.onPageChange(newPage);
 
             return;
         }
 
-        const totalPages = Math.max(
-            1,
-            Math.ceil(
-                data.length /
-                clientPageSize
-            )
-        );
+        const totalPages = Math.max(1, Math.ceil(data.length / clientPageSize));
 
-        const safePage = Math.min(
-            Math.max(newPage, 1),
-            totalPages
-        );
+        const safePage = Math.min(Math.max(newPage, 1), totalPages);
 
         setClientPage(safePage);
     };
@@ -222,20 +145,14 @@ export function DataTable<
        Page Size Change
     ========================= */
 
-    const handlePageSizeChange = (
-        newPageSize: number
-    ) => {
+    const handlePageSizeChange = (newPageSize: number) => {
         if (isServerPagination) {
-            pagination.onPageSizeChange(
-                newPageSize
-            );
+            pagination.onPageSizeChange(newPageSize);
 
             return;
         }
 
-        setClientPageSize(
-            newPageSize
-        );
+        setClientPageSize(newPageSize);
 
         setClientPage(1);
     };
@@ -245,65 +162,26 @@ export function DataTable<
     ========================= */
 
     return (
-        <div
-            className={cn(
-                "w-full overflow-hidden",
-                "rounded-lg border border-border",
-                "bg-card",
-                className
-            )}
-        >
+        <div className={cn("w-full overflow-hidden", "border-border rounded-lg border", "bg-card", className)}>
             {/* =========================
                 Table Wrapper
             ========================= */}
 
             <div className="w-full overflow-x-auto">
                 <table className="w-full min-w-max border-collapse">
-
                     {/* =========================
                         Header
                     ========================= */}
 
                     <thead>
-                        <tr className="border-b border-border bg-muted-background">
-
-                            {columns.map(
-                                (column) => (
-                                    <th
-                                        key={String(
-                                            column.key
-                                        )}
-                                        className={cn(
-                                            "whitespace-nowrap",
-                                            "px-4 py-3",
-                                            "text-left",
-                                            "text-sm font-semibold",
-                                            "text-foreground",
-                                            column.className
-                                        )}
-                                    >
-                                        {
-                                            column.header
-                                        }
-                                    </th>
-                                )
-                            )}
-
-                            {hasActions && (
-                                <th
-                                    className="
-                                        whitespace-nowrap
-                                        px-4
-                                        py-3
-                                        text-right
-                                        text-sm
-                                        font-semibold
-                                        text-foreground
-                                    "
-                                >
-                                    Actions
+                        <tr className="border-border bg-muted-background border-b">
+                            {columns.map((column) => (
+                                <th key={String(column.key)} className={cn("whitespace-nowrap", "px-4 py-3", "text-left", "text-sm font-semibold", "text-foreground", column.className)}>
+                                    {column.header}
                                 </th>
-                            )}
+                            ))}
+
+                            {hasActions && <th className="text-foreground px-4 py-3 text-right text-sm font-semibold whitespace-nowrap">Actions</th>}
                         </tr>
                     </thead>
 
@@ -314,253 +192,107 @@ export function DataTable<
                     <tbody>
                         {loading ? (
                             <tr>
-                                <td
-                                    colSpan={
-                                        columns.length +
-                                        (hasActions
-                                            ? 1
-                                            : 0)
-                                    }
-                                    className="
-                                        px-4
-                                        py-12
-                                        text-center
-                                        text-sm
-                                        text-muted
-                                    "
-                                >
+                                <td colSpan={columns.length + (hasActions ? 1 : 0)} className="text-muted px-4 py-12 text-center text-sm">
                                     <div className="flex items-center justify-center gap-2">
-                                        <span
-                                            className="
-                                                size-4
-                                                animate-spin
-                                                rounded-full
-                                                border-2
-                                                border-primary
-                                                border-t-transparent
-                                            "
-                                        />
-
+                                        <span className="border-primary size-4 animate-spin rounded-full border-2 border-t-transparent" />
                                         Loading...
                                     </div>
                                 </td>
                             </tr>
-                        ) : paginatedData.length ===
-                            0 ? (
+                        ) : paginatedData.length === 0 ? (
                             <tr>
-                                <td
-                                    colSpan={
-                                        columns.length +
-                                        (hasActions
-                                            ? 1
-                                            : 0)
-                                    }
-                                    className="
-                                        px-4
-                                        py-12
-                                        text-center
-                                        text-sm
-                                        text-muted
-                                    "
-                                >
+                                <td colSpan={columns.length + (hasActions ? 1 : 0)} className="text-muted px-4 py-12 text-center text-sm">
                                     {emptyMessage}
                                 </td>
                             </tr>
                         ) : (
-                            paginatedData.map(
-                                (
-                                    row,
-                                    index
-                                ) => {
-                                    const rowId =
-                                        rowKey
-                                            ? String(
-                                                row[
-                                                rowKey
-                                                ]
-                                            )
-                                            : index;
+                            paginatedData.map((row, index) => {
+                                const rowId = rowKey ? String(row[rowKey]) : index;
 
-                                    return (
-                                        <tr
-                                            key={
-                                                rowId
-                                            }
-                                            className="
-                                                border-b
-                                                border-border
-                                                transition-colors
-                                                hover:bg-muted-background/50
-                                                last:border-b-0
-                                            "
-                                        >
-                                            {/* =========================
+                                return (
+                                    <tr key={rowId} className="border-border hover:bg-muted-background/50 border-b transition-colors last:border-b-0">
+                                        {/* =========================
                                                 Columns
                                             ========================= */}
 
-                                            {columns.map(
-                                                (
-                                                    column
-                                                ) => {
-                                                    const value =
-                                                        row[
-                                                        column.key as keyof T
-                                                        ];
+                                        {columns.map((column) => {
+                                            const value = row[column.key as keyof T];
 
-                                                    return (
-                                                        <td
-                                                            key={String(
-                                                                column.key
-                                                            )}
-                                                            className={cn(
-                                                                "px-4 py-3",
-                                                                "text-sm",
-                                                                "text-foreground",
-                                                                column.className
-                                                            )}
-                                                        >
-                                                            {column.render
-                                                                ? column.render(
-                                                                    value,
-                                                                    row,
-                                                                    index
-                                                                )
-                                                                : String(
-                                                                    value ??
-                                                                    "-"
-                                                                )}
-                                                        </td>
-                                                    );
-                                                }
-                                            )}
+                                            return (
+                                                <td key={String(column.key)} className={cn("px-4 py-3", "text-sm", "text-foreground", column.className)}>
+                                                    {column.render ? column.render(value, row, index) : String(value ?? "-")}
+                                                </td>
+                                            );
+                                        })}
 
-                                            {/* =========================
+                                        {/* =========================
                                                 Actions
                                             ========================= */}
 
-                                            {hasActions && (
-                                                <td className="px-4 py-3">
-                                                    <div className="flex items-center justify-end gap-1">
+                                        {hasActions && (
+                                            <td className="px-4 py-3">
+                                                <div className="flex items-center justify-end gap-1">
+                                                    {/* View */}
 
-                                                        {/* View */}
+                                                    {actions?.view && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => actions.view?.(row)}
+                                                            className="text-info hover:bg-info/10 inline-flex size-8 cursor-pointer items-center justify-center rounded-md transition-colors"
+                                                            title="View"
+                                                            aria-label="View"
+                                                        >
+                                                            <Eye className="size-4" />
+                                                        </button>
+                                                    )}
 
-                                                        {actions?.view && (
-                                                            <button
-                                                                type="button"
-                                                                onClick={() =>
-                                                                    actions.view?.(
-                                                                        row
-                                                                    )
-                                                                }
-                                                                className="
-                                                                    inline-flex
-                                                                    size-8
-                                                                    items-center
-                                                                    justify-center
-                                                                    rounded-md
-                                                                    text-info
-                                                                    transition-colors
-                                                                    hover:bg-info/10
-                                                                    cursor-pointer
-                                                                "
-                                                                title="View"
-                                                                aria-label="View"
-                                                            >
-                                                                <Eye className="size-4" />
-                                                            </button>
-                                                        )}
+                                                    {/* Edit */}
 
-                                                        {/* Edit */}
+                                                    {actions?.edit && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => actions.edit?.(row)}
+                                                            className="text-primary hover:bg-primary/10 inline-flex size-8 cursor-pointer items-center justify-center rounded-md transition-colors"
+                                                            title="Edit"
+                                                            aria-label="Edit"
+                                                        >
+                                                            <Pencil className="size-4" />
+                                                        </button>
+                                                    )}
 
-                                                        {actions?.edit && (
-                                                            <button
-                                                                type="button"
-                                                                onClick={() =>
-                                                                    actions.edit?.(
-                                                                        row
-                                                                    )
-                                                                }
-                                                                className="
-                                                                    inline-flex
-                                                                    size-8
-                                                                    items-center
-                                                                    justify-center
-                                                                    rounded-md
-                                                                    text-primary
-                                                                    transition-colors
-                                                                    hover:bg-primary/10
-                                                                    cursor-pointer
-                                                                "
-                                                                title="Edit"
-                                                                aria-label="Edit"
-                                                            >
-                                                                <Pencil className="size-4" />
-                                                            </button>
-                                                        )}
+                                                    {/* Print */}
 
-                                                        {/* Print */}
+                                                    {actions?.print && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => actions.print?.(row)}
+                                                            className="text-muted hover:bg-muted-background inline-flex size-8 cursor-pointer items-center justify-center rounded-md transition-colors"
+                                                            title="Print"
+                                                            aria-label="Print"
+                                                        >
+                                                            <Printer className="size-4" />
+                                                        </button>
+                                                    )}
 
-                                                        {actions?.print && (
-                                                            <button
-                                                                type="button"
-                                                                onClick={() =>
-                                                                    actions.print?.(
-                                                                        row
-                                                                    )
-                                                                }
-                                                                className="
-                                                                    inline-flex
-                                                                    size-8
-                                                                    items-center
-                                                                    justify-center
-                                                                    rounded-md
-                                                                    text-muted
-                                                                    transition-colors
-                                                                    hover:bg-muted-background
-                                                                    cursor-pointer
-                                                                "
-                                                                title="Print"
-                                                                aria-label="Print"
-                                                            >
-                                                                <Printer className="size-4" />
-                                                            </button>
-                                                        )}
+                                                    {/* Delete */}
 
-                                                        {/* Delete */}
-
-                                                        {actions?.delete && (
-                                                            <button
-                                                                type="button"
-                                                                onClick={() =>
-                                                                    actions.delete?.(
-                                                                        row
-                                                                    )
-                                                                }
-                                                                className="
-                                                                    inline-flex
-                                                                    size-8
-                                                                    items-center
-                                                                    justify-center
-                                                                    rounded-md
-                                                                    text-danger
-                                                                    transition-colors
-                                                                    hover:bg-danger/10
-                                                                    cursor-pointer
-                                                                "
-                                                                title="Delete"
-                                                                aria-label="Delete"
-                                                            >
-                                                                <Trash2 className="size-4" />
-                                                            </button>
-                                                        )}
-
-                                                    </div>
-                                                </td>
-                                            )}
-                                        </tr>
-                                    );
-                                }
-                            )
+                                                    {actions?.delete && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => actions.delete?.(row)}
+                                                            className="text-danger hover:bg-danger/10 inline-flex size-8 cursor-pointer items-center justify-center rounded-md transition-colors"
+                                                            title="Delete"
+                                                            aria-label="Delete"
+                                                        >
+                                                            <Trash2 className="size-4" />
+                                                        </button>
+                                                    )}
+                                                </div>
+                                            </td>
+                                        )}
+                                    </tr>
+                                );
+                            })
                         )}
                     </tbody>
                 </table>
@@ -570,19 +302,7 @@ export function DataTable<
                 Pagination
             ========================= */}
 
-            {pagination && (
-                <TablePagination
-                    page={activePage}
-                    totalItems={totalItems}
-                    pageSize={activePageSize}
-                    onPageChange={
-                        handlePageChange
-                    }
-                    onPageSizeChange={
-                        handlePageSizeChange
-                    }
-                />
-            )}
+            {pagination && <TablePagination page={activePage} totalItems={totalItems} pageSize={activePageSize} onPageChange={handlePageChange} onPageSizeChange={handlePageSizeChange} />}
         </div>
     );
 }

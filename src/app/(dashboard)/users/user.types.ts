@@ -1,17 +1,11 @@
+import type { UserFormValues } from "./user.schema";
+
 export interface IUserRole {
     id: string;
     name: string;
 }
 
-export interface IUserForm {
-    tenantId: string;
-    username: string;
-    email: string;
-    firstName: string;
-    lastName: string;
-    isActive: boolean;
-    password?: string;
-}
+export type IUserForm = UserFormValues;
 
 export interface IUser extends Omit<IUserForm, "password"> {
     id: string;

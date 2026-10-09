@@ -1,9 +1,4 @@
-export type UserRole =
-    | "SUPER_ADMIN"
-    | "ADMIN"
-    | "TEACHER"
-    | "STUDENT"
-    | "PARENT";
+export type UserRole = "SUPER_ADMIN" | "ADMIN" | "TEACHER" | "STUDENT" | "PARENT";
 
 export interface IUser {
     id: string;

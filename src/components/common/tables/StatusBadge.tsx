@@ -6,18 +6,12 @@ import { cn } from "@/lib/utils";
 interface StatusBadgeProps {
     status: boolean;
 
-    onToggle: (
-        status: boolean
-    ) => void | Promise<void>;
+    onToggle: (status: boolean) => void | Promise<void>;
 
     loading?: boolean;
 }
 
-export function StatusBadge({
-    status,
-    onToggle,
-    loading = false,
-}: StatusBadgeProps) {
+export function StatusBadge({ status, onToggle, loading = false }: StatusBadgeProps) {
     const handleToggle = async () => {
         await onToggle(!status);
     };
@@ -36,27 +30,12 @@ export function StatusBadge({
                 "disabled:pointer-events-none",
                 "disabled:opacity-50",
 
-                status
-                    ? "bg-success/10 text-success hover:bg-success/20"
-                    : "bg-danger/10 text-danger hover:bg-danger/20"
+                status ? "bg-success/10 text-success hover:bg-success/20" : "bg-danger/10 text-danger hover:bg-danger/20",
             )}
         >
-            {loading && (
-                <span
-                    className="
-                        size-3
-                        animate-spin
-                        rounded-full
-                        border-2
-                        border-current
-                        border-t-transparent
-                    "
-                />
-            )}
+            {loading && <span className="size-3 animate-spin rounded-full border-2 border-current border-t-transparent" />}
 
-            {status
-                ? "Active"
-                : "Inactive"}
+            {status ? "Active" : "Inactive"}
         </button>
     );
 }
