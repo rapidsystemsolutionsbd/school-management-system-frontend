@@ -163,12 +163,6 @@ export default function AddUser({ open, onClose, user = null }: AddUserProps) {
                             <div className="space-y-6">
                                 {/* Basic Information */}
 
-                                <div>
-                                    <h3 className="text-foreground text-base font-semibold">User Information</h3>
-
-                                    <p className="text-muted mt-1 text-xs">Enter the basic user details.</p>
-                                </div>
-
                                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                                     <FormField<IUserForm> name="firstName" label="First Name" required autoComplete="given-name" />
 

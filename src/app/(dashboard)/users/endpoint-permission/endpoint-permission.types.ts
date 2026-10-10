@@ -1,11 +1,8 @@
-export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+import type { EndpointPermissionFormValues, UpdateEndpointPermissionFormValues } from "./endpoint-permission.schema";
 
-export interface IEndpointPermissionForm {
-    endpoint: string;
-    httpMethod: HttpMethod;
-    permissionId: string;
-    description: string;
-}
+export type HttpMethod = EndpointPermissionFormValues["httpMethod"];
+
+export type IEndpointPermissionForm = EndpointPermissionFormValues;
 
 export interface IEndpointPermission extends IEndpointPermissionForm {
     id: string;
@@ -13,9 +10,7 @@ export interface IEndpointPermission extends IEndpointPermissionForm {
     updatedAt?: string;
 }
 
-export interface IUpdateEndpointPermissionRequest {
-    description: string;
-}
+export type IUpdateEndpointPermissionRequest = UpdateEndpointPermissionFormValues;
 
 export interface IEndpointPermissionListResponse {
     items: IEndpointPermission[];

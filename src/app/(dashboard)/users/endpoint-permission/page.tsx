@@ -186,7 +186,6 @@ export default function EndpointPermissionPage() {
                 </div>
 
                 <Button type="submit" size="md" onClick={handleCreate}>
-                    <Plus className="mr-2 size-4" />
                     Create Mapping
                 </Button>
             </div>

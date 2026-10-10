@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-
 import { Shield, Lock, X } from "lucide-react";
 
 import { FormProvider, useForm } from "react-hook-form";
@@ -15,6 +14,8 @@ import type { IRole, IRoleForm } from "./role.types";
 import { ROLE_DEFAULT_VALUES } from "./role.constants";
 
 import { useCreateRoleMutation, useUpdateRoleMutation } from "@/lib/api/role.api";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { roleSchema } from "./role.schema";
 
 interface AddRoleProps {
     open: boolean;
@@ -24,6 +25,7 @@ interface AddRoleProps {
 
 export default function AddRole({ open, onClose, role = null }: AddRoleProps) {
     const form = useForm<IRoleForm>({
+        resolver: zodResolver(roleSchema),
         defaultValues: ROLE_DEFAULT_VALUES,
         mode: "onBlur",
     });
@@ -59,7 +61,7 @@ export default function AddRole({ open, onClose, role = null }: AddRoleProps) {
 
     const onSubmit = async (values: IRoleForm) => {
         try {
-            const payload = {
+            const payload: IRoleForm = {
                 name: values.name.trim(),
                 description: values.description.trim(),
             };
@@ -74,7 +76,7 @@ export default function AddRole({ open, onClose, role = null }: AddRoleProps) {
             }
 
             reset(ROLE_DEFAULT_VALUES);
-            onClose();
+            // onClose();
         } catch (error) {
             console.error("Role save failed:", error);
         }
@@ -91,7 +93,7 @@ export default function AddRole({ open, onClose, role = null }: AddRoleProps) {
                     role="dialog"
                     aria-modal="true"
                     aria-labelledby="role-modal-title"
-                    className="max-w-3xlap border-border bg-card flex max-h-[92vh] w-full flex-col overflow-hidden rounded-2xl border shadow-2xl"
+                    className="border-border bg-card flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border shadow-2xl"
                     onMouseDown={(event) => event.stopPropagation()}
                 >
                     {/* Header */}
@@ -130,19 +132,7 @@ export default function AddRole({ open, onClose, role = null }: AddRoleProps) {
                                 {/* Role Information */}
 
                                 <section>
-                                    <div className="border-border mb-5 flex items-center gap-3 border-b pb-4">
-                                        <div className="bg-primary-50 text-primary flex size-9 items-center justify-center rounded-lg">
-                                            <Lock className="size-4.5" />
-                                        </div>
-
-                                        <div>
-                                            <h3 className="text-foreground text-base font-semibold">Role Information</h3>
-
-                                            <p className="text-muted mt-0.5 text-xs">Enter the role details and its purpose.</p>
-                                        </div>
-                                    </div>
-
-                                    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                                    <div className="grid grid-cols-1 gap-5">
                                         <FormField<IRoleForm> name="name" label="Role Name" placeholder="e.g. Teacher" required autoComplete="off" />
 
                                         <FormField<IRoleForm> name="description" label="Description" placeholder="Describe this role" />
@@ -158,9 +148,7 @@ export default function AddRole({ open, onClose, role = null }: AddRoleProps) {
                                 Cancel
                             </Button>
 
-                            <Button type="submit" size="md" loading={isSubmitting} loadingText={isEditMode ? "Updating..." : "Creating..."}>
-                                {isEditMode ? "Update Role" : "Create Role"}
-                            </Button>
+                            <Button type="submit" size="md" loading={isSubmitting} loadingText={isEditMode ? "Updating..." : "Creating..."}></Button>
                         </div>
                     </form>
                 </div>

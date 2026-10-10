@@ -27,6 +27,11 @@ export const mainMenuItems: MenuItem[] = [
                 href: "/admission/test-marks",
                 icon: UserRound,
             },
+            {
+                title: "Admission Configuration",
+                href: "/admission/admission-configuration",
+                icon: UserRound,
+            },
         ],
     },
 

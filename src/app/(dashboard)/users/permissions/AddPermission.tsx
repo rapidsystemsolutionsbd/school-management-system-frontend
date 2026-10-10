@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-import { KeyRound, X } from "lucide-react";
+import { KeyRound, Lock, X } from "lucide-react";
 
 import { FormProvider, useForm } from "react-hook-form";
 
@@ -11,6 +11,8 @@ import { Button } from "@/components/common/buttons";
 import { FormField } from "@/components/form";
 
 import type { IPermissionForm } from "./permission.types";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { permissionSchema } from "./permission.schema";
 
 interface AddPermissionProps {
     open: boolean;
@@ -20,10 +22,12 @@ interface AddPermissionProps {
 
 export default function AddPermission({ open, onClose, permission = null }: AddPermissionProps) {
     const form = useForm<IPermissionForm>({
+        resolver: zodResolver(permissionSchema),
         defaultValues: {
             name: permission?.name ?? "",
             description: permission?.description ?? "",
         },
+        mode: "onBlur",
     });
 
     const { handleSubmit, reset } = form;
@@ -39,11 +43,19 @@ export default function AddPermission({ open, onClose, permission = null }: AddP
         });
     }, [open, permission, reset]);
 
+    const isEdit = Boolean(permission);
+
+    const handleCancel = () => {
+        reset({
+            name: "",
+            description: "",
+        });
+        onClose();
+    };
+
     if (!open) {
         return null;
     }
-
-    const isEdit = Boolean(permission);
 
     const onSubmit = async (values: IPermissionForm) => {
         const payload: IPermissionForm = {
@@ -66,19 +78,14 @@ export default function AddPermission({ open, onClose, permission = null }: AddP
         onClose();
     };
 
-    const handleCancel = () => {
-        reset();
-        onClose();
-    };
-
     return (
         <FormProvider {...form}>
-            <div className="bg-foreground/40 fixed inset-0 z-100 flex items-center justify-center p-4 backdrop-blur-sm" onMouseDown={handleCancel}>
+            <div className="modal-overlay" onMouseDown={handleCancel}>
                 <div
                     role="dialog"
                     aria-modal="true"
                     aria-labelledby="permission-modal-title"
-                    className="border-border bg-card flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border shadow-2xl"
+                    className="border-border bg-card flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border shadow-2xl"
                     onMouseDown={(event) => event.stopPropagation()}
                 >
                     {/* Header */}
@@ -112,18 +119,16 @@ export default function AddPermission({ open, onClose, permission = null }: AddP
 
                     <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-1 flex-col">
                         <div className="min-h-0 flex-1 overflow-y-auto p-5 sm:p-6">
-                            <div className="space-y-5">
-                                <div>
-                                    <h3 className="text-foreground text-base font-semibold">Permission Information</h3>
+                            <div className="space-y-6">
+                                {/* Permission Information */}
 
-                                    <p className="text-muted mt-1 text-xs">Enter the basic permission details.</p>
-                                </div>
+                                <section>
+                                    <div className="grid grid-cols-1 gap-5">
+                                        <FormField<IPermissionForm> name="name" label="Permission Name" placeholder="e.g. Courses.Create" required autoComplete="off" />
 
-                                <div className="space-y-5">
-                                    <FormField<IPermissionForm> name="name" label="Permission Name" placeholder="e.g. Courses.Create" required autoComplete="off" />
-
-                                    <FormField<IPermissionForm> name="description" label="Description" placeholder="Describe what this permission allows." required autoComplete="off" />
-                                </div>
+                                        <FormField<IPermissionForm> name="description" label="Description" placeholder="Describe what this permission allows." required autoComplete="off" />
+                                    </div>
+                                </section>
                             </div>
                         </div>
 

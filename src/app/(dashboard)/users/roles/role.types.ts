@@ -1,39 +1,6 @@
-// export type Permission =
-//     | "add"
-//     | "edit"
-//     | "delete"
-//     | "view";
+import type { RoleFormValues } from "./role.schema";
 
-// export interface IPermission {
-//     _id?: string;
-//     path: string;
-//     name: string;
-//     permissions: Permission[];
-// }
-
-// export interface IRole {
-//     _id?: string;
-//     role: string;
-//     description: string;
-//     isDeleted?: boolean;
-//     userId?: string;
-//     permissionModules: IPermission[];
-//     createdAt?: string;
-//     updatedAt?: string;
-//     __v?: number;
-// }
-
-// export interface RoleModule {
-//     _id?: string;
-//     path: string;
-//     name: string;
-//     permissions: Permission[];
-// }
-
-export interface IRoleForm {
-    name: string;
-    description: string;
-}
+export type IRoleForm = RoleFormValues;
 
 export interface IRole extends IRoleForm {
     id: string;

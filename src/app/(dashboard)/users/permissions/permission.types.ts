@@ -1,7 +1,6 @@
-export interface IPermissionForm {
-    name: string;
-    description: string;
-}
+import type { PermissionFormValues } from "./permission.schema";
+
+export type IPermissionForm = PermissionFormValues;
 
 export interface IPermission extends IPermissionForm {
     id: string;

@@ -1,7 +1,6 @@
-export interface IUserPermissionForm {
-    userId: string;
-    permissionId: string;
-}
+import type { UserPermissionFormValues } from "./user-permission.schema";
+
+export type IUserPermissionForm = UserPermissionFormValues;
 
 export interface IGrantUserPermissionRequest extends IUserPermissionForm {
     grantedBy: string;

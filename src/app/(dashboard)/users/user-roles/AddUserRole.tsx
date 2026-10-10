@@ -1,14 +1,17 @@
 "use client";
 
-import { useEffect } from "react";
-import { useForm, FormProvider } from "react-hook-form";
-import { X, UserRoundCog } from "lucide-react";
+import * as React from "react";
+
+import { UserRoundCog, X } from "lucide-react";
+import { FormProvider, useForm } from "react-hook-form";
 
 import { Button } from "@/components/common/buttons";
-import { FormField } from "@/components/form/FormField";
+
 import { FormSelect } from "@/components/form/FormSelect";
 
 import type { IUserRole, IUserRoleForm } from "./user-role.types";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { userRoleSchema } from "./user-role.schema";
 
 interface AddUserRoleProps {
     open: boolean;
@@ -20,74 +23,117 @@ interface AddUserRoleProps {
     loading?: boolean;
 }
 
-export default function AddUserRole({ open, onClose, onSubmit, users, roles, userRole, loading = false }: AddUserRoleProps) {
+export default function AddUserRole({ open, onClose, onSubmit, users, roles, userRole = null, loading = false }: AddUserRoleProps) {
     const methods = useForm<IUserRoleForm>({
+        resolver: zodResolver(userRoleSchema),
         defaultValues: {
             userId: "",
             roleId: "",
         },
+        mode: "onBlur",
     });
 
     const { handleSubmit, reset } = methods;
 
-    useEffect(() => {
-        if (open) {
-            reset({
-                userId: userRole?.userId ?? "",
-                roleId: userRole?.roleId ?? "",
-            });
+    const isEditMode = Boolean(userRole);
+
+    React.useEffect(() => {
+        if (!open) {
+            return;
         }
+
+        reset({
+            userId: userRole?.userId ?? "",
+            roleId: userRole?.roleId ?? "",
+        });
     }, [open, userRole, reset]);
 
-    if (!open) return null;
+    const handleCancel = () => {
+        if (loading) {
+            return;
+        }
+
+        reset({
+            userId: "",
+            roleId: "",
+        });
+
+        onClose();
+    };
 
     const handleFormSubmit = (data: IUserRoleForm) => {
         onSubmit(data);
     };
 
+    if (!open) {
+        return null;
+    }
+
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-            <div className="border-border bg-card w-full max-w-2xl overflow-hidden rounded-2xl border shadow-xl">
-                {/* Header */}
-                <div className="border-border flex items-center justify-between border-b px-6 py-5">
-                    <div className="flex items-center gap-3">
-                        <div className="bg-primary/10 text-primary flex h-10 w-10 items-center justify-center rounded-xl">
-                            <UserRoundCog size={20} />
+        <FormProvider {...methods}>
+            <div className="modal-overlay" onMouseDown={handleCancel}>
+                <div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="user-role-modal-title"
+                    className="border-border bg-card flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border shadow-2xl"
+                    onMouseDown={(event) => event.stopPropagation()}
+                >
+                    {/* Header */}
+
+                    <div className="border-border flex items-center justify-between border-b px-5 py-4 sm:px-6">
+                        <div className="flex items-center gap-3">
+                            <div className="bg-primary-50 text-primary flex size-11 items-center justify-center rounded-xl">
+                                <UserRoundCog className="size-5" />
+                            </div>
+
+                            <div>
+                                <h2 id="user-role-modal-title" className="text-foreground text-xl font-bold tracking-tight">
+                                    {isEditMode ? "Edit User Role" : "Assign Role to User"}
+                                </h2>
+
+                                <p className="text-muted mt-0.5 text-sm">{isEditMode ? "Update the user's assigned role." : "Assign a system role to a user."}</p>
+                            </div>
                         </div>
 
-                        <div>
-                            <h2 className="text-foreground text-lg font-semibold">{userRole ? "Edit User Role" : "Assign Role to User"}</h2>
-                            <p className="text-muted text-sm">Assign a system role to a user.</p>
-                        </div>
+                        <button
+                            type="button"
+                            onClick={handleCancel}
+                            disabled={loading}
+                            aria-label="Close"
+                            className="text-muted hover:bg-muted-background hover:text-foreground inline-flex size-9 cursor-pointer items-center justify-center rounded-lg transition-colors disabled:pointer-events-none disabled:opacity-50"
+                        >
+                            <X className="size-5" />
+                        </button>
                     </div>
 
-                    <button type="button" onClick={onClose} className="text-muted hover:bg-muted-background hover:text-foreground rounded-lg p-2 transition" aria-label="Close modal">
-                        <X size={20} />
-                    </button>
-                </div>
+                    {/* Form */}
 
-                {/* Form */}
-                <FormProvider {...methods}>
-                    <form onSubmit={handleSubmit(handleFormSubmit)}>
-                        <div className="grid grid-cols-1 gap-5 px-6 py-6">
-                            <FormSelect<IUserRoleForm> name="userId" label="User" options={users} placeholder="Select a user" required />
+                    <form onSubmit={handleSubmit(handleFormSubmit)} className="flex min-h-0 flex-1 flex-col">
+                        <div className="min-h-0 flex-1 overflow-y-auto p-5 sm:p-6">
+                            <section>
+                                <div className="grid grid-cols-1 gap-5">
+                                    <FormSelect<IUserRoleForm> name="userId" label="User" options={users} placeholder="Select a user" required />
 
-                            <FormSelect<IUserRoleForm> name="roleId" label="Role" options={roles} placeholder="Select a role" required />
+                                    <FormSelect<IUserRoleForm> name="roleId" label="Role" options={roles} placeholder="Select a role" required />
+                                </div>
+                            </section>
                         </div>
 
                         {/* Footer */}
-                        <div className="border-border flex justify-end gap-3 border-t px-6 py-4">
-                            <Button type="cancel" onClick={onClose} disabled={loading}>
+
+                        <div className="border-border bg-muted-background/30 flex flex-col-reverse gap-3 border-t p-5 sm:flex-row sm:justify-end sm:p-6">
+                            <Button type="cancel" size="md" onClick={handleCancel} disabled={loading}>
                                 Cancel
                             </Button>
 
-                            <Button type="submit" loading={loading} loadingText="Saving...">
-                                Assign Role
+                            <Button type="submit" size="md" loading={loading} loadingText={isEditMode ? "Updating..." : "Assigning..."}>
+                                {isEditMode ? "Update Assignment" : "Assign Role"}
                             </Button>
                         </div>
                     </form>
-                </FormProvider>
+                </div>
             </div>
-        </div>
+        </FormProvider>
     );
 }

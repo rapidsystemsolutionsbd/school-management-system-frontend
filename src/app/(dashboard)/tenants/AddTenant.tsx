@@ -120,12 +120,6 @@ export default function AddTenant({ open, onClose, tenant = null }: AddTenantPro
                     <form onSubmit={handleSubmit(onSubmit)} className="flex min-h-0 flex-1 flex-col">
                         <div className="min-h-0 flex-1 overflow-y-auto p-5 sm:p-6">
                             <div className="space-y-5">
-                                <div>
-                                    <h3 className="text-foreground text-base font-semibold">Tenant Information</h3>
-
-                                    <p className="text-muted mt-1 text-xs">Enter the basic tenant details.</p>
-                                </div>
-
                                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                                     <div>
                                         <FormField<ITenantForm> name="name" label="Tenant Name" placeholder="Enter tenant name" required autoComplete="off" />

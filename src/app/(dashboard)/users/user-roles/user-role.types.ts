@@ -1,7 +1,6 @@
-export interface IUserRoleForm {
-    userId: string;
-    roleId: string;
-}
+import type { UserRoleFormValues } from "./user-role.schema";
+
+export type IUserRoleForm = UserRoleFormValues;
 
 export interface IUserRole extends IUserRoleForm {
     id: string;
