@@ -113,9 +113,9 @@ export default function AddUserRole({ open, onClose, onSubmit, users, roles, use
                         <div className="min-h-0 flex-1 overflow-y-auto p-5 sm:p-6">
                             <section>
                                 <div className="grid grid-cols-1 gap-5">
-                                    <FormSelect<IUserRoleForm> name="userId" label="User" options={users} placeholder="Select a user" required />
+                                    <FormSelect<IUserRoleForm> name="userId" label="User" options={users} required />
 
-                                    <FormSelect<IUserRoleForm> name="roleId" label="Role" options={roles} placeholder="Select a role" required />
+                                    <FormSelect<IUserRoleForm> name="roleId" label="Role" options={roles} required />
                                 </div>
                             </section>
                         </div>

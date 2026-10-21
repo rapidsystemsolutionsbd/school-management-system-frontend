@@ -124,9 +124,9 @@ export default function AddPermission({ open, onClose, permission = null }: AddP
 
                                 <section>
                                     <div className="grid grid-cols-1 gap-5">
-                                        <FormField<IPermissionForm> name="name" label="Permission Name" placeholder="e.g. Courses.Create" required autoComplete="off" />
+                                        <FormField<IPermissionForm> name="name" label="Permission Name" required autoComplete="off" />
 
-                                        <FormField<IPermissionForm> name="description" label="Description" placeholder="Describe what this permission allows." required autoComplete="off" />
+                                        <FormField<IPermissionForm> name="description" label="Description" required autoComplete="off" />
                                     </div>
                                 </section>
                             </div>

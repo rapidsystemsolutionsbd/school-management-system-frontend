@@ -34,6 +34,42 @@ export const mainMenuItems: MenuItem[] = [
             },
         ],
     },
+    {
+        title: "Configuration",
+        icon: UserRound,
+        children: [
+            {
+                title: "Year",
+                href: "/configuration/year-config",
+                icon: UserRound,
+            },
+            {
+                title: "Version",
+                href: "/configuration/version-config",
+                icon: UserRound,
+            },
+            {
+                title: "Class",
+                href: "/configuration/class-config",
+                icon: UserRound,
+            },
+            {
+                title: "Section",
+                href: "/configuration/section-config",
+                icon: UserRound,
+            },
+            {
+                title: "Shift",
+                href: "/configuration/shift-config",
+                icon: UserRound,
+            },
+            {
+                title: "Group",
+                href: "/configuration/group-config",
+                icon: UserRound,
+            },
+        ],
+    },
 
     {
         title: "Students",

@@ -180,7 +180,6 @@ export default function AddUser({ open, onClose, user = null }: AddUserProps) {
                                         <FormSelect
                                             name="tenantId"
                                             label="Tenant"
-                                            placeholder="Select a tenant"
                                             required
                                             options={dummyTenants.map((tenant) => ({
                                                 label: `${tenant.name} (${tenant.domain})`,

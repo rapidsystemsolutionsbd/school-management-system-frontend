@@ -114,7 +114,6 @@ export default function AddEndpointPermission({ open, onClose, onSubmit, permiss
                                     name="httpMethod"
                                     label="HTTP Method"
                                     options={httpMethodOptions}
-                                    placeholder="Select method"
                                     required
                                     disabled={isEditing || loading}
                                 />
@@ -123,13 +122,12 @@ export default function AddEndpointPermission({ open, onClose, onSubmit, permiss
                                     name="permissionId"
                                     label="Required Permission"
                                     options={permissions}
-                                    placeholder="Select permission"
                                     required
                                     disabled={isEditing || loading}
                                 />
 
                                 <div className="sm:col-span-2">
-                                    <FormField<IEndpointPermissionForm> name="description" label="Description" placeholder="Requires Courses.Create" required disabled={loading} />
+                                    <FormField<IEndpointPermissionForm> name="description" label="Description" required disabled={loading} />
                                 </div>
                             </div>
                         </div>

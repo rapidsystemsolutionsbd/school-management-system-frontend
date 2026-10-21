@@ -33,7 +33,7 @@ export default function AddTenant({ open, onClose, tenant = null }: AddTenantPro
     const {
         handleSubmit,
         reset,
-        formState: {},
+        formState: { },
     } = form;
 
     React.useEffect(() => {
@@ -122,11 +122,11 @@ export default function AddTenant({ open, onClose, tenant = null }: AddTenantPro
                             <div className="space-y-5">
                                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                                     <div>
-                                        <FormField<ITenantForm> name="name" label="Tenant Name" placeholder="Enter tenant name" required autoComplete="off" />
+                                        <FormField<ITenantForm> name="name" label="Tenant Name" required autoComplete="off" />
                                     </div>
 
                                     <div>
-                                        <FormField<ITenantForm> name="domain" label="Domain" placeholder="e.g. acme.edu" required autoComplete="off" />
+                                        <FormField<ITenantForm> name="domain" label="Domain" required autoComplete="off" />
                                     </div>
                                 </div>
 

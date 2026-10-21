@@ -133,9 +133,9 @@ export default function AddRole({ open, onClose, role = null }: AddRoleProps) {
 
                                 <section>
                                     <div className="grid grid-cols-1 gap-5">
-                                        <FormField<IRoleForm> name="name" label="Role Name" placeholder="e.g. Teacher" required autoComplete="off" />
+                                        <FormField<IRoleForm> name="name" label="Role Name" required autoComplete="off" />
 
-                                        <FormField<IRoleForm> name="description" label="Description" placeholder="Describe this role" />
+                                        <FormField<IRoleForm> name="description" label="Description" />
                                     </div>
                                 </section>
                             </div>

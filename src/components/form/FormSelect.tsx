@@ -22,9 +22,21 @@ export interface FormSelectProps<T extends FieldValues> extends Omit<React.Selec
 export function FormSelect<T extends FieldValues>({ name, label, options, required = false, helperText, placeholder = "Select an option", className, ...props }: FormSelectProps<T>) {
     const {
         register,
+        setValue,
+        watch,
         formState: { errors },
     } = useFormContext<T>();
 
+    const currentValue = watch(name);
+
+    React.useEffect(() => {
+        if (options.length === 1 && !currentValue) {
+            setValue(name, options[0].value as never, {
+                shouldValidate: true,
+                shouldDirty: false,
+            });
+        }
+    }, [options, name, currentValue, setValue]);
     const error = errors[name];
 
     const errorMessage = error?.message?.toString();

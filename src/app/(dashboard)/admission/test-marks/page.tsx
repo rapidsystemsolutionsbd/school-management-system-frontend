@@ -102,7 +102,6 @@ export default function StudentAdmissionTestMarkEntry() {
                                                     message: "Marks cannot be negative",
                                                 },
                                             })}
-                                            placeholder="Enter marks"
                                             className="border-input bg-background text-foreground focus:border-ring focus:ring-ring/20 w-28 rounded-md border px-3 py-2 transition outline-none focus:ring-2"
                                         />
 

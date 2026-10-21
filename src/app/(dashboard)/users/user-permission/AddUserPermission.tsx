@@ -113,9 +113,9 @@ export default function AddUserPermission({ open, onClose, onSubmit, users, perm
                         <div className="min-h-0 flex-1 overflow-y-auto p-5 sm:p-6">
                             <section>
                                 <div className="grid grid-cols-1 gap-5">
-                                    <FormSelect<IUserPermissionForm> name="userId" label="User" options={users} placeholder="Select a user" required />
+                                    <FormSelect<IUserPermissionForm> name="userId" label="User" options={users} required />
 
-                                    <FormSelect<IUserPermissionForm> name="permissionId" label="Permission" options={permissions} placeholder="Select a permission" required />
+                                    <FormSelect<IUserPermissionForm> name="permissionId" label="Permission" options={permissions} required />
                                 </div>
                             </section>
                         </div>
