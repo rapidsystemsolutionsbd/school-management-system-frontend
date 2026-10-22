@@ -124,7 +124,7 @@ export default function StudentSelectionForm({
                 ...commonPayload,
                 students: selectedStudents.map(
                     ({
-                        studentId: _studentId,
+                        // studentId: _studentId,
                         ...student
                     }) => ({
                         ...student,

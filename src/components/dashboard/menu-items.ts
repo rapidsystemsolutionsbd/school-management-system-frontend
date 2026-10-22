@@ -111,8 +111,8 @@ export const mainMenuItems: MenuItem[] = [
                 icon: GraduationCap,
             },
             {
-                title: "Registration Form Auto Id",
-                href: "/students/registration-auto-id",
+                title: "Update",
+                href: "/students/update",
                 icon: FileText,
             },
         ],
