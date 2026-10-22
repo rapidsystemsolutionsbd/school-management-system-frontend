@@ -1,12 +1,15 @@
-import { GroupConfigurationFormValues } from "./group-configuration.schema";
+
+import type { GroupConfigurationFormValues } from "./group-configuration.schema";
 
 export type IGroupConfigurationForm = GroupConfigurationFormValues;
 
-export interface IGroupConfiguration {
+export interface IGroupOption {
     id: string;
-    groupName: string;
-    sl: number;
-    isActive: boolean;
+    name: string;
+}
+
+export interface IGroupConfiguration extends IGroupConfigurationForm {
+    id: string;
     createdAt?: string;
     updatedAt?: string;
 }

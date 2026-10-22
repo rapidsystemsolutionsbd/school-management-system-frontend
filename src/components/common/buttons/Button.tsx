@@ -171,7 +171,11 @@ export function Button({ type = "submit", size = "md", loading = false, loadingT
         >
             {loading && <span aria-hidden="true" className="size-4 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent" />}
 
-            <span>{loading ? (loadingText ?? "Processing...") : (children ?? buttonText[type])}</span>
+            <span className="inline-flex items-center gap-2 whitespace-nowrap">
+                {loading
+                    ? (loadingText ?? "Processing...")
+                    : children ?? buttonText[type]}
+            </span>
         </button>
     );
 }

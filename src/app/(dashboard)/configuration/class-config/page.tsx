@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import {
-    BookOpen,
     CheckCircle2,
     CircleX,
     Layers3,
@@ -14,145 +13,206 @@ import {
     type TableColumn,
 } from "@/components/common/tables";
 
-import AddClass from "./AddClass";
+import AddClassConfiguration from "./AddClassConfiguration";
+
+import {
+    classOptions,
+    versionOptions,
+    shiftOptions,
+    sectionOptions,
+} from "./class-configuration.constants";
 
 import type {
     IClassConfiguration,
     IClassConfigurationForm,
+    ISetupOption,
 } from "./class-configuration.types";
 
-const initialClasses: IClassConfiguration[] = [
+const initialConfigurations: IClassConfiguration[] = [
     {
-        id: "class-001",
-        className: "Class 6",
-        sl: 6,
+        id: "config-001",
+        classId: "class-001",
+        versionId: "version-001",
+        shiftId: "shift-001",
+        sectionId: "section-001",
+        roomNumber: "101",
         isActive: true,
-        createdAt: "2026-09-27T12:55:00Z",
+        createdAt: "2026-10-01T09:00:00Z",
     },
     {
-        id: "class-002",
-        className: "Class 7",
-        sl: 7,
+        id: "config-002",
+        classId: "class-001",
+        versionId: "version-001",
+        shiftId: "shift-001",
+        sectionId: "section-002",
+        roomNumber: "102",
         isActive: true,
-        createdAt: "2026-09-27T13:00:00Z",
+        createdAt: "2026-10-01T09:05:00Z",
     },
     {
-        id: "class-003",
-        className: "Class 8",
-        sl: 8,
-        isActive: true,
-        createdAt: "2026-09-27T13:05:00Z",
-    },
-    {
-        id: "class-004",
-        className: "Class 9",
-        sl: 9,
+        id: "config-003",
+        classId: "class-002",
+        versionId: "version-002",
+        shiftId: "shift-002",
+        sectionId: "section-003",
+        roomNumber: "",
         isActive: false,
-        createdAt: "2026-09-27T13:10:00Z",
-    },
-    {
-        id: "class-005",
-        className: "Class 10",
-        sl: 10,
-        isActive: true,
-        createdAt: "2026-09-28T09:15:00Z",
+        createdAt: "2026-10-01T09:10:00Z",
     },
 ];
 
 export default function ClassConfigurationPage() {
-    const [classes, setClasses] =
-        useState<IClassConfiguration[]>(initialClasses);
+    const [configurations, setConfigurations] =
+        useState<IClassConfiguration[]>(initialConfigurations);
 
     const [openModal, setOpenModal] = useState(false);
 
-    const [selectedClass, setSelectedClass] =
+    const [selectedConfiguration, setSelectedConfiguration] =
         useState<IClassConfiguration | null>(null);
 
-    const activeClasses = useMemo(
-        () => classes.filter((item) => item.isActive).length,
-        [classes]
+    const activeCount = useMemo(
+        () =>
+            configurations.filter((item) => item.isActive).length,
+        [configurations]
     );
 
-    const inactiveClasses = classes.length - activeClasses;
+    const inactiveCount = configurations.length - activeCount;
+
+    const getOptionName = (
+        id: string,
+        options: ISetupOption[]
+    ) => options.find((item) => item.id === id)?.name ?? "—";
 
     const handleCreate = () => {
-        setSelectedClass(null);
+        setSelectedConfiguration(null);
         setOpenModal(true);
     };
 
-    const handleEdit = (classItem: IClassConfiguration) => {
-        setSelectedClass(classItem);
+    const handleEdit = (item: IClassConfiguration) => {
+        setSelectedConfiguration(item);
         setOpenModal(true);
     };
 
-    const handleView = (classItem: IClassConfiguration) => {
-        console.log("View class:", classItem);
+    const handleView = (item: IClassConfiguration) => {
+        console.log("View Class Configuration:", item);
     };
 
-    const handleDelete = (classItem: IClassConfiguration) => {
+    const handleDelete = (item: IClassConfiguration) => {
+        const className = getOptionName(item.classId, classOptions);
+        const sectionName = getOptionName(
+            item.sectionId,
+            sectionOptions
+        );
+
         const confirmed = window.confirm(
-            `Are you sure you want to delete "${classItem.className}"?`
+            `Delete configuration for ${className} - ${sectionName}?`
         );
 
         if (!confirmed) return;
 
-        setClasses((previous) =>
-            previous.filter((item) => item.id !== classItem.id)
+        setConfigurations((previous) =>
+            previous.filter((config) => config.id !== item.id)
         );
     };
 
-    const handleSaveClass = (
+    const handleSave = (
         values: IClassConfigurationForm,
         id?: string
     ) => {
         const payload: IClassConfigurationForm = {
-            className: values.className.trim(),
-            sl: values.sl.trim(),
+            classId: values.classId,
+            versionId: values.versionId,
+            shiftId: values.shiftId,
+            sectionId: values.sectionId,
+            roomNumber: values.roomNumber.trim(),
             isActive: values.isActive,
         };
 
         if (id) {
-            // TODO: RTK Query update mutation
-            console.log("Update Class:", id, payload);
+            // TODO: Replace with RTK Query update mutation.
+            console.log("Update Class Configuration:", id, payload);
+
+            setConfigurations((previous) =>
+                previous.map((item) =>
+                    item.id === id
+                        ? {
+                            ...item,
+                            ...payload,
+                            updatedAt: new Date().toISOString(),
+                        }
+                        : item
+                )
+            );
         } else {
-            // TODO: RTK Query create mutation
-            console.log("Create Class:", payload);
+            // TODO: Replace with RTK Query create mutation.
+            console.log("Create Class Configuration:", payload);
+
+            const newConfiguration: IClassConfiguration = {
+                ...payload,
+                id: crypto.randomUUID(),
+                createdAt: new Date().toISOString(),
+            };
+
+            setConfigurations((previous) => [
+                ...previous,
+                newConfiguration,
+            ]);
         }
 
         setOpenModal(false);
-        setSelectedClass(null);
+        setSelectedConfiguration(null);
     };
 
     const columns: TableColumn<IClassConfiguration>[] = [
         {
-            key: "sl",
-            header: "SL",
+            key: "classId",
+            header: "Class Name",
             render: (value) => (
-                <span className="text-foreground font-medium">
-                    {String(value)}
+                <span className="text-foreground font-semibold">
+                    {getOptionName(String(value), classOptions)}
                 </span>
             ),
         },
         {
-            key: "className",
-            header: "Class Name",
-            className: "min-w-[220px]",
-            render: (value, row) => (
-                <div className="flex items-center gap-3">
-                    <div className="bg-primary/10 text-primary flex size-10 shrink-0 items-center justify-center rounded-xl">
-                        <BookOpen className="size-5" />
+            key: "versionId",
+            header: "Version",
+            render: (value) => (
+                <span className="text-foreground">
+                    {getOptionName(String(value), versionOptions)}
+                </span>
+            ),
+        },
+        {
+            key: "shiftId",
+            header: "Shift",
+            render: (value) => (
+                <span className="text-foreground">
+                    {getOptionName(String(value), shiftOptions)}
+                </span>
+            ),
+        },
+        {
+            key: "sectionId",
+            header: "Section",
+            render: (value) => (
+                <div className="flex items-center gap-2">
+                    <div className="bg-primary/10 text-primary flex size-9 shrink-0 items-center justify-center rounded-lg">
+                        <Layers3 className="size-4" />
                     </div>
 
-                    <div className="min-w-0">
-                        <p className="text-foreground truncate font-semibold">
-                            {String(value)}
-                        </p>
-
-                        {/* <p className="text-muted truncate text-xs">
-                            ID: {row.id}
-                        </p> */}
-                    </div>
+                    <span className="text-foreground font-medium">
+                        {getOptionName(String(value), sectionOptions)}
+                    </span>
                 </div>
+            ),
+        },
+        {
+            key: "roomNumber",
+            header: "Room Number",
+            render: (value) => (
+                <span className="text-muted">
+                    {String(value || "Not assigned")}
+                </span>
             ),
         },
         {
@@ -169,11 +229,11 @@ export default function ClassConfigurationPage() {
                         className={`size-1.5 rounded-full ${value ? "bg-success" : "bg-danger"
                             }`}
                     />
+
                     {value ? "Active" : "Inactive"}
                 </span>
             ),
         },
-
     ];
 
     return (
@@ -186,7 +246,8 @@ export default function ClassConfigurationPage() {
                     </h1>
 
                     <p className="text-muted mt-1 text-sm">
-                        Manage class names, serial numbers, and status.
+                        Configure classes using existing class,
+                        version, shift and section setups.
                     </p>
                 </div>
 
@@ -195,7 +256,7 @@ export default function ClassConfigurationPage() {
                     size="md"
                     onClick={handleCreate}
                 >
-                    Add Class
+                    Add Configuration
                 </Button>
             </div>
 
@@ -209,11 +270,11 @@ export default function ClassConfigurationPage() {
 
                         <div>
                             <p className="text-muted text-sm">
-                                Total Classes
+                                Total Configurations
                             </p>
 
                             <p className="text-foreground mt-1 text-2xl font-bold">
-                                {classes.length}
+                                {configurations.length}
                             </p>
                         </div>
                     </div>
@@ -227,11 +288,11 @@ export default function ClassConfigurationPage() {
 
                         <div>
                             <p className="text-muted text-sm">
-                                Active Classes
+                                Active Configurations
                             </p>
 
                             <p className="text-success mt-1 text-2xl font-bold">
-                                {activeClasses}
+                                {activeCount}
                             </p>
                         </div>
                     </div>
@@ -245,23 +306,23 @@ export default function ClassConfigurationPage() {
 
                         <div>
                             <p className="text-muted text-sm">
-                                Inactive Classes
+                                Inactive Configurations
                             </p>
 
                             <p className="text-danger mt-1 text-2xl font-bold">
-                                {inactiveClasses}
+                                {inactiveCount}
                             </p>
                         </div>
                     </div>
                 </div>
             </div>
 
-            {/* Reusable DataTable */}
+            {/* DataTable */}
             <DataTable<IClassConfiguration>
-                data={[...classes].sort((a, b) => a.sl - b.sl)}
+                data={configurations}
                 columns={columns}
                 rowKey="id"
-                emptyMessage="No classes found."
+                emptyMessage="No class configurations found."
                 pagination={{
                     mode: "client",
                     pageSize: 10,
@@ -274,14 +335,18 @@ export default function ClassConfigurationPage() {
             />
 
             {/* Create / Edit Modal */}
-            <AddClass
+            <AddClassConfiguration
                 open={openModal}
                 onClose={() => {
                     setOpenModal(false);
-                    setSelectedClass(null);
+                    setSelectedConfiguration(null);
                 }}
-                onSubmit={handleSaveClass}
-                classItem={selectedClass}
+                onSubmit={handleSave}
+                classItem={selectedConfiguration}
+                classes={classOptions.filter((item) => item.isActive)}
+                versions={versionOptions.filter((item) => item.isActive)}
+                shifts={shiftOptions.filter((item) => item.isActive)}
+                sections={sectionOptions.filter((item) => item.isActive)}
             />
         </div>
     );

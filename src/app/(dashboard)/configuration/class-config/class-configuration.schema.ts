@@ -2,17 +2,15 @@
 import { z } from "zod";
 
 export const classConfigurationSchema = z.object({
-    className: z
-        .string()
-        .trim()
-        .min(1, "Class name is required.")
-        .max(50, "Class name cannot exceed 50 characters."),
+    classId: z.string().min(1, "Please select a class."),
+    versionId: z.string().min(1, "Please select a version."),
+    shiftId: z.string().min(1, "Please select a shift."),
+    sectionId: z.string().min(1, "Please select a section."),
 
-    sl: z
+    roomNumber: z
         .string()
         .trim()
-        .min(1, "Serial number is required.")
-        .regex(/^[1-9]\d*$/, "Enter a valid positive serial number."),
+        .max(50, "Room number cannot exceed 50 characters."),
 
     isActive: z.boolean(),
 });

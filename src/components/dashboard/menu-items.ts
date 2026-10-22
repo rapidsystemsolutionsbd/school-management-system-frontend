@@ -1,4 +1,25 @@
-import { BarChart3, BookOpen, CalendarCheck, ClipboardList, GraduationCap, LayoutDashboard, Settings, UserRound, Wallet, type LucideIcon } from "lucide-react";
+import {
+    BarChart3,
+    BookOpen,
+    CalendarCheck,
+    CalendarDays,
+    CheckCircle2,
+    ClipboardList,
+    GraduationCap,
+    LayoutDashboard,
+    Layers3,
+    Settings,
+    ShieldCheck,
+    UserRound,
+    Users,
+    Wallet,
+    FileText,
+    ClipboardCheck,
+    School,
+    Network,
+    BookMarked,
+    type LucideIcon,
+} from "lucide-react";
 
 export interface MenuItem {
     title: string;
@@ -14,99 +35,113 @@ export const mainMenuItems: MenuItem[] = [
         icon: LayoutDashboard,
     },
     {
-        title: "Admisson",
-        icon: UserRound,
+        title: "Admission",
+        icon: GraduationCap,
         children: [
             {
                 title: "Registration Form",
                 href: "/admission",
-                icon: UserRound,
+                icon: FileText,
             },
             {
                 title: "Admission Test Marks",
                 href: "/admission/test-marks",
-                icon: UserRound,
+                icon: ClipboardCheck,
             },
             {
                 title: "Admission Configuration",
                 href: "/admission/admission-configuration",
-                icon: UserRound,
+                icon: Settings,
             },
         ],
     },
     {
         title: "Configuration",
-        icon: UserRound,
+        icon: Settings,
         children: [
             {
-                title: "Year",
-                href: "/configuration/year-config",
-                icon: UserRound,
+                title: "Year Setup",
+                href: "/configuration/year-setup",
+                icon: CalendarDays,
             },
             {
-                title: "Version",
-                href: "/configuration/version-config",
-                icon: UserRound,
+                title: "Version Setup",
+                href: "/configuration/version-setup",
+                icon: BookMarked,
             },
             {
-                title: "Class",
+                title: "Class Setup",
+                href: "/configuration/class-setup",
+                icon: School,
+            },
+            {
+                title: "Section Setup",
+                href: "/configuration/section-setup",
+                icon: Layers3,
+            },
+            {
+                title: "Shift Setup",
+                href: "/configuration/shift-setup",
+                icon: CalendarCheck,
+            },
+            {
+                title: "Group Setup",
+                href: "/configuration/group-setup",
+                icon: Network,
+            },
+            {
+                title: "Class Config",
                 href: "/configuration/class-config",
-                icon: UserRound,
+                icon: School,
             },
             {
-                title: "Section",
-                href: "/configuration/section-config",
-                icon: UserRound,
-            },
-            {
-                title: "Shift",
-                href: "/configuration/shift-config",
-                icon: UserRound,
-            },
-            {
-                title: "Group",
+                title: "Group Config",
                 href: "/configuration/group-config",
-                icon: UserRound,
+                icon: Network,
             },
         ],
     },
-
     {
         title: "Students",
-        href: "/students",
         icon: GraduationCap,
+        children: [
+            {
+                title: "Registration",
+                href: "/students/registration",
+                icon: GraduationCap,
+            },
+            {
+                title: "Registration Form Auto Id",
+                href: "/students/registration-auto-id",
+                icon: FileText,
+            },
+        ],
     },
-
     {
         title: "Teachers",
         href: "/teachers",
-        icon: UserRound,
+        icon: Users,
     },
-
     {
         title: "Classes",
         href: "/classes",
         icon: BookOpen,
     },
-
     {
         title: "Attendance",
         href: "/attendance",
         icon: CalendarCheck,
     },
-
     {
         title: "Exams",
         href: "/exams",
         icon: ClipboardList,
     },
-
     {
         title: "Fees",
         href: "/fees",
         icon: Wallet,
     },
-
     {
         title: "Reports",
         href: "/reports",
@@ -115,15 +150,11 @@ export const mainMenuItems: MenuItem[] = [
     {
         title: "Tenant",
         href: "/tenants",
-        icon: BarChart3,
+        icon: Network,
     },
-
-    // =========================
-    // User
-    // =========================
     {
         title: "Users",
-        icon: UserRound,
+        icon: Users,
         children: [
             {
                 title: "All Users",
@@ -133,12 +164,12 @@ export const mainMenuItems: MenuItem[] = [
             {
                 title: "Roles",
                 href: "/users/roles",
-                icon: UserRound,
+                icon: ShieldCheck,
             },
             {
                 title: "Permissions",
                 href: "/users/permissions",
-                icon: UserRound,
+                icon: CheckCircle2,
             },
             {
                 title: "User Roles",
@@ -148,12 +179,12 @@ export const mainMenuItems: MenuItem[] = [
             {
                 title: "User Permissions",
                 href: "/users/user-permission",
-                icon: UserRound,
+                icon: ShieldCheck,
             },
             {
                 title: "Endpoint Permissions",
                 href: "/users/endpoint-permission",
-                icon: UserRound,
+                icon: Network,
             },
         ],
     },
