@@ -1,11 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import {
-    CheckCircle2,
-    CircleX,
-    Layers3,
-} from "lucide-react";
 
 import { Button } from "@/components/common/buttons";
 import {
@@ -15,17 +10,13 @@ import {
 
 import AddGroupConfiguration from "./AddGroupConfiguration";
 
-import {
-    classOptions,
-    versionOptions,
-    groupOptions,
-} from "./group-configuration.constants";
 
 import type {
     IGroupConfiguration,
     IGroupConfigurationForm,
 } from "./group-configuration.types";
 import type { ISetupOption } from "../class-config/class-configuration.types";
+import { classOptions, groupOptions, versionOptions } from "@/features/students/student.constants";
 
 const initialConfigurations: IGroupConfiguration[] = [
     {
@@ -60,13 +51,6 @@ export default function GroupConfigurationPage() {
     const [selectedConfiguration, setSelectedConfiguration] =
         useState<IGroupConfiguration | null>(null);
 
-    const activeCount = useMemo(
-        () =>
-            configurations.length,
-        [configurations]
-    );
-
-    const inactiveCount = configurations.length - activeCount;
 
     const getOptionName = (
         id: string,
@@ -237,9 +221,6 @@ export default function GroupConfigurationPage() {
                 }}
                 onSubmit={handleSave}
                 groupItem={selectedConfiguration}
-                classes={classOptions}
-                versions={versionOptions}
-                groups={groupOptions}
             />
         </div>
     );

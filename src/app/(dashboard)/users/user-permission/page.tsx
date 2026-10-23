@@ -35,21 +35,21 @@ const initialUserPermissions: IUserPermission[] = [
 ];
 
 const users = [
-    { label: "Rahim Ahmed", value: "user-001" },
-    { label: "Karim Hasan", value: "user-002" },
-    { label: "Nusrat Jahan", value: "user-003" },
+    { name: "Rahim Ahmed", id: "user-001" },
+    { name: "Karim Hasan", id: "user-002" },
+    { name: "Nusrat Jahan", id: "user-003" },
 ];
 
 const permissions = [
-    { label: "Students.View", value: "permission-001" },
-    { label: "Students.Create", value: "permission-002" },
-    { label: "Courses.View", value: "permission-003" },
-    { label: "Courses.Create", value: "permission-004" },
+    { name: "Students.View", id: "permission-001" },
+    { name: "Students.Create", id: "permission-002" },
+    { name: "Courses.View", id: "permission-003" },
+    { name: "Courses.Create", id: "permission-004" },
 ];
 
-const userNames: Record<string, string> = Object.fromEntries(users.map((user) => [user.value, user.label]));
+const userNames: Record<string, string> = Object.fromEntries(users.map((user) => [user.id, user.name]));
 
-const permissionNames: Record<string, string> = Object.fromEntries(permissions.map((permission) => [permission.value, permission.label]));
+const permissionNames: Record<string, string> = Object.fromEntries(permissions.map((permission) => [permission.id, permission.name]));
 
 export default function UserPermissionPage() {
     const [userPermissions, setUserPermissions] = useState<IUserPermission[]>(initialUserPermissions);

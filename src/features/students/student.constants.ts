@@ -1,76 +1,89 @@
-import { SelectOption } from "@/components/form";
+import { ISetupOption } from "@/app/(dashboard)/configuration/class-config/class-configuration.types";
+import { IGroupOption } from "@/app/(dashboard)/configuration/group-config/group-configuration.types";
 
-export const genderOptions: SelectOption[] = [
-    { label: "Male", value: "male" },
-    { label: "Female", value: "female" },
-    { label: "Other", value: "other" },
+export const genderOptions: ISetupOption[] = [
+    { name: "Male", id: "male" },
+    { name: "Female", id: "female" },
+    { name: "Other", id: "other" },
 ];
 
-export const bloodGroupOptions: SelectOption[] = [
-    { label: "A+", value: "A+" },
-    { label: "A-", value: "A-" },
-    { label: "B+", value: "B+" },
-    { label: "B-", value: "B-" },
-    { label: "AB+", value: "AB+" },
-    { label: "AB-", value: "AB-" },
-    { label: "O+", value: "O+" },
-    { label: "O-", value: "O-" },
+export const bloodGroupOptions: ISetupOption[] = [
+    { name: "A+", id: "A+" },
+    { name: "A-", id: "A-" },
+    { name: "B+", id: "B+" },
+    { name: "B-", id: "B-" },
+    { name: "AB+", id: "AB+" },
+    { name: "AB-", id: "AB-" },
+    { name: "O+", id: "O+" },
+    { name: "O-", id: "O-" },
 ];
 
-export const religionOptions: SelectOption[] = [
-    { label: "Islam", value: "islam" },
-    { label: "Hinduism", value: "hinduism" },
-    { label: "Christianity", value: "christianity" },
-    { label: "Buddhism", value: "buddhism" },
-    { label: "Other", value: "other" },
+export const religionOptions: ISetupOption[] = [
+    { name: "Islam", id: "islam" },
+    { name: "Hinduism", id: "hinduism" },
+    { name: "Christianity", id: "christianity" },
+    { name: "Buddhism", id: "buddhism" },
+    { name: "Other", id: "other" },
 ];
 
-export const classOptions: SelectOption[] = [
-    { label: "Class 6", value: "6" },
-    { label: "Class 7", value: "7" },
-    { label: "Class 8", value: "8" },
-    { label: "Class 9", value: "9" },
-    { label: "Class 10", value: "10" },
+export const previousClassOptions: ISetupOption[] = [
+    { name: "Class 5", id: "5" },
+    { name: "Class 6", id: "6" },
+    { name: "Class 7", id: "7" },
+    { name: "Class 8", id: "8" },
+    { name: "Class 9", id: "9" },
 ];
 
-export const previousClassOptions: SelectOption[] = [
-    { label: "Class 5", value: "5" },
-    { label: "Class 6", value: "6" },
-    { label: "Class 7", value: "7" },
-    { label: "Class 8", value: "8" },
-    { label: "Class 9", value: "9" },
+export const guardianTypeOptions: ISetupOption[] = [
+    { name: "Father", id: "father" },
+    { name: "Mother", id: "mother" },
+    { name: "Legal Guardian", id: "legal_guardian" },
+    { name: "Other", id: "other" },
 ];
 
-export const guardianTypeOptions: SelectOption[] = [
-    { label: "Father", value: "father" },
-    { label: "Mother", value: "mother" },
-    { label: "Legal Guardian", value: "legal_guardian" },
-    { label: "Other", value: "other" },
+export const relationshipOptions: ISetupOption[] = [
+    { name: "Uncle", id: "uncle" },
+    { name: "Aunt", id: "aunt" },
+    { name: "Grandfather", id: "grandfather" },
+    { name: "Grandmother", id: "grandmother" },
+    { name: "Brother", id: "brother" },
+    { name: "Sister", id: "sister" },
+    { name: "Other", id: "other" },
 ];
 
-export const relationshipOptions: SelectOption[] = [
-    { label: "Uncle", value: "uncle" },
-    { label: "Aunt", value: "aunt" },
-    { label: "Grandfather", value: "grandfather" },
-    { label: "Grandmother", value: "grandmother" },
-    { label: "Brother", value: "brother" },
-    { label: "Sister", value: "sister" },
-    { label: "Other", value: "other" },
+export const academicYearOptions: ISetupOption[] = [
+    { name: "2026", id: "2026" },
+    { name: "2027", id: "2027" },
+    { name: "2028", id: "2028" },
 ];
 
-// export const divisionOptions: SelectOption[] = [
-//     { label: "Dhaka", value: "dhaka" },
-//     { label: "Chattogram", value: "chattogram" },
-//     { label: "Rajshahi", value: "rajshahi" },
-//     { label: "Khulna", value: "khulna" },
-//     { label: "Barishal", value: "barishal" },
-//     { label: "Sylhet", value: "sylhet" },
-//     { label: "Rangpur", value: "rangpur" },
-//     { label: "Mymensingh", value: "mymensingh" },
-// ];
+export const classOptions: ISetupOption[] = [
+    { id: "class-001", name: "Class 6", isActive: true },
+    { id: "class-002", name: "Class 7", isActive: true },
+    { id: "class-003", name: "Class 8", isActive: true },
+    { id: "class-004", name: "Class 9", isActive: true },
+    { id: "class-005", name: "Class 10", isActive: true },
+];
 
-export const academicYearOptions: SelectOption[] = [
-    { label: "2026", value: "2026" },
-    { label: "2027", value: "2027" },
-    { label: "2028", value: "2028" },
+export const groupOptions: IGroupOption[] = [
+    { id: "group-001", name: "Science" },
+    { id: "group-002", name: "Humanities" },
+    { id: "group-003", name: "Business Studies" },
+];
+
+
+export const versionOptions: ISetupOption[] = [
+    { id: "version-001", name: "Bangla Version", isActive: true },
+];
+
+export const shiftOptions: ISetupOption[] = [
+    { id: "shift-001", name: "Morning", isActive: true },
+    { id: "shift-002", name: "Day", isActive: true },
+];
+
+export const sectionOptions: ISetupOption[] = [
+    { id: "section-001", name: "Doyel", isActive: true },
+    { id: "section-002", name: "Payra", isActive: true },
+    { id: "section-003", name: "Tiya", isActive: true },
+    { id: "section-004", name: "Moyna", isActive: true },
 ];

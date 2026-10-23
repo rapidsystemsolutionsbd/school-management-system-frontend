@@ -4,8 +4,9 @@ import * as React from "react";
 import { useFormContext, type FieldValues, type Path } from "react-hook-form";
 
 import { cn } from "@/lib/utils";
+import { ISetupOption } from "@/app/(dashboard)/configuration/class-config/class-configuration.types";
 
-export interface SelectOption {
+export interface ISelectOption {
     label: string;
     value: string;
 }
@@ -13,7 +14,7 @@ export interface SelectOption {
 export interface FormSelectProps<T extends FieldValues> extends Omit<React.SelectHTMLAttributes<HTMLSelectElement>, "name"> {
     name: Path<T>;
     label: string;
-    options: SelectOption[];
+    options: ISetupOption[];
     required?: boolean;
     helperText?: string;
     placeholder?: string;
@@ -31,7 +32,7 @@ export function FormSelect<T extends FieldValues>({ name, label, options, requir
 
     React.useEffect(() => {
         if (options.length === 1 && !currentValue) {
-            setValue(name, options[0].value as never, {
+            setValue(name, options[0].name as never, {
                 shouldValidate: true,
                 shouldDirty: false,
             });
@@ -49,7 +50,7 @@ export function FormSelect<T extends FieldValues>({ name, label, options, requir
                     {...register(name)}
                     {...props}
                     className={cn(
-                        "peer w-full appearance-none rounded-md border",
+                        "peer w-full h-11 appearance-none rounded-md border",
                         "border-input bg-background",
                         "px-3 pt-3 pr-10 pb-2",
                         "text-foreground text-sm",
@@ -69,8 +70,8 @@ export function FormSelect<T extends FieldValues>({ name, label, options, requir
                     <option value="">{placeholder}</option>
 
                     {options.map((option) => (
-                        <option key={option.value} value={option.value}>
-                            {option.label}
+                        <option key={option.id} value={option.id}>
+                            {option.name}
                         </option>
                     ))}
                 </select>

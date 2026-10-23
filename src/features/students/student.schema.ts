@@ -12,7 +12,7 @@ export const studentAdmissionSchema = z.object({
     admissionNo: z.string(),
     studentId: z.string(),
 
-    studentName: z.string().min(2, "Student name is required"),
+    name: z.string().min(2, "Student name is required"),
 
     dateOfBirth: z.string().min(1, "Date of birth is required"),
 

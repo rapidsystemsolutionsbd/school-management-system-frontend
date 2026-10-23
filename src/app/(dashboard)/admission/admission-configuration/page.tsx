@@ -9,6 +9,7 @@ import { CalendarDays, GraduationCap, Hash, Save, Settings2, Users } from "lucid
 import { Button } from "@/components/common/buttons";
 
 import { Form, FormCheckbox, FormField, FormSelect } from "@/components/form";
+import { academicYearOptions, genderOptions } from "@/features/students/student.constants";
 
 type SectionGender = "male" | "female";
 
@@ -95,11 +96,11 @@ const cardClass = "overflow-hidden rounded-xl border border-border bg-card";
 const contentClass = "grid gap-5 p-5 sm:grid-cols-2 lg:grid-cols-3";
 
 const studentSelectionOptions = [
-    { label: "All applicants", value: "all" },
+    { name: "All applicants", id: "all" },
 
-    { label: "Passed applicants only", value: "passed" },
+    { name: "Passed applicants only", id: "passed" },
 
-    { label: "Fixed number of students", value: "fixed" },
+    { name: "Fixed number of students", id: "fixed" },
 ];
 
 function SectionHeader({
@@ -209,7 +210,7 @@ export default function AdmissionConfigurationPage() {
                                 name="academicYear"
                                 label="Academic Year"
 
-                                options={["2026", "2027", "2028", "2029"].map((year) => ({ label: year, value: year }))}
+                                options={academicYearOptions}
 
                                 required
                             />
@@ -244,7 +245,7 @@ export default function AdmissionConfigurationPage() {
                                     name="studentSelection"
                                     label="Selection Method"
 
-                                    options={studentSelectionOptions.filter((option) => hasAdmissionTest || option.value !== "passed")}
+                                    options={studentSelectionOptions.filter((option) => hasAdmissionTest || option.id !== "passed")}
 
                                     required
                                 />
@@ -269,8 +270,8 @@ export default function AdmissionConfigurationPage() {
                                     label="Gender Assignment"
 
                                     options={[
-                                        { label: "Assign by gender", value: "gender" },
-                                        { label: "Mixed-gender sections", value: "both" },
+                                        { name: "Assign by gender", id: "gender" },
+                                        { name: "Mixed-gender sections", id: "both" },
                                     ]}
 
                                     required
@@ -281,8 +282,8 @@ export default function AdmissionConfigurationPage() {
                                     label="Student Distribution"
 
                                     options={[
-                                        { label: "Distribute evenly", value: "average" },
-                                        { label: "Set capacity per section", value: "fixed" },
+                                        { name: "Distribute evenly", id: "average" },
+                                        { name: "Set capacity per section", id: "fixed" },
                                     ]}
 
                                     required
@@ -312,9 +313,9 @@ export default function AdmissionConfigurationPage() {
                                 label="Roll Number Pattern"
 
                                 options={[
-                                    { label: "Continuous across all sections (Doyel: 1–70, Payra: 71–140, Tiya: 141–210, Moyna: 211–280)", value: "continuous" },
-                                    { label: "Restart for each section (Doyel: 1–70, Payra: 1–70, Tiya: 1–70, Moyna: 1–70)", value: "restart" },
-                                    { label: "Continuous within each gender (Male: 1–140, Female: 1–140)", value: "continuous-by-gender" },
+                                    { name: "Continuous across all sections (Doyel: 1–70, Payra: 71–140, Tiya: 141–210, Moyna: 211–280)", id: "continuous" },
+                                    { name: "Restart for each section (Doyel: 1–70, Payra: 1–70, Tiya: 1–70, Moyna: 1–70)", id: "restart" },
+                                    { name: "Continuous within each gender (Male: 1–140, Female: 1–140)", id: "continuous-by-gender" },
                                 ]}
 
                                 required
@@ -370,10 +371,7 @@ function SectionFields({
                             name={`sections.${index}.gender`}
                             label="Assigned Gender"
 
-                            options={[
-                                { label: "Male", value: "male" },
-                                { label: "Female", value: "female" },
-                            ]}
+                            options={genderOptions}
 
                             required
                         />

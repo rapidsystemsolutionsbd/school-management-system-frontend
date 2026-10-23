@@ -2,6 +2,7 @@
 "use client";
 
 import * as React from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 export interface TabItem<T extends string = string> {
     value: T;
@@ -12,44 +13,65 @@ export interface TabItem<T extends string = string> {
 
 interface ReusableTabsProps<T extends string> {
     tabs: readonly TabItem<T>[];
-    defaultValue?: T;
-    className?: string;
-    tabListClassName?: string;
-    contentClassName?: string;
 }
 
-export function ReusableTabs<T extends string>({
-    tabs,
-    defaultValue,
-    className = "",
-    tabListClassName = "",
-    contentClassName = "",
-}: ReusableTabsProps<T>) {
+export function ReusableTabs<T extends string>({ tabs }: ReusableTabsProps<T>) {
+    const router = useRouter();
+    const pathname = usePathname();
+    const searchParams = useSearchParams();
+
     const firstEnabledTab = tabs.find((tab) => !tab.disabled);
 
-    const initialTab =
-        tabs.find(
-            (tab) => tab.value === defaultValue && !tab.disabled
-        )?.value ?? firstEnabledTab?.value;
-
-    const [activeTab, setActiveTab] = React.useState<T | undefined>(
-        initialTab
-    );
+    const urlTab = searchParams.get("tab");
 
     const activeItem = tabs.find(
-        (tab) => tab.value === activeTab && !tab.disabled
+        (tab) => tab.value === urlTab && !tab.disabled,
     );
 
-    // If the current tab disappears or becomes disabled,
-    // display the first available tab without updating state in an effect.
     const selectedItem = activeItem ?? firstEnabledTab;
 
+    // Initialize the query parameter when missing or invalid.
+    React.useEffect(() => {
+        if (!selectedItem) return;
+
+        if (urlTab !== selectedItem.value) {
+            const params = new URLSearchParams(searchParams.toString());
+
+            params.set("tab", selectedItem.value);
+
+            router.replace(`${pathname}?${params.toString()}`, {
+                scroll: false,
+            });
+        }
+    }, [
+        pathname,
+        router,
+        searchParams,
+        selectedItem,
+        urlTab,
+    ]);
+
+    const handleTabChange = (value: T) => {
+        const tab = tabs.find(
+            (item) => item.value === value && !item.disabled,
+        );
+
+        if (!tab) return;
+
+        const params = new URLSearchParams(searchParams.toString());
+        params.set("tab", value);
+
+        router.replace(`${pathname}?${params.toString()}`, {
+            scroll: false,
+        });
+    };
+
     return (
-        <div className={`w-full space-y-4 ${className}`}>
+        <div className="w-full space-y-4 ">
             <div
                 role="tablist"
                 aria-label="Tabs"
-                className={`flex flex-wrap gap-2 border-b border-border ${tabListClassName}`}
+                className="flex flex-wrap gap-2 border-b border-border "
             >
                 {tabs.map((tab) => {
                     const isActive = selectedItem?.value === tab.value;
@@ -63,7 +85,7 @@ export function ReusableTabs<T extends string>({
                             aria-selected={isActive}
                             aria-controls={`panel-${tab.value}`}
                             disabled={tab.disabled}
-                            onClick={() => setActiveTab(tab.value)}
+                            onClick={() => handleTabChange(tab.value)}
                             className={[
                                 "rounded-t-md border px-4 py-2 text-sm font-medium transition-colors",
                                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
@@ -84,7 +106,6 @@ export function ReusableTabs<T extends string>({
                     id={`panel-${selectedItem.value}`}
                     role="tabpanel"
                     aria-labelledby={`tab-${selectedItem.value}`}
-                    className={contentClassName}
                 >
                     {selectedItem.content}
                 </div>

@@ -7,16 +7,14 @@ import type {
     UseFormReturn,
 } from "react-hook-form";
 
-import {
-    studentGenderOptions,
-    studentReligionOptions,
-} from "./student.constants";
 
 import type {
     IStudentForm,
     IStudentRowForm,
     StudentIdMode,
 } from "./student.types";
+import { genderOptions, religionOptions } from "@/features/students/student.constants";
+import { ISetupOption } from "../../configuration/class-config/class-configuration.types";
 
 interface ImportExcelOptions {
     event: ChangeEvent<HTMLInputElement>;
@@ -49,11 +47,11 @@ export const handleDownloadSample = async (
     worksheet.getRow(1).font = { bold: true };
     worksheet.views = [{ state: "frozen", ySplit: 1 }];
 
-    const genderLabels = studentGenderOptions.map(
-        (option) => option.label
+    const genderLabels = genderOptions.map(
+        (option) => option.name
     );
-    const religionLabels = studentReligionOptions.map(
-        (option) => option.label
+    const religionLabels = religionOptions.map(
+        (option) => option.name
     );
 
     // Column positions differ depending on whether Student ID is included.
@@ -228,7 +226,7 @@ export const handleImportExcel = async ({
 
         const matchOption = (
             value: string,
-            options: { label: string; value: string }[]
+            options: ISetupOption[]
         ) => {
             const normalized = value.trim().toLowerCase();
 
@@ -236,11 +234,11 @@ export const handleImportExcel = async ({
 
             const option = options.find(
                 (item) =>
-                    item.value.toLowerCase() === normalized ||
-                    item.label.toLowerCase() === normalized
+                    item.name.toLowerCase() === normalized ||
+                    item.name.toLowerCase() === normalized
             );
 
-            return option?.value ?? value;
+            return option?.name ?? value;
         };
 
         const nonEmptyRows = rows.filter((row) =>
@@ -258,11 +256,11 @@ export const handleImportExcel = async ({
                 name: getValue(row, "Student Name", "Name"),
                 gender: matchOption(
                     getValue(row, "Gender"),
-                    studentGenderOptions
+                    genderOptions
                 ),
                 religion: matchOption(
                     getValue(row, "Religion"),
-                    studentReligionOptions
+                    religionOptions
                 ),
                 fatherName: getValue(row, "Father Name", "FatherName"),
                 motherName: getValue(row, "Mother Name", "MotherName"),

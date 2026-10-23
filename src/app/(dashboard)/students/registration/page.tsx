@@ -1,7 +1,11 @@
-
 "use client";
 
-import { ReusableTabs, type TabItem } from "@/components/common/tabs/ReusableTabs";
+import { Suspense } from "react";
+import {
+    ReusableTabs,
+    type TabItem,
+} from "@/components/common/tabs/ReusableTabs";
+
 import StudentSelectionForm from "./StudentSelectionForm";
 import type { StudentIdMode } from "./student.types";
 
@@ -27,10 +31,15 @@ export default function RegistrationPage() {
                 </h1>
             </div>
 
-            <ReusableTabs
-                tabs={registrationTabs}
-                defaultValue="auto"
-            />
+            <Suspense
+                fallback={
+                    <div className="py-8 text-center text-muted">
+                        Loading registration form...
+                    </div>
+                }
+            >
+                <ReusableTabs tabs={registrationTabs} />
+            </Suspense>
         </div>
     );
 }

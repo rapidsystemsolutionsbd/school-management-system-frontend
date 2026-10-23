@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ShieldCheck, KeyRound, Network, Plus } from "lucide-react";
+import { ShieldCheck, KeyRound, Network } from "lucide-react";
 
 import { Button } from "@/components/common/buttons";
 import { DataTable, type TableColumn } from "@/components/common/tables";
@@ -38,15 +38,15 @@ const initialData: IEndpointPermission[] = [
 ];
 
 const permissions = [
-    { label: "Courses.Create", value: "permission-001" },
-    { label: "Courses.View", value: "permission-002" },
-    { label: "Students.Create", value: "permission-003" },
-    { label: "Students.View", value: "permission-004" },
-    { label: "Students.Update", value: "permission-005" },
-    { label: "Students.Delete", value: "permission-006" },
+    { name: "Courses.Create", id: "permission-001" },
+    { name: "Courses.View", id: "permission-002" },
+    { name: "Students.Create", id: "permission-003" },
+    { name: "Students.View", id: "permission-004" },
+    { name: "Students.Update", id: "permission-005" },
+    { name: "Students.Delete", id: "permission-006" },
 ];
 
-const permissionNames = Object.fromEntries(permissions.map((permission) => [permission.value, permission.label]));
+const permissionNames = Object.fromEntries(permissions.map((permission) => [permission.id, permission.name]));
 
 export default function EndpointPermissionPage() {
     const [items, setItems] = useState<IEndpointPermission[]>(initialData);

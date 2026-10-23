@@ -23,11 +23,6 @@ import {
     getAutoStudentRowDefaultValues,
     getStudentDefaultValues,
     getStudentRowDefaultValues,
-    studentGenderOptions,
-    studentGroupOptions,
-    studentReligionOptions,
-    studentSectionOptions,
-    studentYearOptions,
 } from "./student.constants";
 
 import type {
@@ -45,6 +40,7 @@ import {
     handleDownloadSample,
     handleImportExcel,
 } from "./excel";
+import { academicYearOptions, genderOptions, groupOptions, religionOptions, sectionOptions } from "@/features/students/student.constants";
 
 interface StudentSelectionFormProps {
     mode: StudentIdMode;
@@ -168,21 +164,21 @@ export default function StudentSelectionForm({
                         <FormSelect<IStudentForm>
                             name="year"
                             label="Academic Year"
-                            options={studentYearOptions}
+                            options={academicYearOptions}
                             required
                         />
 
                         <FormSelect<IStudentForm>
                             name="section"
                             label="Section"
-                            options={studentSectionOptions}
+                            options={sectionOptions}
                             required
                         />
 
                         <FormSelect<IStudentForm>
                             name="group"
                             label="Group"
-                            options={studentGroupOptions}
+                            options={groupOptions}
                             required
                         />
 
@@ -322,7 +318,7 @@ export default function StudentSelectionForm({
                                             <FormSelect<IStudentForm>
                                                 name={`students.${index}.gender`}
                                                 label="Gender"
-                                                options={studentGenderOptions}
+                                                options={genderOptions}
                                                 placeholder="Select Gender"
                                                 required
                                             />
@@ -332,7 +328,7 @@ export default function StudentSelectionForm({
                                             <FormSelect<IStudentForm>
                                                 name={`students.${index}.religion`}
                                                 label="Religion"
-                                                options={studentReligionOptions}
+                                                options={religionOptions}
                                                 placeholder="Select Religion"
                                                 required
                                             />

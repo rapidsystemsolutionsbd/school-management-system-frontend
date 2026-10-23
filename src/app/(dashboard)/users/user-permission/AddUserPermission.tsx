@@ -13,13 +13,14 @@ import { FormSelect } from "@/components/form/FormSelect";
 import type { IUserPermission, IUserPermissionForm } from "./user-permission.types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { userPermissionSchema } from "./user-permission.schema";
+import { ISetupOption } from "../../configuration/class-config/class-configuration.types";
 
 interface AddUserPermissionProps {
     open: boolean;
     onClose: () => void;
     onSubmit: (data: IUserPermissionForm) => void;
-    users: { label: string; value: string }[];
-    permissions: { label: string; value: string }[];
+    users: ISetupOption[];
+    permissions: ISetupOption[];
     userPermission?: IUserPermission | null;
     loading?: boolean;
 }

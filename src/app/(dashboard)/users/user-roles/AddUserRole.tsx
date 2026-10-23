@@ -12,13 +12,14 @@ import { FormSelect } from "@/components/form/FormSelect";
 import type { IUserRole, IUserRoleForm } from "./user-role.types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { userRoleSchema } from "./user-role.schema";
+import { ISetupOption } from "../../configuration/class-config/class-configuration.types";
 
 interface AddUserRoleProps {
     open: boolean;
     onClose: () => void;
     onSubmit: (data: IUserRoleForm) => void;
-    users: { label: string; value: string }[];
-    roles: { label: string; value: string }[];
+    users: ISetupOption[];
+    roles: ISetupOption[];
     userRole?: IUserRole | null;
     loading?: boolean;
 }

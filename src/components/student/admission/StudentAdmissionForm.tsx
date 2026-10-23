@@ -47,7 +47,7 @@ const defaultValues: StudentAdmissionFormValues = {
     admissionNo: "AUTO",
     studentId: "AUTO",
 
-    studentName: "",
+    name: "",
     dateOfBirth: "",
     gender: "",
     bloodGroup: "",

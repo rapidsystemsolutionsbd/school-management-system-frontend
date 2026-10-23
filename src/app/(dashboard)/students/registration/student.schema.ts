@@ -156,6 +156,8 @@ const studentRowBaseSchema = z.object({
     permanentPostOffice: z.string().optional(),
     permanentVillageRoad: z.string().optional(),
     permanentHouseNo: z.string().optional(),
+
+    isActive: z.boolean().optional(),
 });
 
 // Custom ID: Student ID is required.

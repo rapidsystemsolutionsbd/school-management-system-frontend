@@ -11,22 +11,23 @@ import { FormSelect } from "@/components/form/FormSelect";
 import type { IEndpointPermission, IEndpointPermissionForm } from "./endpoint-permission.types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { endpointPermissionSchema } from "./endpoint-permission.schema";
+import { ISetupOption } from "../../configuration/class-config/class-configuration.types";
 
 interface AddEndpointPermissionProps {
     open: boolean;
     onClose: () => void;
     onSubmit: (data: IEndpointPermissionForm, id?: string) => void;
-    permissions: { label: string; value: string }[];
+    permissions: ISetupOption[];
     endpointPermission?: IEndpointPermission | null;
     loading?: boolean;
 }
 
 const httpMethodOptions = [
-    { label: "GET", value: "GET" },
-    { label: "POST", value: "POST" },
-    { label: "PUT", value: "PUT" },
-    { label: "PATCH", value: "PATCH" },
-    { label: "DELETE", value: "DELETE" },
+    { name: "GET", id: "GET" },
+    { name: "POST", id: "POST" },
+    { name: "PUT", id: "PUT" },
+    { name: "PATCH", id: "PATCH" },
+    { name: "DELETE", id: "DELETE" },
 ];
 
 export default function AddEndpointPermission({ open, onClose, onSubmit, permissions, endpointPermission, loading = false }: AddEndpointPermissionProps) {

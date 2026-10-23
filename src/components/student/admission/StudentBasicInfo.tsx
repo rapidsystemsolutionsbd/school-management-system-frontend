@@ -12,15 +12,12 @@ export function StudentBasicInfo() {
             <div>
                 <h2 className="text-lg font-semibold">Student Information</h2>
 
-                <p className="text-muted-foreground text-sm">Enter the student`s basic information.</p>
             </div>
 
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-                <FormField<StudentAdmissionFormValues> name="admissionNo" label="Admission No." disabled />
 
-                <FormField<StudentAdmissionFormValues> name="studentId" label="Student ID" disabled />
 
-                <FormField<StudentAdmissionFormValues> name="studentName" label="Student Name (English)" required />
+                <FormField<StudentAdmissionFormValues> name="name" label="Student Name (English)" required />
 
                 <FormField<StudentAdmissionFormValues> name="dateOfBirth" label="Date of Birth" type="date" required />
 

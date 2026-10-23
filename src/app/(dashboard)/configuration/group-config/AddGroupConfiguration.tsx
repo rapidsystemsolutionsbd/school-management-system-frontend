@@ -19,7 +19,8 @@ import type {
     IGroupOption,
 } from "./group-configuration.types";
 import type { ISetupOption } from "../class-config/class-configuration.types";
-import { getGroupConfigurationDefaultValues } from "./group-configuration.constants";
+import { getGroupConfigurationDefaultValues, } from "./group-configuration.constants";
+import { classOptions, groupOptions, versionOptions } from "@/features/students/student.constants";
 
 interface AddGroupConfigurationProps {
     open: boolean;
@@ -29,9 +30,6 @@ interface AddGroupConfigurationProps {
         id?: string
     ) => void;
     groupItem?: IGroupConfiguration | null;
-    classes: ISetupOption[];
-    versions: ISetupOption[];
-    groups: IGroupOption[];
 }
 
 export default function AddGroupConfiguration({
@@ -39,9 +37,6 @@ export default function AddGroupConfiguration({
     onClose,
     onSubmit,
     groupItem = null,
-    classes,
-    versions,
-    groups,
 }: AddGroupConfigurationProps) {
     const form = useForm<IGroupConfigurationForm>({
         resolver: zodResolver(groupConfigurationSchema),
@@ -79,14 +74,6 @@ export default function AddGroupConfiguration({
     };
 
     if (!open) return null;
-
-    const toSelectOptions = (items: ISetupOption[]) =>
-        items
-            .filter((item) => item.isActive)
-            .map((item) => ({
-                label: item.name,
-                value: item.id,
-            }));
 
     return (
         <FormProvider {...form}>
@@ -144,7 +131,7 @@ export default function AddGroupConfiguration({
                                 name="classId"
                                 label="Class Name"
                                 placeholder="Select a class"
-                                options={toSelectOptions(classes)}
+                                options={classOptions}
                                 required
                             />
 
@@ -152,11 +139,11 @@ export default function AddGroupConfiguration({
                                 name="versionId"
                                 label="Version Name"
                                 placeholder="Select a version"
-                                options={toSelectOptions(versions)}
+                                options={versionOptions}
                                 required
                             />
 
-                            <GroupCheckboxDropdown activeOptions={groups} />
+                            <GroupCheckboxDropdown activeOptions={groupOptions} />
 
                         </div>
 

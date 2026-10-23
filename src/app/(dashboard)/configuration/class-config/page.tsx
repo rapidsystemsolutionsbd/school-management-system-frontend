@@ -15,18 +15,12 @@ import {
 
 import AddClassConfiguration from "./AddClassConfiguration";
 
-import {
-    classOptions,
-    versionOptions,
-    shiftOptions,
-    sectionOptions,
-} from "./class-configuration.constants";
-
 import type {
     IClassConfiguration,
     IClassConfigurationForm,
     ISetupOption,
 } from "./class-configuration.types";
+import { classOptions, sectionOptions, shiftOptions, versionOptions } from "@/features/students/student.constants";
 
 const initialConfigurations: IClassConfiguration[] = [
     {
@@ -343,10 +337,10 @@ export default function ClassConfigurationPage() {
                 }}
                 onSubmit={handleSave}
                 classItem={selectedConfiguration}
-                classes={classOptions.filter((item) => item.isActive)}
-                versions={versionOptions.filter((item) => item.isActive)}
-                shifts={shiftOptions.filter((item) => item.isActive)}
-                sections={sectionOptions.filter((item) => item.isActive)}
+                classes={classOptions}
+                versions={versionOptions}
+                shifts={shiftOptions}
+                sections={sectionOptions}
             />
         </div>
     );

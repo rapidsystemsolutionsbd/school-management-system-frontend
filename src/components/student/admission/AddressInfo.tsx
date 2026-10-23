@@ -215,8 +215,8 @@ export default function AddressInfo() {
     const presentDivisionOptions = useMemo(
         () =>
             presentLocation.divisions.map((item) => ({
-                label: item.name,
-                value: String(item.id),
+                name: item.name,
+                id: String(item.id),
             })),
         [presentLocation.divisions],
     );
@@ -224,8 +224,8 @@ export default function AddressInfo() {
     const presentDistrictOptions = useMemo(
         () =>
             presentLocation.districts.map((item) => ({
-                label: item.name,
-                value: String(item.id),
+                name: item.name,
+                id: String(item.id),
             })),
         [presentLocation.districts],
     );
@@ -233,8 +233,8 @@ export default function AddressInfo() {
     const presentUpazilaOptions = useMemo(
         () =>
             presentLocation.upazilas.map((item) => ({
-                label: item.name,
-                value: String(item.id),
+                name: item.name,
+                id: String(item.id),
             })),
         [presentLocation.upazilas],
     );
@@ -242,8 +242,8 @@ export default function AddressInfo() {
     const presentUnionOptions = useMemo(
         () =>
             presentLocation.unions.map((item) => ({
-                label: item.name,
-                value: String(item.id),
+                name: item.name,
+                id: String(item.id),
             })),
         [presentLocation.unions],
     );
@@ -251,8 +251,8 @@ export default function AddressInfo() {
     const permanentDivisionOptions = useMemo(
         () =>
             permanentLocation.divisions.map((item) => ({
-                label: item.name,
-                value: String(item.id),
+                name: item.name,
+                id: String(item.id),
             })),
         [permanentLocation.divisions],
     );
@@ -260,8 +260,8 @@ export default function AddressInfo() {
     const permanentDistrictOptions = useMemo(
         () =>
             permanentLocation.districts.map((item) => ({
-                label: item.name,
-                value: String(item.id),
+                name: item.name,
+                id: String(item.id),
             })),
         [permanentLocation.districts],
     );
@@ -269,8 +269,8 @@ export default function AddressInfo() {
     const permanentUpazilaOptions = useMemo(
         () =>
             permanentLocation.upazilas.map((item) => ({
-                label: item.name,
-                value: String(item.id),
+                name: item.name,
+                id: String(item.id),
             })),
         [permanentLocation.upazilas],
     );
@@ -278,8 +278,8 @@ export default function AddressInfo() {
     const permanentUnionOptions = useMemo(
         () =>
             permanentLocation.unions.map((item) => ({
-                label: item.name,
-                value: String(item.id),
+                name: item.name,
+                id: String(item.id),
             })),
         [permanentLocation.unions],
     );

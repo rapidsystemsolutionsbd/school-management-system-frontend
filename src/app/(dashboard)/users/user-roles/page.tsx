@@ -47,15 +47,15 @@ const roleNames: Record<string, string> = {
 
 export default function UserRolesPage() {
     const users = [
-        { label: "Rahim Ahmed", value: "user-001" },
-        { label: "Karim Hasan", value: "user-002" },
-        { label: "Nusrat Jahan", value: "user-003" },
+        { name: "Rahim Ahmed", id: "user-001" },
+        { name: "Karim Hasan", id: "user-002" },
+        { name: "Nusrat Jahan", id: "user-003" },
     ];
 
     const roles = [
-        { label: "Teacher", value: "role-001" },
-        { label: "Accountant", value: "role-002" },
-        { label: "SystemAdmin", value: "role-003" },
+        { name: "Teacher", id: "role-001" },
+        { name: "Accountant", id: "role-002" },
+        { name: "SystemAdmin", id: "role-003" },
     ];
 
     const handleAssignRole = (data: IUserRoleForm) => {

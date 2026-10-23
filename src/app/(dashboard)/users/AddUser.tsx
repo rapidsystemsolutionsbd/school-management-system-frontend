@@ -182,8 +182,8 @@ export default function AddUser({ open, onClose, user = null }: AddUserProps) {
                                             label="Tenant"
                                             required
                                             options={dummyTenants.map((tenant) => ({
-                                                label: `${tenant.name} (${tenant.domain})`,
-                                                value: tenant.id,
+                                                name: `${tenant.name} (${tenant.domain})`,
+                                                id: tenant.id,
                                             }))}
                                         />
                                     </div>

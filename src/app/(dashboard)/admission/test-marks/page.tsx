@@ -8,7 +8,7 @@ import { Button } from "@/components/common/buttons";
 interface StudentMark {
     studentId: string;
     admissionNo: string;
-    studentName: string;
+    name: string;
     fatherName: string;
     motherName: string;
     class: string;
@@ -24,7 +24,7 @@ const defaultValues: StudentAdmissionTestMarkEntryValues = {
         {
             studentId: "1",
             admissionNo: "ADM-001",
-            studentName: "Rahim Ahmed",
+            name: "Rahim Ahmed",
             fatherName: "Karim Ahmed",
             motherName: "Fatema Begum",
             class: "Six",
@@ -33,7 +33,7 @@ const defaultValues: StudentAdmissionTestMarkEntryValues = {
         {
             studentId: "2",
             admissionNo: "ADM-002",
-            studentName: "Sadia Akter",
+            name: "Sadia Akter",
             fatherName: "Abdul Mannan",
             motherName: "Rokeya Begum",
             class: "Six",
@@ -84,7 +84,7 @@ export default function StudentAdmissionTestMarkEntry() {
 
                                     <td className="text-foreground px-4 py-3 font-medium">{student.admissionNo}</td>
 
-                                    <td className="text-foreground px-4 py-3">{student.studentName}</td>
+                                    <td className="text-foreground px-4 py-3">{student.name}</td>
 
                                     <td className="text-muted-foreground px-4 py-3">{student.fatherName}</td>
 

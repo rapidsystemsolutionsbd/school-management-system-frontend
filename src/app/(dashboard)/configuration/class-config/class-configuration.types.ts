@@ -6,7 +6,7 @@ export type IClassConfigurationForm = ClassConfigurationFormValues;
 export interface ISetupOption {
     id: string;
     name: string;
-    isActive: boolean;
+    isActive?: boolean;
 }
 
 export interface IClassConfiguration extends IClassConfigurationForm {

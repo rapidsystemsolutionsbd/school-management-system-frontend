@@ -80,11 +80,11 @@ export default function AddClassConfiguration({
 
     if (!open) return null;
 
-    const toSelectOptions = (items: ISetupOption[]) =>
-        items.map((item) => ({
-            label: item.name,
-            value: item.id,
-        }));
+    // const toSelectOptions = (items: ISetupOption[]) =>
+    //     items.map((item) => ({
+    //         label: item.name,
+    //         value: item.id,
+    //     }));
 
     return (
         <FormProvider {...form}>
@@ -145,7 +145,7 @@ export default function AddClassConfiguration({
                                 name="classId"
                                 label="Class Name"
                                 placeholder="Select a class"
-                                options={toSelectOptions(classes)}
+                                options={classes}
                                 required
                             />
 
@@ -153,7 +153,7 @@ export default function AddClassConfiguration({
                                 name="versionId"
                                 label="Version Name"
                                 placeholder="Select a version"
-                                options={toSelectOptions(versions)}
+                                options={versions}
                                 required
                             />
 
@@ -161,7 +161,7 @@ export default function AddClassConfiguration({
                                 name="shiftId"
                                 label="Shift Name"
                                 placeholder="Select a shift"
-                                options={toSelectOptions(shifts)}
+                                options={shifts}
                                 required
                             />
 
@@ -169,7 +169,7 @@ export default function AddClassConfiguration({
                                 name="sectionId"
                                 label="Section Name"
                                 placeholder="Select a section"
-                                options={toSelectOptions(sections)}
+                                options={sections}
                                 required
                             />
 

@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useFieldArray, useForm, useWatch, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Search } from "lucide-react";
 
 import { Button } from "@/components/common/buttons";
 import { Form, FormField, FormSelect } from "@/components/form";
@@ -13,16 +12,11 @@ import type {
     IStudentRowForm,
 } from "../registration/student.types";
 
-import {
-    getStudentDefaultValues,
-    studentGenderOptions,
-    studentGroupOptions,
-    studentReligionOptions,
-    studentSectionOptions,
-    studentYearOptions,
-} from "../registration/student.constants";
+import { getStudentDefaultValues } from "../registration/student.constants";
 
 import { studentSchema } from "../registration/student.schema";
+import { IStudentFilter, ReusableFilter } from "@/components/common/filter/ReusableFilter";
+import { genderOptions, religionOptions } from "@/features/students/student.constants";
 
 interface IStudentRecord extends IStudentRowForm {
     id: string;
@@ -104,16 +98,15 @@ export default function StudentUpdateForm() {
     const selectedCount = studentRows?.filter((student) => student?.selected).length ?? 0;
     const { errors } = form.formState;
 
-    const handleSearch = async () => {
-        const valid = await form.trigger(["year", "section", "group"]);
-
-        if (!valid) return;
-
+    const handleSearch = async (values: IStudentFilter) => {
         setIsSearching(true);
         setHasSearched(false);
 
         try {
-            // Demo data. Replace with your RTK Query request.
+            form.setValue("year", values.year);
+            form.setValue("section", values.section);
+            form.setValue("group", values.group);
+
             const response = demoStudents.map((student) => ({
                 selected: false,
                 roll: student.roll,
@@ -126,10 +119,12 @@ export default function StudentUpdateForm() {
                 mobile: student.mobile,
             }));
 
-            setStudents(demoStudents.map((student) => ({
-                ...student,
-                selected: false,
-            })));
+            setStudents(
+                demoStudents.map((student) => ({
+                    ...student,
+                    selected: false,
+                })),
+            );
 
             replace(response);
             setHasSearched(true);
@@ -182,7 +177,7 @@ export default function StudentUpdateForm() {
                         <FormSelect<IStudentForm>
                             name={`students.${index}.gender`}
                             label="Gender"
-                            options={studentGenderOptions}
+                            options={genderOptions}
                             placeholder="Select Gender"
                             required
                             disabled={!isEditable}
@@ -193,7 +188,7 @@ export default function StudentUpdateForm() {
                         <FormSelect<IStudentForm>
                             name={`students.${index}.religion`}
                             label="Religion"
-                            options={studentReligionOptions}
+                            options={religionOptions}
                             placeholder="Select Religion"
                             required
                             disabled={!isEditable}
@@ -275,39 +270,11 @@ export default function StudentUpdateForm() {
         <Form form={form} onSubmit={handleSave}>
             <div className="w-full space-y-5">
                 {/* Search filters */}
-                <div className="rounded-xl border border-border bg-card p-4 shadow-sm">
-                    <div className="grid grid-cols-1 items-end gap-5 sm:grid-cols-2 xl:grid-cols-4">
-                        <FormSelect<IStudentForm>
-                            name="year"
-                            label="Academic Year"
-                            options={studentYearOptions}
-                            required
-                        />
-
-                        <FormSelect<IStudentForm>
-                            name="section"
-                            label="Section"
-                            options={studentSectionOptions}
-                            required
-                        />
-
-                        <FormSelect<IStudentForm>
-                            name="group"
-                            label="Group"
-                            options={studentGroupOptions}
-                            required
-                        />
-
-                        <Button
-                            type="search"
-                            onClick={handleSearch}
-                            disabled={isSearching}
-                        >
-                            <Search className="mr-2 size-4" />
-                            {isSearching ? "Searching..." : "Search"}
-                        </Button>
-                    </div>
-                </div>
+                <ReusableFilter
+                    fields={["year", "section", "group"]}
+                    onSearch={handleSearch}
+                    isSearching={isSearching}
+                />
 
                 {/* Student results */}
                 {hasSearched && (
@@ -379,7 +346,6 @@ export default function StudentUpdateForm() {
                                                         label="Roll"
                                                         required
                                                         readOnly={!isEditable}
-                                                        className="h-9 py-2"
                                                     />
                                                 </td>
 
@@ -388,8 +354,7 @@ export default function StudentUpdateForm() {
                                                         name={`students.${index}.studentId`}
                                                         label="Student ID"
                                                         required
-                                                        readOnly={!isEditable}
-                                                        className="h-9 py-2"
+                                                        readOnly
                                                     />
                                                 </td>
 
@@ -399,7 +364,6 @@ export default function StudentUpdateForm() {
                                                         label="Student Name"
                                                         required
                                                         readOnly={!isEditable}
-                                                        className="h-9 py-2"
                                                     />
                                                 </td>
 
@@ -407,7 +371,7 @@ export default function StudentUpdateForm() {
                                                     <FormSelect<IStudentForm>
                                                         name={`students.${index}.gender`}
                                                         label="Gender"
-                                                        options={studentGenderOptions}
+                                                        options={genderOptions}
                                                         placeholder="Select Gender"
                                                         required
                                                         disabled={!isEditable}
@@ -418,7 +382,7 @@ export default function StudentUpdateForm() {
                                                     <FormSelect<IStudentForm>
                                                         name={`students.${index}.religion`}
                                                         label="Religion"
-                                                        options={studentReligionOptions}
+                                                        options={religionOptions}
                                                         placeholder="Select Religion"
                                                         required
                                                         disabled={!isEditable}
@@ -431,7 +395,6 @@ export default function StudentUpdateForm() {
                                                         label="Father Name"
                                                         required
                                                         readOnly={!isEditable}
-                                                        className="h-9 py-2"
                                                     />
                                                 </td>
 
@@ -441,7 +404,6 @@ export default function StudentUpdateForm() {
                                                         label="Mother Name"
                                                         required
                                                         readOnly={!isEditable}
-                                                        className="h-9 py-2"
                                                     />
                                                 </td>
 
@@ -451,7 +413,6 @@ export default function StudentUpdateForm() {
                                                         label="Mobile No."
                                                         required
                                                         readOnly={!isEditable}
-                                                        className="h-9 py-2"
                                                     />
                                                 </td>
                                             </tr>
