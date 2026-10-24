@@ -11,6 +11,7 @@ import StudentUpdateForm from "./StudentUpdateForm";
 import PhotoUpdateForm from "./PhotoUpdateForm";
 import StudentDetailsUpdate from "./StudentDetailsUpdate";
 import StudentUpdateStatus from "./StudentUpdateStatus";
+import StudentUpdateClass from "./StudentUpdateClass";
 
 type RegistrationTab = "basic" | "photo" | "details" | "class" | "status";
 
@@ -33,7 +34,7 @@ const updateTabs: TabItem<RegistrationTab>[] = [
     {
         value: "class",
         label: "Class",
-        content: <div>Class Information Form</div>,
+        content: <StudentUpdateClass />,
     },
     {
         value: "status",
