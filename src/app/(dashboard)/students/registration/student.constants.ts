@@ -41,6 +41,7 @@ export const getAutoStudentRowDefaultValues = (
 export const getStudentDefaultValues = (): IStudentForm => ({
     year: "",
     section: "",
+    class: "",
     group: "",
     students: [getStudentRowDefaultValues()],
     sendSms: false,
@@ -51,6 +52,7 @@ export const getAutoStudentDefaultValues = (): IAutoStudentForm => ({
     year: "",
     section: "",
     group: "",
+    class: "",
     students: [getAutoStudentRowDefaultValues()],
     sendSms: false,
 });

@@ -115,6 +115,11 @@ export const mainMenuItems: MenuItem[] = [
                 href: "/students/update",
                 icon: FileText,
             },
+            {
+                title: "Reports",
+                href: "/students/reports",
+                icon: FileText,
+            },
         ],
     },
     {

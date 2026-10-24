@@ -11,10 +11,11 @@ import { FormSelect } from "@/components/form";
 import { Button } from "@/components/common/buttons";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { academicYearOptions, groupOptions, sectionOptions } from "@/features/students/student.constants";
+import { academicYearOptions, classOptions, groupOptions, sectionOptions } from "@/features/students/student.constants";
 
 export interface IStudentFilter {
     year: string;
+    class: string;
     section: string;
     group: string;
     status: "" | "active" | "inactive";
@@ -41,6 +42,9 @@ export function ReusableFilter({
                 year: fields.includes("year")
                     ? z.string().min(1, "Please select an academic year.")
                     : z.string(),
+                class: fields.includes("class")
+                    ? z.string().min(1, "Please select a class.")
+                    : z.string(),
                 section: fields.includes("section")
                     ? z.string().min(1, "Please select a section.")
                     : z.string(),
@@ -61,6 +65,7 @@ export function ReusableFilter({
         resolver: zodResolver(dynamicFilterSchema),
         defaultValues: {
             year: "",
+            class: "",
             section: "",
             group: "",
             status: ""
@@ -72,6 +77,11 @@ export function ReusableFilter({
             label: "Academic Year",
             options: academicYearOptions,
             placeholder: "Select Year",
+        },
+        class: {
+            label: "Class",
+            options: classOptions,
+            placeholder: "Select Class",
         },
         section: {
             label: "Section",
