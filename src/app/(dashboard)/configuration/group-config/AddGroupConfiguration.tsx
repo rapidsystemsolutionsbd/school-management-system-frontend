@@ -11,16 +11,14 @@ import {
 } from "@/components/form";
 
 import { groupConfigurationSchema } from "./group-configuration.schema";
-import GroupCheckboxDropdown from "./GroupCheckboxDropdown";
 
 import type {
     IGroupConfiguration,
     IGroupConfigurationForm,
-    IGroupOption,
 } from "./group-configuration.types";
-import type { ISetupOption } from "../class-config/class-configuration.types";
 import { getGroupConfigurationDefaultValues, } from "./group-configuration.constants";
 import { classOptions, groupOptions, versionOptions } from "@/features/students/student.constants";
+import GroupCheckboxDropdown from "@/components/form/GroupCheckboxDropdown";
 
 interface AddGroupConfigurationProps {
     open: boolean;
@@ -143,7 +141,7 @@ export default function AddGroupConfiguration({
                                 required
                             />
 
-                            <GroupCheckboxDropdown activeOptions={groupOptions} />
+                            <GroupCheckboxDropdown title="groupid" name="Group" activeOptions={groupOptions} />
 
                         </div>
 

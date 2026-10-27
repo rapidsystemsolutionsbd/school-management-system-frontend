@@ -123,6 +123,32 @@ export const mainMenuItems: MenuItem[] = [
         ],
     },
     {
+        title: "Students Attendance",
+        icon: GraduationCap,
+        children: [
+            {
+                title: "Configuration",
+                href: "/students-attendance/config",
+                icon: GraduationCap,
+            },
+            {
+                title: "Take",
+                href: "/students-attendance/take",
+                icon: FileText,
+            },
+            {
+                title: "Update",
+                href: "/students-attendance/update",
+                icon: FileText,
+            },
+            {
+                title: "Reports",
+                href: "/students-attendance/reports",
+                icon: FileText,
+            },
+        ],
+    },
+    {
         title: "Teachers",
         href: "/teachers",
         icon: Users,

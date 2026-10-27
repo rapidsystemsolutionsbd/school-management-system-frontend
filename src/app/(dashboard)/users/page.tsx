@@ -140,7 +140,7 @@ export default function UsersPage() {
                 <div className="flex items-center gap-2">
                     <Building2 className="text-muted size-4" />
 
-                    <span className="text-foreground max-w-[180px] truncate text-sm" title={String(value)}>
+                    <span className="text-foreground max-w-45 truncate text-sm" title={String(value)}>
                         {String(value)}
                     </span>
                 </div>
@@ -303,13 +303,13 @@ export default function UsersPage() {
                 user={
                     selectedUser
                         ? {
-                              tenantId: selectedUser.tenantId,
-                              username: selectedUser.username,
-                              email: selectedUser.email,
-                              firstName: selectedUser.firstName,
-                              lastName: selectedUser.lastName,
-                              isActive: selectedUser.isActive,
-                          }
+                            tenantId: selectedUser.tenantId,
+                            username: selectedUser.username,
+                            email: selectedUser.email,
+                            firstName: selectedUser.firstName,
+                            lastName: selectedUser.lastName,
+                            isActive: selectedUser.isActive,
+                        }
                         : null
                 }
             />

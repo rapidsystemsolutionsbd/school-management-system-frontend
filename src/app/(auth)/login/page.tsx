@@ -38,7 +38,7 @@ export default function LoginPage() {
                 <div className="bg-primary/15 absolute -right-40 -bottom-40 h-96 w-96 rounded-full blur-3xl" />
 
                 {/* Center */}
-                <div className="bg-primary/10 absolute top-1/2 left-1/2 h-[500px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl" />
+                <div className="bg-primary/10 absolute top-1/2 left-1/2 h-125 w-125 -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl" />
 
                 {/* Subtle overlay */}
                 <div className="bg-foreground/5 absolute inset-0" />

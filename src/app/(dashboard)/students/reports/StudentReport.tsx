@@ -118,7 +118,7 @@ const studentColumns: ReportColumn<IStudentReport>[] = [
     },
 ];
 
-function capitalize(value: unknown): string {
+export function capitalize(value: unknown): string {
     return String(value ?? "-").replace(/\b\w/g, (char) =>
         char.toUpperCase()
     );
@@ -170,8 +170,8 @@ export default function StudentReport({
     };
 
     const reportConfig: ReportConfig<IStudentReport> = {
-        title: `${type}-wise Student Report`,
-        fileName: `${type}-wise-students-${selectedFilters.year || "year"}-${selectedFilters.type || type}`,
+        title: `${capitalize(type)}-wise Student Report`,
+        fileName: `${capitalize(type)}-wise-students-${selectedFilters.year || "year"}-${selectedFilters.type || type}`,
 
         schoolName: "Central Coronation High School",
         schoolAddress: "Duptara, Araihazar, Narayanganj",

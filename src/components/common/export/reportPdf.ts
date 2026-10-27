@@ -143,8 +143,8 @@ export async function downloadReportPdf<T extends object>(
             overflow: "linebreak",
         },
         headStyles: {
-            fillColor: [37, 99, 235],
-            textColor: [255, 255, 255],
+            fillColor: [255, 255, 255],
+            textColor: [0, 0, 0],
             fontStyle: "bold",
         },
         alternateRowStyles: {

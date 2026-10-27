@@ -377,20 +377,6 @@ export default function StudentSummaryReport({
 
                 {hasSearched && (
                     <div className="space-y-5">
-                        {/* Total students */}
-                        <div className="rounded-xl border border-border bg-card p-5">
-                            <p className="text-sm font-medium text-muted">
-                                Total Students
-                            </p>
-
-                            <p className="mt-2 text-3xl font-bold text-foreground">
-                                {students.length}
-                            </p>
-
-                            <p className="mt-1 text-sm text-muted">
-                                Academic Year: {selectedYear}
-                            </p>
-                        </div>
 
                         {/* Summary categories */}
                         <div className="space-y-3 rounded-xl border border-border bg-card p-5">
