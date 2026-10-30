@@ -97,10 +97,7 @@ export default function BlankSheet() {
     const handlePrint = async () => {
         try {
             await downloadAttendanceBlankPdf({
-                schoolName: "Central Coronation High School",
-                schoolAddress: "Duptara, Araihazar, Narayanganj",
                 title: "Attendance Blank Sheet",
-                logoUrl: "/logo.jpg",
                 year: selectedFilters.year,
                 month: selectedFilters.months,
                 sections: sectionReports.map((item) => ({
@@ -121,10 +118,7 @@ export default function BlankSheet() {
 
         try {
             await downloadAttendanceBlankPdf({
-                schoolName: "Central Coronation High School",
-                schoolAddress: "Duptara, Araihazar, Narayanganj",
                 title: "Attendance Blank Sheet",
-                logoUrl: "/logo.jpg",
                 year: selectedFilters.year,
                 month: selectedFilters.months,
 

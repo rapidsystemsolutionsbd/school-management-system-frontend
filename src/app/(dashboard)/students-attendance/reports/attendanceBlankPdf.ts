@@ -1,4 +1,5 @@
 import { addPdfFooter } from "@/components/common/export/pdfFooter";
+import { addPdfHeader } from "@/components/common/export/pdfHeader";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 
@@ -12,15 +13,11 @@ interface AttendanceBlankSection<T extends object> {
 }
 
 interface AttendanceBlankPdfConfig<T extends object> {
-    schoolName: string;
-    schoolAddress: string;
     title: string;
-    logoUrl?: string;
     year: string;
     month: string;
     sections: AttendanceBlankSection<T>[];
     action?: "download" | "print";
-
 }
 
 export async function downloadAttendanceBlankPdf<T extends object>(
@@ -38,35 +35,6 @@ export async function downloadAttendanceBlankPdf<T extends object>(
     });
 
     const pageWidth = pdf.internal.pageSize.getWidth();
-
-    let logoData: string | undefined;
-
-    if (config.logoUrl) {
-        try {
-            const image = new Image();
-            image.crossOrigin = "anonymous";
-
-            await new Promise<void>((resolve, reject) => {
-                image.onload = () => resolve();
-                image.onerror = reject;
-                image.src = config.logoUrl!;
-            });
-
-            const canvas = document.createElement("canvas");
-            canvas.width = image.naturalWidth;
-            canvas.height = image.naturalHeight;
-
-            const context = canvas.getContext("2d");
-
-            if (context) {
-                context.drawImage(image, 0, 0);
-                logoData = canvas.toDataURL("image/png");
-            }
-        } catch (error) {
-            console.error("Logo loading failed:", error);
-        }
-    }
-
 
     const columnStyles = Object.fromEntries([
         [0, { cellWidth: 7 }],
@@ -97,11 +65,13 @@ export async function downloadAttendanceBlankPdf<T extends object>(
 
             startY: 50,
             theme: "grid",
+
             styles: {
                 font: "helvetica",
                 fontSize: 8,
                 cellPadding: 2.5,
             },
+
             margin: {
                 left: 12,
                 right: 12,
@@ -113,40 +83,17 @@ export async function downloadAttendanceBlankPdf<T extends object>(
     });
 
     // Second pass: Generate actual PDF
-    config.sections.forEach((section, sectionIndex) => {
+    for (const [sectionIndex, section] of config.sections.entries()) {
         if (sectionIndex > 0) {
             pdf.addPage();
         }
 
         const sectionStartPage = pdf.getNumberOfPages();
 
-        // School header
-        pdf.setFont("helvetica", "bold");
-        pdf.setFontSize(17);
-        pdf.setTextColor(37, 99, 235);
+        // School Header
+        await addPdfHeader(pdf);
 
-        pdf.text(config.schoolName, pageWidth / 2, 14, {
-            align: "center",
-        });
-
-        if (logoData) {
-            pdf.addImage(logoData, "PNG", 12, 7, 20, 20);
-        }
-
-        // School address
-        pdf.setFont("helvetica", "normal");
-        pdf.setFontSize(9);
-        pdf.setTextColor(100, 116, 139);
-
-        pdf.text(config.schoolAddress, pageWidth / 2, 20, {
-            align: "center",
-        });
-
-        // Header divider
-        pdf.setDrawColor(37, 99, 235);
-        pdf.line(12, 29, pageWidth - 12, 29);
-
-        // Report title
+        // Report Title
         pdf.setFont("helvetica", "bold");
         pdf.setFontSize(13);
         pdf.setTextColor(15, 23, 42);
@@ -155,7 +102,7 @@ export async function downloadAttendanceBlankPdf<T extends object>(
             align: "center",
         });
 
-        // Academic information
+        // Academic Information
         pdf.setFontSize(11);
 
         pdf.text(
@@ -165,7 +112,7 @@ export async function downloadAttendanceBlankPdf<T extends object>(
             { align: "center" }
         );
 
-        // Attendance table
+        // Attendance Table
         autoTable(pdf, {
             startY: 50,
 
@@ -192,6 +139,7 @@ export async function downloadAttendanceBlankPdf<T extends object>(
             },
 
             columnStyles,
+
             didParseCell: (data) => {
                 if (data.section === "head") {
                     data.cell.styles.fillColor = [255, 255, 255];
@@ -202,8 +150,8 @@ export async function downloadAttendanceBlankPdf<T extends object>(
                 if (data.section === "body") {
                     data.cell.styles.fillColor =
                         data.row.index % 2 === 0
-                            ? [235, 235, 235] // Light gray
-                            : [255, 255, 255]; // White
+                            ? [235, 235, 235]
+                            : [255, 255, 255];
 
                     data.cell.styles.textColor = [0, 0, 0];
                 }
@@ -228,10 +176,10 @@ export async function downloadAttendanceBlankPdf<T extends object>(
         for (let page = 0; page < sectionTotalPages; page++) {
             pdf.setPage(sectionStartPage + page);
             addPdfFooter(pdf, page + 1, sectionTotalPages);
-
         }
-    });
+    }
 
+    // Download / Print
     if (config.action === "print") {
         const pdfBlob = pdf.output("blob");
         const pdfUrl = URL.createObjectURL(pdfBlob);
