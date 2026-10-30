@@ -103,9 +103,9 @@ export default function StudentUpdateForm() {
         setHasSearched(false);
 
         try {
-            form.setValue("year", values.year);
-            form.setValue("section", values.section);
-            form.setValue("group", values.group);
+            form.setValue("year", values.year as string);
+            form.setValue("section", values.section as string);
+            form.setValue("group", values.group as string);
 
             const response = demoStudents.map((student) => ({
                 selected: false,

@@ -10,19 +10,23 @@ import {
 } from "react-hook-form";
 
 import { IGroupOption } from "@/app/(dashboard)/configuration/group-config/group-configuration.types";
-import { capitalize } from "@/app/(dashboard)/students/reports/StudentReport";
 import { cn } from "@/lib/utils";
+
 
 interface GroupCheckboxDropdownProps<T extends FieldValues> {
     activeOptions: IGroupOption[];
     title: string;
     name: Path<T>;
+    placeholder?: string;
+    required?: boolean;
 }
 
 export default function GroupCheckboxDropdown<T extends FieldValues>({
     activeOptions,
     title,
     name,
+    placeholder = "Select Options",
+    required = false,
 }: GroupCheckboxDropdownProps<T>) {
     const [open, setOpen] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
@@ -123,8 +127,8 @@ export default function GroupCheckboxDropdown<T extends FieldValues>({
                         }`}
                 >
                     <label className="absolute -top-2 left-3 bg-background px-1 text-xs text-muted">
-                        {capitalize(title)} Name
-                        <span className="ml-1 text-danger">*</span>
+                        {title}
+                        {required && <span className="ml-1 text-danger">*</span>}
                     </label>
 
                     <button
@@ -136,7 +140,7 @@ export default function GroupCheckboxDropdown<T extends FieldValues>({
                         <span className={`min-w-0 flex-1 truncate ${selectedNames.length ? "text-foreground" : "text-muted"}`} >
                             {selectedNames.length
                                 ? selectedNames.join(", ")
-                                : "Select Options"}
+                                : placeholder}
                         </span>
 
                         <ChevronDown className="size-4 shrink-0 text-muted" />
@@ -147,7 +151,7 @@ export default function GroupCheckboxDropdown<T extends FieldValues>({
                 {open && (
                     <div
                         className={cn(
-                            "absolute left-0 top-full z-[100] mt-1 w-full",
+                            "absolute left-0 top-full z-100 mt-1 w-full",
                             "max-h-56 overflow-y-auto overscroll-contain",
                             "rounded-md border border-border bg-background p-1 shadow-xl",
                             "isolate"

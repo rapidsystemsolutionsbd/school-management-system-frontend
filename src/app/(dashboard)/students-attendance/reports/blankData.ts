@@ -1,0 +1,55 @@
+import { IBlankAttdendanceResponse } from "./attendance.type";
+
+export const dummyAttendanceData: IBlankAttdendanceResponse[] = [
+    {
+        section: "Doyel",
+        students: [
+            { studentId: "STU-2026-001", roll: 1, studentName: "Rahim Ahmed" },
+            { studentId: "STU-2026-002", roll: 2, studentName: "Karim Hasan" },
+            { studentId: "STU-2026-003", roll: 3, studentName: "Nusrat Jahan" },
+            { studentId: "STU-2026-004", roll: 4, studentName: "Sadia Akter" },
+            { studentId: "STU-2026-005", roll: 5, studentName: "Tanvir Hossain" },
+            { studentId: "STU-2026-006", roll: 6, studentName: "Mim Akter" },
+            { studentId: "STU-2026-007", roll: 7, studentName: "Sakib Islam" },
+            { studentId: "STU-2026-008", roll: 8, studentName: "Farzana Rahman" },
+            { studentId: "STU-2026-009", roll: 9, studentName: "Hasan Mahmud" },
+            { studentId: "STU-2026-010", roll: 10, studentName: "Sumaiya Islam" },
+        ],
+    },
+    {
+        section: "Payra",
+        students: [
+            { studentId: "STU-2026-011", roll: 1, studentName: "Mehedi Hasan" },
+            { studentId: "STU-2026-012", roll: 2, studentName: "Jannatul Ferdous" },
+            { studentId: "STU-2026-013", roll: 3, studentName: "Arif Hossain" },
+            { studentId: "STU-2026-014", roll: 4, studentName: "Tania Akter" },
+            { studentId: "STU-2026-015", roll: 5, studentName: "Rakibul Islam" },
+            { studentId: "STU-2026-016", roll: 6, studentName: "Ayesha Siddika" },
+            { studentId: "STU-2026-017", roll: 7, studentName: "Imran Hossain" },
+            { studentId: "STU-2026-018", roll: 8, studentName: "Sharmin Akter" },
+            { studentId: "STU-2026-019", roll: 9, studentName: "Fahim Ahmed" },
+            { studentId: "STU-2026-020", roll: 10, studentName: "Mariya Islam" },
+            { studentId: "STU-2026-005", roll: 5, studentName: "Tanvir Hossain" },
+            { studentId: "STU-2026-006", roll: 6, studentName: "Mim Akter" },
+            { studentId: "STU-2026-007", roll: 7, studentName: "Sakib Islam" },
+            { studentId: "STU-2026-008", roll: 8, studentName: "Farzana Rahman" },
+            { studentId: "STU-2026-009", roll: 9, studentName: "Hasan Mahmud" },
+            { studentId: "STU-2026-010", roll: 10, studentName: "Sumaiya Islam" },
+        ],
+    },
+    {
+        section: "Kokil",
+        students: [
+            { studentId: "STU-2026-021", roll: 1, studentName: "Shakib Ahmed" },
+            { studentId: "STU-2026-022", roll: 2, studentName: "Nabila Akter" },
+            { studentId: "STU-2026-023", roll: 3, studentName: "Rifat Hasan" },
+            { studentId: "STU-2026-024", roll: 4, studentName: "Mst. Ruma Akter" },
+            { studentId: "STU-2026-025", roll: 5, studentName: "Abdullah Al Mamun" },
+            { studentId: "STU-2026-026", roll: 6, studentName: "Tasnim Jahan" },
+            { studentId: "STU-2026-027", roll: 7, studentName: "Sabbir Hossain" },
+            { studentId: "STU-2026-028", roll: 8, studentName: "Nusrat Sultana" },
+            { studentId: "STU-2026-029", roll: 9, studentName: "Mahmudul Hasan" },
+            { studentId: "STU-2026-030", roll: 10, studentName: "Priya Akter" },
+        ],
+    },
+];

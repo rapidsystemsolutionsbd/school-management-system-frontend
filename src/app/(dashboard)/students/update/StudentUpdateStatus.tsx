@@ -8,7 +8,7 @@ import { MessageSquareText, X } from "lucide-react";
 
 import { Button } from "@/components/common/buttons";
 import { Form } from "@/components/form";
-import { ReusableFilter } from "@/components/common/filter/ReusableFilter";
+import { IStudentFilter, ReusableFilter } from "@/components/common/filter/ReusableFilter";
 
 import type { IStudentForm } from "../registration/student.types";
 import { getStudentDefaultValues } from "../registration/student.constants";
@@ -99,21 +99,16 @@ export default function StudentUpdateStatus() {
         students.length > 0 &&
         students.every((student) => student.selected);
 
-    const handleSearch = async (values: {
-        year: string;
-        section: string;
-        group: string;
-        status: string;
-    }) => {
+    const handleSearch = async (values: IStudentFilter) => {
         setIsSearching(true);
         setHasSearched(false);
 
         try {
-            form.setValue("year", values.year);
-            form.setValue("section", values.section);
-            form.setValue("group", values.group);
+            form.setValue("year", values.year as string);
+            form.setValue("section", values.section as string);
+            form.setValue("group", values.group as string);
 
-            setSelectedStatus(values.status);
+            setSelectedStatus(values.status as string);
             setComment("");
             setIsCommentModalOpen(false);
 

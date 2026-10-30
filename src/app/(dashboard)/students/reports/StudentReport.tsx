@@ -154,8 +154,8 @@ export default function StudentReport({
             const selectedValue = values[type];
 
             setSelectedFilters({
-                year: values.year,
-                type: selectedValue,
+                year: values.year as string,
+                type: selectedValue as string,
             });
             // Replace with API results when the endpoint is ready.
             setStudents(demoStudents);

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 
 "use client";
 
@@ -19,7 +20,7 @@ import { Button } from "@/components/common/buttons";
 import { Form, } from "@/components/form";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ReusableFilter } from "@/components/common/filter/ReusableFilter";
+import { IStudentFilter, ReusableFilter } from "@/components/common/filter/ReusableFilter";
 import Image from "next/image";
 import { StudentInfoModal } from "./StudentInfoModal";
 
@@ -44,11 +45,6 @@ interface IPhotoUpdateForm {
     students: IPhotoStudent[];
 }
 
-interface IStudentFilter {
-    year: string;
-    section: string;
-    group: string;
-}
 
 const photoUpdateSchema = z.object({
     year: z.string().min(1, "Please select an academic year."),
@@ -114,7 +110,7 @@ const demoStudents: IPhotoStudent[] = [
 export default function StudentDetailsUpdate() {
     const [hasSearched, setHasSearched] = useState(false);
     const [isSearching, setIsSearching] = useState(false);
-    const [editingStudent, setEditingStudent] = useState<any | null>(null);
+    const [editingStudent, setEditingStudent] = useState<any>(null);
 
     const form = useForm<IPhotoUpdateForm>({
         resolver: zodResolver(
@@ -149,9 +145,9 @@ export default function StudentDetailsUpdate() {
 
         try {
             // Save selected filters in the parent form.
-            form.setValue("year", values.year);
-            form.setValue("section", values.section);
-            form.setValue("group", values.group);
+            form.setValue("year", values.year as string);
+            form.setValue("section", values.section as string);
+            form.setValue("group", values.group as string);
 
             console.log("Search filters:", values);
 

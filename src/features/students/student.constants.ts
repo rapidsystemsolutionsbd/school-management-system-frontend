@@ -70,6 +70,25 @@ export const groupOptions: IGroupOption[] = [
     { id: "group-002", name: "Humanities" },
     { id: "group-003", name: "Business Studies" },
 ];
+export const statusOptions: IGroupOption[] = [
+    { name: "Active", id: "active" },
+    { name: "Inactive", id: "inactive" },
+]
+
+export const monthsOptions: IGroupOption[] = [
+    { name: "January", id: "january" },
+    { name: "February", id: "february" },
+    { name: "March", id: "march" },
+    { name: "April", id: "april" },
+    { name: "May", id: "may" },
+    { name: "June", id: "june" },
+    { name: "July", id: "july" },
+    { name: "August", id: "august" },
+    { name: "September", id: "september" },
+    { name: "October", id: "october" },
+    { name: "November", id: "november" },
+    { name: "December", id: "december" },
+]
 
 
 export const versionOptions: ISetupOption[] = [

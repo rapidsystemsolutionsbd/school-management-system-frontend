@@ -1,113 +1,174 @@
+
 "use client";
 
 import * as React from "react";
-import {
-    FormProvider,
-    useForm,
-} from "react-hook-form";
-
-import { Search } from "lucide-react";
-import { FormSelect } from "@/components/form";
-import { Button } from "@/components/common/buttons";
+import { FormProvider, useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { academicYearOptions, classOptions, groupOptions, sectionOptions } from "@/features/students/student.constants";
+import { Search } from "lucide-react";
+
+import { FormSelect } from "@/components/form";
+import { Button } from "@/components/common/buttons";
+import GroupCheckboxDropdown from "@/components/form/GroupCheckboxDropdown";
+
+import {
+    academicYearOptions,
+    classOptions,
+    groupOptions,
+    monthsOptions,
+    sectionOptions,
+    statusOptions,
+} from "@/features/students/student.constants";
 
 export interface IStudentFilter {
-    year: string;
-    class: string;
-    section: string;
-    group: string;
-    status: "" | "active" | "inactive";
+    year: string | string[];
+    class: string | string[];
+    section: string | string[];
+    group: string | string[];
+    status: string | string[];
+    months: string | string[];
 }
 
 type StudentFilterField = keyof IStudentFilter;
+// ReusableFilter.tsx
+
+
+const requiredMessages: Record<StudentFilterField, string> = {
+    year: "Please select an academic year.",
+    class: "Please select a class.",
+    section: "Please select a section.",
+    group: "Please select a group.",
+    status: "Please select a status.",
+    months: "Please select at least one month.",
+};
+
+const createFilterSchema = (
+    fields: StudentFilterField[],
+    multiple: StudentFilterField[]
+) => {
+    const createFieldSchema = (field: StudentFilterField) => {
+        const isRequired = fields.includes(field);
+
+        if (multiple.includes(field)) {
+            const schema = z.array(z.string());
+
+            return isRequired
+                ? schema.min(1, requiredMessages[field])
+                : schema;
+        }
+
+        const schema = z.string();
+
+        return isRequired
+            ? schema.min(1, requiredMessages[field])
+            : schema;
+    };
+
+    return z.object({
+        year: createFieldSchema("year"),
+        class: createFieldSchema("class"),
+        section: createFieldSchema("section"),
+        group: createFieldSchema("group"),
+        status: createFieldSchema("status"),
+        months: createFieldSchema("months"),
+    });
+};
+
+
+
+interface IFilterOption {
+    name: string;
+    id: string;
+}
 
 interface ReusableFilterProps {
     fields: StudentFilterField[];
+    multiple?: StudentFilterField[];
     onSearch: (values: IStudentFilter) => void | Promise<void>;
     isSearching?: boolean;
 }
 
+const filterConfig: Record<
+    StudentFilterField,
+    {
+        label: string;
+        options: IFilterOption[];
+        placeholder: string;
+    }
+> = {
+    year: {
+        label: "Academic Year",
+        options: academicYearOptions,
+        placeholder: "Select Year",
+    },
+    class: {
+        label: "Class",
+        options: classOptions,
+        placeholder: "Select Class",
+    },
+    section: {
+        label: "Section",
+        options: sectionOptions,
+        placeholder: "Select Section",
+    },
+    group: {
+        label: "Group",
+        options: groupOptions,
+        placeholder: "Select Group",
+    },
+    status: {
+        label: "Status",
+        options: statusOptions,
+        placeholder: "Select Status",
+    },
+    months: {
+        label: "Months",
+        options: monthsOptions,
+        placeholder: "Select Months",
+    },
+};
+
 export function ReusableFilter({
     fields,
+    multiple = [],
     onSearch,
     isSearching = false,
 }: ReusableFilterProps) {
 
-    const fieldsLength = fields.length
     const dynamicFilterSchema = React.useMemo(
-        () =>
-            z.object({
-                year: fields.includes("year")
-                    ? z.string().min(1, "Please select an academic year.")
-                    : z.string(),
-                class: fields.includes("class")
-                    ? z.string().min(1, "Please select a class.")
-                    : z.string(),
-                section: fields.includes("section")
-                    ? z.string().min(1, "Please select a section.")
-                    : z.string(),
-                group: fields.includes("group")
-                    ? z.string().min(1, "Please select a group.")
-                    : z.string(),
-                status: fields.includes("status")
-                    ? z.enum(["active", "inactive"], {
-                        message: "Please select status.",
-                    })
-                    : z.union([z.literal(""), z.enum(["active", "inactive"])]),
-
-            }),
-        [fields]
+        () => createFilterSchema(fields, multiple),
+        [fields, multiple]
     );
 
-    const form = useForm<IStudentFilter>({
+    type FilterFormValues = z.infer<typeof dynamicFilterSchema>;
+
+    const defaultValues = React.useMemo<FilterFormValues>(
+        () => ({
+            year: multiple.includes("year") ? [] : "",
+            class: multiple.includes("class") ? [] : "",
+            section: multiple.includes("section") ? [] : "",
+            group: multiple.includes("group") ? [] : "",
+            status: multiple.includes("status") ? [] : "",
+            months: multiple.includes("months") ? [] : "",
+        }),
+        [multiple]
+    );
+
+
+
+    const form = useForm<FilterFormValues>({
         resolver: zodResolver(dynamicFilterSchema),
-        defaultValues: {
-            year: "",
-            class: "",
-            section: "",
-            group: "",
-            status: ""
-        },
+        defaultValues,
         mode: "onSubmit",
     });
-    const filterConfig = {
-        year: {
-            label: "Academic Year",
-            options: academicYearOptions,
-            placeholder: "Select Year",
-        },
-        class: {
-            label: "Class",
-            options: classOptions,
-            placeholder: "Select Class",
-        },
-        section: {
-            label: "Section",
-            options: sectionOptions,
-            placeholder: "Select Section",
-        },
-        group: {
-            label: "Group",
-            options: groupOptions,
-            placeholder: "Select Group",
-        },
-        status: {
-            label: "Status",
-            options: [
-                { name: "Active", id: "active" },
-                { name: "Inactive", id: "inactive" },
-            ],
-            placeholder: "Select Status",
-        },
-    };
+
+
     const handleSearch = async () => {
         const isValid = await form.trigger(fields);
 
         if (!isValid) return;
 
-        await onSearch(form.getValues());
+        await onSearch(form.getValues() as IStudentFilter);
     };
 
     return (
@@ -116,17 +177,35 @@ export function ReusableFilter({
                 <div
                     className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-[repeat(var(--filter-columns),minmax(0,1fr))]"
                     style={{
-                        "--filter-columns": fieldsLength + 1,
+                        "--filter-columns": fields.length + 1,
                     } as React.CSSProperties}
-                >                    {fields.map((field) => (
-                    <FormSelect<IStudentFilter>
-                        key={field}
-                        name={field}
-                        label={filterConfig[field].label}
-                        options={filterConfig[field].options}
-                        placeholder={filterConfig[field].placeholder}
-                    />
-                ))}
+                >
+                    {fields.map((field) => {
+                        const config = filterConfig[field];
+
+                        if (multiple.includes(field)) {
+                            return (
+                                <GroupCheckboxDropdown<IStudentFilter>
+                                    key={field}
+                                    name={field}
+                                    title={config.label}
+                                    activeOptions={config.options}
+                                    placeholder={config.placeholder}
+                                    required
+                                />
+                            );
+                        }
+
+                        return (
+                            <FormSelect<IStudentFilter>
+                                key={field}
+                                name={field}
+                                label={config.label}
+                                options={config.options}
+                                placeholder={config.placeholder}
+                            />
+                        );
+                    })}
 
                     <Button
                         type="search"
