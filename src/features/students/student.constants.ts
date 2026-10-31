@@ -106,3 +106,30 @@ export const sectionOptions: ISetupOption[] = [
     { id: "section-003", name: "Tiya", isActive: true },
     { id: "section-004", name: "Moyna", isActive: true },
 ];
+
+export const feeHeadOptions: ISetupOption[] = [
+    { id: "FH-001", name: "Admission Fees" },
+    { id: "FH-002", name: "Tuition Fees" },
+    { id: "FH-003", name: "Exam Fees" },
+    { id: "FH-004", name: "Registration Fee" },
+    { id: "FH-005", name: "Absent Fine" },
+];
+export const feeSubHeadOptions: ISetupOption[] = [
+    { id: "FSH-001", name: "Yearly" },
+    { id: "FSH-002", name: "January" },
+    { id: "FSH-003", name: "February" },
+    { id: "FSH-004", name: "March" },
+    { id: "FSH-005", name: "April" },
+    { id: "FSH-006", name: "May" },
+    { id: "FSH-007", name: "June" },
+    { id: "FSH-008", name: "July" },
+    { id: "FSH-009", name: "August" },
+    { id: "FSH-010", name: "September" },
+    { id: "FSH-011", name: "October" },
+    { id: "FSH-012", name: "November" },
+    { id: "FSH-013", name: "December" },
+    { id: "FSH-014", name: "Half Yearly Exam" },
+    { id: "FSH-015", name: "Annual Exam" },
+    { id: "FSH-016", name: "Pre Test Exam" },
+    { id: "FSH-017", name: "Test Exam" },
+];

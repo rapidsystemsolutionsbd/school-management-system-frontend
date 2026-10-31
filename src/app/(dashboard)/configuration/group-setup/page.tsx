@@ -1,11 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import {
-    Layers3,
-    CheckCircle2,
-    CircleX,
-} from "lucide-react";
+import { useState } from "react";
+import { Layers3 } from "lucide-react";
 
 import { Button } from "@/components/common/buttons";
 import {
@@ -52,13 +48,6 @@ export default function GroupSetupPage() {
 
     const [selectedGroup, setSelectedGroup] =
         useState<IGroupSetup | null>(null);
-
-    const activeGroups = useMemo(
-        () => groups.filter((item) => item.isActive).length,
-        [groups]
-    );
-
-    const inactiveGroups = groups.length - activeGroups;
 
     const handleCreate = () => {
         setSelectedGroup(null);
@@ -174,8 +163,7 @@ export default function GroupSetupPage() {
                     </h1>
 
                     <p className="text-muted mt-1 text-sm">
-                        Manage academic groups such as Science, Business Studies,
-                        and Humanities.
+                        Manage academic groups such as Science, Business Studies,                        and Humanities.
                     </p>
                 </div>
 
@@ -186,30 +174,6 @@ export default function GroupSetupPage() {
                 >
                     Add Group
                 </Button>
-            </div>
-
-            {/* Summary Cards */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <SummaryCard
-                    title="Total Groups"
-                    value={groups.length}
-                    icon={<Layers3 className="size-5" />}
-                    color="primary"
-                />
-
-                <SummaryCard
-                    title="Active Groups"
-                    value={activeGroups}
-                    icon={<CheckCircle2 className="size-5" />}
-                    color="success"
-                />
-
-                <SummaryCard
-                    title="Inactive Groups"
-                    value={inactiveGroups}
-                    icon={<CircleX className="size-5" />}
-                    color="danger"
-                />
             </div>
 
             {/* DataTable */}
@@ -239,43 +203,6 @@ export default function GroupSetupPage() {
                 onSubmit={handleSaveGroup}
                 groupItem={selectedGroup}
             />
-        </div>
-    );
-}
-
-function SummaryCard({
-    title,
-    value,
-    icon,
-    color,
-}: {
-    title: string;
-    value: number;
-    icon: React.ReactNode;
-    color: "primary" | "success" | "danger";
-}) {
-    const styles = {
-        primary: "bg-primary/10 text-primary",
-        success: "bg-success/10 text-success",
-        danger: "bg-danger/10 text-danger",
-    };
-
-    return (
-        <div className="border-border bg-card rounded-xl border p-4">
-            <div className="flex items-center gap-3">
-                <div
-                    className={`${styles[color]} flex size-10 items-center justify-center rounded-lg`}
-                >
-                    {icon}
-                </div>
-
-                <div>
-                    <p className="text-muted text-sm">{title}</p>
-                    <p className="text-foreground mt-1 text-2xl font-bold">
-                        {value}
-                    </p>
-                </div>
-            </div>
         </div>
     );
 }

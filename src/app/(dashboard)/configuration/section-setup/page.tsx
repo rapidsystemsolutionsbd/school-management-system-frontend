@@ -1,12 +1,8 @@
 
 "use client";
 
-import { useMemo, useState } from "react";
-import {
-    CheckCircle2,
-    CircleX,
-    Layers,
-} from "lucide-react";
+import { useState } from "react";
+import { Layers, } from "lucide-react";
 
 import { Button } from "@/components/common/buttons";
 import {
@@ -62,14 +58,6 @@ export default function SectionSetupPage() {
 
     const [selectedSection, setSelectedSection] =
         useState<ISectionSetup | null>(null);
-
-    const activeSections = useMemo(
-        () => sections.filter((item) => item.isActive).length,
-        [sections]
-    );
-
-    const inactiveSections = sections.length - activeSections;
-
 
     const handleCreate = () => {
         setSelectedSection(null);
@@ -221,62 +209,6 @@ export default function SectionSetupPage() {
                 </Button>
             </div>
 
-            {/* Summary Cards */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <div className="border-border bg-card rounded-xl border p-4">
-                    <div className="flex items-center gap-3">
-                        <div className="bg-primary/10 text-primary flex size-10 items-center justify-center rounded-lg">
-                            <Layers className="size-5" />
-                        </div>
-
-                        <div>
-                            <p className="text-muted text-sm">
-                                Total Sections
-                            </p>
-
-                            <p className="text-foreground mt-1 text-2xl font-bold">
-                                {sections.length}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="border-border bg-card rounded-xl border p-4">
-                    <div className="flex items-center gap-3">
-                        <div className="bg-success/10 text-success flex size-10 items-center justify-center rounded-lg">
-                            <CheckCircle2 className="size-5" />
-                        </div>
-
-                        <div>
-                            <p className="text-muted text-sm">
-                                Active Sections
-                            </p>
-
-                            <p className="text-success mt-1 text-2xl font-bold">
-                                {activeSections}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="border-border bg-card rounded-xl border p-4">
-                    <div className="flex items-center gap-3">
-                        <div className="bg-danger/10 text-danger flex size-10 items-center justify-center rounded-lg">
-                            <CircleX className="size-5" />
-                        </div>
-
-                        <div>
-                            <p className="text-muted text-sm">
-                                Inactive Sections
-                            </p>
-
-                            <p className="text-danger mt-1 text-2xl font-bold">
-                                {inactiveSections}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </div>
 
             {/* DataTable */}
             <DataTable<ISectionSetup>

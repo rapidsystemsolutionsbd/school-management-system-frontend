@@ -149,6 +149,28 @@ export const mainMenuItems: MenuItem[] = [
         ],
     },
     {
+        title: "Accounts",
+        icon: GraduationCap,
+        children: [
+            {
+                title: "Setup",
+                href: "/accounts/setup",
+                icon: GraduationCap,
+            },
+            {
+                title: "Configuration",
+                href: "/accounts/config",
+                icon: FileText,
+            },
+
+            {
+                title: "Reports",
+                href: "/accounts/reports",
+                icon: FileText,
+            },
+        ],
+    },
+    {
         title: "Teachers",
         href: "/teachers",
         icon: Users,

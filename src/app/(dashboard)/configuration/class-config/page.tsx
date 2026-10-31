@@ -1,11 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import {
-    CheckCircle2,
-    CircleX,
-    Layers3,
-} from "lucide-react";
+import { useState } from "react";
+import { Layers3, } from "lucide-react";
 
 import { Button } from "@/components/common/buttons";
 import {
@@ -64,13 +60,6 @@ export default function ClassConfigurationPage() {
     const [selectedConfiguration, setSelectedConfiguration] =
         useState<IClassConfiguration | null>(null);
 
-    const activeCount = useMemo(
-        () =>
-            configurations.filter((item) => item.isActive).length,
-        [configurations]
-    );
-
-    const inactiveCount = configurations.length - activeCount;
 
     const getOptionName = (
         id: string,
@@ -254,62 +243,6 @@ export default function ClassConfigurationPage() {
                 </Button>
             </div>
 
-            {/* Summary Cards */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <div className="border-border bg-card rounded-xl border p-4">
-                    <div className="flex items-center gap-3">
-                        <div className="bg-primary/10 text-primary flex size-10 items-center justify-center rounded-lg">
-                            <Layers3 className="size-5" />
-                        </div>
-
-                        <div>
-                            <p className="text-muted text-sm">
-                                Total Configurations
-                            </p>
-
-                            <p className="text-foreground mt-1 text-2xl font-bold">
-                                {configurations.length}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="border-border bg-card rounded-xl border p-4">
-                    <div className="flex items-center gap-3">
-                        <div className="bg-success/10 text-success flex size-10 items-center justify-center rounded-lg">
-                            <CheckCircle2 className="size-5" />
-                        </div>
-
-                        <div>
-                            <p className="text-muted text-sm">
-                                Active Configurations
-                            </p>
-
-                            <p className="text-success mt-1 text-2xl font-bold">
-                                {activeCount}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="border-border bg-card rounded-xl border p-4">
-                    <div className="flex items-center gap-3">
-                        <div className="bg-danger/10 text-danger flex size-10 items-center justify-center rounded-lg">
-                            <CircleX className="size-5" />
-                        </div>
-
-                        <div>
-                            <p className="text-muted text-sm">
-                                Inactive Configurations
-                            </p>
-
-                            <p className="text-danger mt-1 text-2xl font-bold">
-                                {inactiveCount}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </div>
 
             {/* DataTable */}
             <DataTable<IClassConfiguration>

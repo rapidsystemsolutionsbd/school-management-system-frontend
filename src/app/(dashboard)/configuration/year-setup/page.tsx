@@ -1,11 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import {
-    CalendarDays,
-    CheckCircle2,
-    CircleX,
-} from "lucide-react";
+import { useState } from "react";
+import { CalendarDays, } from "lucide-react";
 
 import { Button } from "@/components/common/buttons";
 import {
@@ -46,12 +42,6 @@ export default function YearSetupPage() {
     const [selectedYear, setSelectedYear] =
         useState<IYearSetup | null>(null);
 
-    const activeYears = useMemo(
-        () => years.filter((item) => item.isActive).length,
-        [years]
-    );
-
-    const inactiveYears = years.length - activeYears;
 
     const handleCreate = () => {
         setSelectedYear(null);
@@ -174,53 +164,6 @@ export default function YearSetupPage() {
                 <Button type="submit" size="md" onClick={handleCreate}>
                     Add Year
                 </Button>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <div className="border-border bg-card rounded-xl border p-4">
-                    <div className="flex items-center gap-3">
-                        <div className="bg-primary/10 text-primary flex size-10 items-center justify-center rounded-lg">
-                            <CalendarDays className="size-5" />
-                        </div>
-
-                        <div>
-                            <p className="text-muted text-sm">Total Years</p>
-                            <p className="text-foreground mt-1 text-2xl font-bold">
-                                {years.length}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="border-border bg-card rounded-xl border p-4">
-                    <div className="flex items-center gap-3">
-                        <div className="bg-success/10 text-success flex size-10 items-center justify-center rounded-lg">
-                            <CheckCircle2 className="size-5" />
-                        </div>
-
-                        <div>
-                            <p className="text-muted text-sm">Active Years</p>
-                            <p className="text-success mt-1 text-2xl font-bold">
-                                {activeYears}
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="border-border bg-card rounded-xl border p-4">
-                    <div className="flex items-center gap-3">
-                        <div className="bg-danger/10 text-danger flex size-10 items-center justify-center rounded-lg">
-                            <CircleX className="size-5" />
-                        </div>
-
-                        <div>
-                            <p className="text-muted text-sm">Inactive Years</p>
-                            <p className="text-danger mt-1 text-2xl font-bold">
-                                {inactiveYears}
-                            </p>
-                        </div>
-                    </div>
-                </div>
             </div>
 
             <DataTable<IYearSetup>

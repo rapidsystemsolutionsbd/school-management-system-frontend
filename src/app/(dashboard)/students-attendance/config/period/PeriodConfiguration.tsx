@@ -146,30 +146,6 @@ export default function PeriodConfigurationPage() {
                 </Button>
             </div>
 
-            {/* Summary Cards */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <SummaryCard
-                    title="Configured Periods"
-                    value={periods.length}
-                    icon={<Clock3 className="size-5" />}
-                    color="primary"
-                />
-
-                <SummaryCard
-                    title="Available Period Options"
-                    value={periodOptions.length}
-                    icon={<CheckCircle2 className="size-5" />}
-                    color="success"
-                />
-
-                <SummaryCard
-                    title="Assigned Sections"
-                    value={assignedSections}
-                    icon={<Layers3 className="size-5" />}
-                    color="primary"
-                />
-            </div>
-
             {/* Period Table */}
             <DataTable<IPeriodConfiguration>
                 data={[...periods].sort(
