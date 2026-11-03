@@ -216,15 +216,9 @@ export default function FeeSubHeadConfig() {
         <div className="space-y-6">
             {/* Page Header */}
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <h1 className="text-foreground text-2xl font-bold tracking-tight">
-                        Fee Sub Head Configuration
-                    </h1>
-
-                    <p className="text-muted mt-1 text-sm">
-                        Configure fee heads and their associated fee sub heads.
-                    </p>
-                </div>
+                <h1 className="text-foreground text-2xl font-bold tracking-tight">
+                    Fee Sub Head Configuration
+                </h1>
 
                 <Button
                     type="submit"

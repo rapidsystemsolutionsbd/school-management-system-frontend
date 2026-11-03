@@ -13,7 +13,7 @@ export interface ISelectOption {
 
 export interface FormSelectProps<T extends FieldValues> extends Omit<React.SelectHTMLAttributes<HTMLSelectElement>, "name"> {
     name: Path<T>;
-    label: string;
+    label?: string;
     options: ISetupOption[];
     required?: boolean;
     helperText?: string;

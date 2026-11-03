@@ -67,11 +67,11 @@ export function ReusableTabs<T extends string>({ tabs }: ReusableTabsProps<T>) {
     };
 
     return (
-        <div className="w-full space-y-4 ">
+        <div className="w-full space-y-2 ">
             <div
                 role="tablist"
                 aria-label="Tabs"
-                className="flex flex-wrap gap-2 border-b border-border "
+                className="flex flex-wrap gap-1 border-b border-border "
             >
                 {tabs.map((tab) => {
                     const isActive = selectedItem?.value === tab.value;
@@ -87,7 +87,7 @@ export function ReusableTabs<T extends string>({ tabs }: ReusableTabsProps<T>) {
                             disabled={tab.disabled}
                             onClick={() => handleTabChange(tab.value)}
                             className={[
-                                "rounded-t-md border px-4 py-2 text-sm font-medium transition-colors",
+                                "rounded-t-lg border border-b-0 px-2 py-1 text-sm font-medium transition-colors",
                                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                                 "disabled:cursor-not-allowed disabled:opacity-50",
                                 isActive

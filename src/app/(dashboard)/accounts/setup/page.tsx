@@ -33,11 +33,6 @@ const updateTabs: TabItem<ReportTab>[] = [
 export default function setup() {
     return (
         <div className="min-h-screen space-y-5 bg-background p-4">
-            <div className="border-b border-primary pb-2 text-center">
-                <h1 className="text-xl font-bold text-foreground">
-                    Accounts Setup
-                </h1>
-            </div>
 
             <Suspense
                 fallback={

@@ -3,8 +3,9 @@
 import { Suspense } from "react";
 import { ReusableTabs, type TabItem, } from "@/components/common/tabs/ReusableTabs";
 import FeeSubHeadConfig from "./fee-sub-head/FeeSubHeadConfig";
+import FeeAmountConfig from "./fee-amount/FeeAmountConfig";
 
-type ReportTab = "feeHead" | "feeSubhead" | "waiver";
+type ReportTab = "feeSubhead" | "feeAmount" | "waiver";
 
 const updateTabs: TabItem<ReportTab>[] = [
 
@@ -13,6 +14,12 @@ const updateTabs: TabItem<ReportTab>[] = [
         label: "Sub Head",
         // content: <> Fee Subhead</>,
         content: <FeeSubHeadConfig />,
+    },
+
+    {
+        value: "feeAmount",
+        label: "Fee Amount",
+        content: <FeeAmountConfig />,
     },
     {
         value: "waiver",
@@ -26,12 +33,6 @@ const updateTabs: TabItem<ReportTab>[] = [
 export default function setup() {
     return (
         <div className="min-h-screen space-y-5 bg-background p-4">
-            <div className="border-b border-primary pb-2 text-center">
-                <h1 className="text-xl font-bold text-foreground">
-                    Accounts Setup
-                </h1>
-            </div>
-
             <Suspense
                 fallback={
                     <div className="py-8 text-center text-muted">

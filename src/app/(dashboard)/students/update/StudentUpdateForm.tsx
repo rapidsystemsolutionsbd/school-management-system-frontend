@@ -1,28 +1,24 @@
+
 "use client";
 
 import { useState } from "react";
-import { useFieldArray, useForm, useWatch, type Resolver } from "react-hook-form";
+import {
+    useForm,
+    useFieldArray,
+    useWatch,
+    type Resolver,
+} from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import { Button } from "@/components/common/buttons";
-import { Form, FormField, FormSelect } from "@/components/form";
-
-import type {
-    IStudentForm,
-    IStudentRowForm,
-} from "../registration/student.types";
-
+import { IStudentForm, IStudentRowForm, } from "../registration/student.types";
 import { getStudentDefaultValues } from "../registration/student.constants";
-
 import { studentSchema } from "../registration/student.schema";
-import { IStudentFilter, ReusableFilter } from "@/components/common/filter/ReusableFilter";
-import { genderOptions, religionOptions } from "@/features/students/student.constants";
+import { IStudentFilter, ReusableFilter, } from "@/components/common/filter/ReusableFilter";
+import { genderOptions, religionOptions, } from "@/features/students/student.constants";
 
-interface IStudentRecord extends IStudentRowForm {
-    id: string;
-}
+interface IStudentRecord extends IStudentRowForm { id: string; }
 
-
+// Demo data
 const demoStudents: IStudentRecord[] = [
     {
         id: "student-001",
@@ -95,9 +91,16 @@ export default function StudentUpdateForm() {
         control: form.control,
         name: "students",
     });
+
     const selectedCount = studentRows?.filter((student) => student?.selected).length ?? 0;
+
+    const allSelected =
+        fields.length > 0 &&
+        studentRows?.every((student) => student?.selected) === true;
+
     const { errors } = form.formState;
 
+    // Search students
     const handleSearch = async (values: IStudentFilter) => {
         setIsSearching(true);
         setHasSearched(false);
@@ -107,112 +110,42 @@ export default function StudentUpdateForm() {
             form.setValue("section", values.section as string);
             form.setValue("group", values.group as string);
 
-            const response = demoStudents.map((student) => ({
+            const studentList = demoStudents.map((student) => ({
+                ...student,
                 selected: false,
-                roll: student.roll,
-                studentId: student.studentId,
-                name: student.name,
-                gender: student.gender,
-                religion: student.religion,
-                fatherName: student.fatherName,
-                motherName: student.motherName,
-                mobile: student.mobile,
             }));
 
-            setStudents(
-                demoStudents.map((student) => ({
-                    ...student,
-                    selected: false,
-                })),
+            setStudents(studentList);
+
+            replace(
+                studentList.map(({ id, ...student }) => student)
             );
 
-            replace(response);
             setHasSearched(true);
             form.clearErrors("root.selection");
         } catch (error) {
             console.error("Failed to load students:", error);
             setStudents([]);
             replace([]);
-            setHasSearched(false);
         } finally {
             setIsSearching(false);
         }
     };
-    {
-        fields.map((field, index) => {
-            const isEditable = form.watch(`students.${index}.selected`);
 
-            return (
-                <tr key={field.fieldKey}>
-                    <td className="px-3 py-2 text-center">
-                        <input
-                            type="checkbox"
-                            {...form.register(`students.${index}.selected`)}
-                            className="size-4 cursor-pointer accent-primary"
-                            aria-label={`Select student row ${index + 1}`}
-                        />
-                    </td>
-
-                    <td className="px-2 py-2">
-                        <FormField<IStudentForm>
-                            name={`students.${index}.roll`}
-                            label="Roll"
-                            required
-                            readOnly={!isEditable}
-                            className="h-9 py-2"
-                        />
-                    </td>
-
-                    <td className="px-2 py-2">
-                        <FormField<IStudentForm>
-                            name={`students.${index}.name`}
-                            label="Student Name"
-                            required
-                            readOnly={!isEditable}
-                            className="h-9 py-2"
-                        />
-                    </td>
-
-                    <td className="px-2 py-2">
-                        <FormSelect<IStudentForm>
-                            name={`students.${index}.gender`}
-                            label="Gender"
-                            options={genderOptions}
-                            placeholder="Select Gender"
-                            required
-                            disabled={!isEditable}
-                        />
-                    </td>
-
-                    <td className="px-2 py-2">
-                        <FormSelect<IStudentForm>
-                            name={`students.${index}.religion`}
-                            label="Religion"
-                            options={religionOptions}
-                            placeholder="Select Religion"
-                            required
-                            disabled={!isEditable}
-                        />
-                    </td>
-                </tr>
-            );
-        })
-    }
-
-    const allSelected =
-        fields.length > 0 &&
-        studentRows?.every((student) => student?.selected === true) === true;
-
+    // Select all students
     const handleSelectAll = (checked: boolean) => {
         fields.forEach((_, index) => {
-            form.setValue(`students.${index}.selected`, checked, {
-                shouldDirty: true,
-            });
+            form.setValue(
+                `students.${index}.selected`,
+                checked,
+                { shouldDirty: true }
+            );
         });
 
         form.clearErrors("root.selection");
     };
 
+    // Save selected students
     const handleSave = (values: IStudentForm) => {
         const changedStudents = values.students
             .map((student, index) => {
@@ -222,7 +155,7 @@ export default function StudentUpdateForm() {
                     return null;
                 }
 
-                const changes: Record<string, string> = {};
+                const changes: Record<string, unknown> = {};
 
                 const fieldsToCompare = [
                     "roll",
@@ -241,7 +174,6 @@ export default function StudentUpdateForm() {
                     }
                 });
 
-                // Skip students with no changed fields.
                 if (Object.keys(changes).length === 0) {
                     return null;
                 }
@@ -263,32 +195,40 @@ export default function StudentUpdateForm() {
 
         console.log("Update payload:", changedStudents);
 
-        // Send changedStudents to your RTK Query mutation.
+        // এখানে আপনার RTK Query mutation call করবেন।
     };
 
-    return (
-        <Form form={form} onSubmit={handleSave}>
-            <div className="w-full space-y-5">
-                {/* Search filters */}
-                <ReusableFilter
-                    fields={["year", "section", "group"]}
-                    onSearch={handleSearch}
-                    isSearching={isSearching}
-                />
+    // Common input style
+    const inputClass = "w-full h-8 rounded border border-input bg-background px-2 text-sm outline-none focus:border-primary disabled:opacity-50";
 
-                {/* Student results */}
-                {hasSearched && (
+    return (
+        <div className="w-full space-y-5">
+
+            {/* Search Filter */}
+            <ReusableFilter
+                fields={["year", "section", "group"]}
+                onSearch={handleSearch}
+                isSearching={isSearching}
+            />
+
+            {/* Student Table */}
+            {hasSearched && (
+                <form onSubmit={form.handleSubmit(handleSave)}>
                     <div className="overflow-hidden rounded-xl border border-border bg-card">
+
                         <div className="overflow-x-auto">
-                            <table className="w-full min-w-300 border-collapse text-sm">
+                            <table className="w-full min-w-[1100px] border-collapse text-sm">
+
                                 <thead className="bg-muted/50">
                                     <tr className="border-b border-border text-left">
-                                        <th className="w-14 px-3 py-3 text-center">
+
+                                        <th className="w-12 px-3 py-3 text-center">
                                             <input
                                                 type="checkbox"
                                                 checked={allSelected}
-                                                onChange={(event) => handleSelectAll(event.target.checked)}
-                                                aria-label="Select all students"
+                                                onChange={(e) =>
+                                                    handleSelectAll(e.target.checked)
+                                                }
                                                 className="size-4 cursor-pointer accent-primary"
                                             />
                                         </th>
@@ -305,7 +245,7 @@ export default function StudentUpdateForm() {
                                         ].map((heading) => (
                                             <th
                                                 key={heading}
-                                                className="px-3 py-3 font-semibold text-foreground"
+                                                className="px-3 py-3 font-semibold"
                                             >
                                                 {heading}
                                             </th>
@@ -314,107 +254,153 @@ export default function StudentUpdateForm() {
                                 </thead>
 
                                 <tbody className="divide-y divide-border">
+
                                     {fields.map((field, index) => {
                                         const student = studentRows?.[index];
-                                        const isEditable = Boolean(student?.selected);
+                                        const isEditable = !!student?.selected;
+
+                                        const rollRegister = form.register(
+                                            `students.${index}.roll`
+                                        );
+
+                                        const nameRegister = form.register(
+                                            `students.${index}.name`
+                                        );
+
+                                        const genderRegister = form.register(
+                                            `students.${index}.gender`
+                                        );
+
+                                        const religionRegister = form.register(
+                                            `students.${index}.religion`
+                                        );
+
+                                        const fatherRegister = form.register(
+                                            `students.${index}.fatherName`
+                                        );
+
+                                        const motherRegister = form.register(
+                                            `students.${index}.motherName`
+                                        );
+
+                                        const mobileRegister = form.register(
+                                            `students.${index}.mobile`
+                                        );
+
+                                        const selectedRegister = form.register(
+                                            `students.${index}.selected`
+                                        );
 
                                         return (
-                                            <tr key={field.fieldKey} >
+                                            <tr key={field.fieldKey}>
+
+                                                {/* Checkbox */}
                                                 <td className="px-3 py-2 text-center">
                                                     <input
                                                         type="checkbox"
-                                                        {...form.register(`students.${index}.selected`)}
-                                                        onChange={(event) => {
-                                                            form.setValue(
-                                                                `students.${index}.selected`,
-                                                                event.target.checked,
-                                                                {
-                                                                    shouldDirty: true,
-                                                                },
-                                                            );
-
+                                                        {...selectedRegister}
+                                                        onChange={(e) => {
+                                                            selectedRegister.onChange(e);
                                                             form.clearErrors("root.selection");
                                                         }}
                                                         className="size-4 cursor-pointer accent-primary"
-                                                        aria-label={`Select student row ${index + 1}`}
                                                     />
                                                 </td>
 
+                                                {/* Roll */}
                                                 <td className="px-2 py-2">
-                                                    <FormField<IStudentForm>
-                                                        name={`students.${index}.roll`}
-                                                        label="Roll"
-                                                        required
+                                                    <input
+                                                        {...rollRegister}
                                                         readOnly={!isEditable}
+                                                        className={inputClass}
                                                     />
                                                 </td>
 
+                                                {/* Student ID */}
                                                 <td className="px-2 py-2">
-                                                    <FormField<IStudentForm>
-                                                        name={`students.${index}.studentId`}
-                                                        label="Student ID"
-                                                        required
-                                                        readOnly
-                                                    />
+                                                    {student?.studentId ?? "-"}
                                                 </td>
 
+                                                {/* Student Name */}
                                                 <td className="px-2 py-2">
-                                                    <FormField<IStudentForm>
-                                                        name={`students.${index}.name`}
-                                                        label="Student Name"
-                                                        required
+                                                    <input
+                                                        {...nameRegister}
                                                         readOnly={!isEditable}
+                                                        className={inputClass}
                                                     />
                                                 </td>
 
+                                                {/* Gender */}
                                                 <td className="px-2 py-2">
-                                                    <FormSelect<IStudentForm>
-                                                        name={`students.${index}.gender`}
-                                                        label="Gender"
-                                                        options={genderOptions}
-                                                        placeholder="Select Gender"
-                                                        required
+                                                    <select
+                                                        {...genderRegister}
                                                         disabled={!isEditable}
-                                                    />
+                                                        className={inputClass}
+                                                    >
+                                                        <option value="">
+                                                            Select Gender
+                                                        </option>
+
+                                                        {genderOptions.map((option) => (
+                                                            <option
+                                                                key={option.id}
+                                                                value={option.id}
+                                                            >
+                                                                {option.name}
+                                                            </option>
+                                                        ))}
+                                                    </select>
                                                 </td>
 
+                                                {/* Religion */}
                                                 <td className="px-2 py-2">
-                                                    <FormSelect<IStudentForm>
-                                                        name={`students.${index}.religion`}
-                                                        label="Religion"
-                                                        options={religionOptions}
-                                                        placeholder="Select Religion"
-                                                        required
+                                                    <select
+                                                        {...religionRegister}
                                                         disabled={!isEditable}
+                                                        className={inputClass}
+                                                    >
+                                                        <option value="">
+                                                            Select Religion
+                                                        </option>
+
+                                                        {religionOptions.map((option) => (
+                                                            <option
+                                                                key={option.id}
+                                                                value={option.id}
+                                                            >
+                                                                {option.name}
+                                                            </option>
+                                                        ))}
+                                                    </select>
+                                                </td>
+
+                                                {/* Father Name */}
+                                                <td className="px-2 py-2">
+                                                    <input
+                                                        {...fatherRegister}
+                                                        readOnly={!isEditable}
+                                                        className={inputClass}
                                                     />
                                                 </td>
 
+                                                {/* Mother Name */}
                                                 <td className="px-2 py-2">
-                                                    <FormField<IStudentForm>
-                                                        name={`students.${index}.fatherName`}
-                                                        label="Father Name"
-                                                        required
+                                                    <input
+                                                        {...motherRegister}
                                                         readOnly={!isEditable}
+                                                        className={inputClass}
                                                     />
                                                 </td>
 
+                                                {/* Mobile */}
                                                 <td className="px-2 py-2">
-                                                    <FormField<IStudentForm>
-                                                        name={`students.${index}.motherName`}
-                                                        label="Mother Name"
-                                                        required
+                                                    <input
+                                                        {...mobileRegister}
                                                         readOnly={!isEditable}
+                                                        className={inputClass}
                                                     />
                                                 </td>
 
-                                                <td className="px-2 py-2">
-                                                    <FormField<IStudentForm>
-                                                        name={`students.${index}.mobile`}
-                                                        label="Mobile No."
-                                                        required
-                                                        readOnly={!isEditable}
-                                                    />
-                                                </td>
                                             </tr>
                                         );
                                     })}
@@ -425,33 +411,43 @@ export default function StudentUpdateForm() {
                                                 colSpan={9}
                                                 className="px-4 py-10 text-center text-muted"
                                             >
-                                                No students found for the selected filters.
+                                                No students found.
                                             </td>
                                         </tr>
                                     )}
+
                                 </tbody>
                             </table>
                         </div>
 
                         {/* Footer */}
                         <div className="flex flex-col gap-3 border-t border-border bg-muted/30 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+
                             <p className="text-sm text-muted">
-                                Total students: {fields.length} · Selected: {selectedCount}
+                                Total Students: {fields.length}
+                                {" · "}
+                                Selected: {selectedCount}
                             </p>
 
-                            <Button type="submit" disabled={selectedCount === 0}>
+                            <button
+                                type="submit"
+                                disabled={selectedCount === 0}
+                                className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-50"
+                            >
                                 Update Selected
-                            </Button>
+                            </button>
+
                         </div>
                     </div>
-                )}
 
-                {errors.root?.selection?.message && (
-                    <p className="text-sm text-danger">
-                        {errors.root.selection.message}
-                    </p>
-                )}
-            </div>
-        </Form>
+                    {/* Error Message */}
+                    {errors.root?.selection?.message && (
+                        <p className="mt-2 text-sm text-danger">
+                            {errors.root.selection.message}
+                        </p>
+                    )}
+                </form>
+            )}
+        </div>
     );
 }
