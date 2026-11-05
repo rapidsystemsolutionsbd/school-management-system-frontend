@@ -5,254 +5,231 @@ import { useState } from "react";
 import { ReceiptText } from "lucide-react";
 
 import {
-    DataTable,
-    type TableColumn,
-} from "@/components/common/tables";
+    IStudentFilter,
+    ReusableFilter,
+} from "@/components/common/filter/ReusableFilter";
 
-
-import type { IFeeSubHeadConfigSchemaForm } from "./fee-sub-head.schema";
 import type { IFeeSubHeadConfigResponse } from "./fee-sub-head.types";
-import { IStudentFilter, ReusableFilter } from "@/components/common/filter/ReusableFilter";
 
 const initialFeeSubHeadConfigs: IFeeSubHeadConfigResponse[] = [
-    {
-        id: "fee-sub-head-config-001",
-        feeHead: "Admission Fees",
-        feeSubHead: "Yearly",
-    },
-    {
-        id: "fee-sub-head-config-002",
-        feeHead: "Tuition Fees",
-        feeSubHead: "January",
-    },
-    {
-        id: "fee-sub-head-config-003",
-        feeHead: "Tuition Fees",
-        feeSubHead: "February",
-    },
-    {
-        id: "fee-sub-head-config-004",
-        feeHead: "Tuition Fees",
-        feeSubHead: "March",
-    },
-    {
-        id: "fee-sub-head-config-005",
-        feeHead: "Tuition Fees",
-        feeSubHead: "April",
-    },
-    {
-        id: "fee-sub-head-config-006",
-        feeHead: "Tuition Fees",
-        feeSubHead: "May",
-    },
-    {
-        id: "fee-sub-head-config-007",
-        feeHead: "Tuition Fees",
-        feeSubHead: "June",
-    },
-    {
-        id: "fee-sub-head-config-008",
-        feeHead: "Tuition Fees",
-        feeSubHead: "July",
-    },
-    {
-        id: "fee-sub-head-config-009",
-        feeHead: "Tuition Fees",
-        feeSubHead: "August",
-    },
-    {
-        id: "fee-sub-head-config-010",
-        feeHead: "Tuition Fees",
-        feeSubHead: "September",
-    },
-    {
-        id: "fee-sub-head-config-011",
-        feeHead: "Tuition Fees",
-        feeSubHead: "October",
-    },
-    {
-        id: "fee-sub-head-config-012",
-        feeHead: "Tuition Fees",
-        feeSubHead: "November",
-    },
-    {
-        id: "fee-sub-head-config-013",
-        feeHead: "Tuition Fees",
-        feeSubHead: "December",
-    },
-    {
-        id: "fee-sub-head-config-014",
-        feeHead: "Exam Fees",
-        feeSubHead: "Half Yearly Exam",
-    },
-    {
-        id: "fee-sub-head-config-015",
-        feeHead: "Exam Fees",
-        feeSubHead: "Annual Exam",
-    },
-    {
-        id: "fee-sub-head-config-016",
-        feeHead: "Exam Fees",
-        feeSubHead: "Pre Test Exam",
-    },
-    {
-        id: "fee-sub-head-config-017",
-        feeHead: "Exam Fees",
-        feeSubHead: "Test Exam",
-    },
-    {
-        id: "fee-sub-head-config-018",
-        feeHead: "Registration Fee",
-        feeSubHead: "Yearly",
-    },
-    {
-        id: "fee-sub-head-config-019",
-        feeHead: "Absent Fine",
-        feeSubHead: "Yearly",
-    },
+    { id: "fee-sub-head-config-001", feeHead: "Admission Fees", feeSubHead: "Yearly", feeAmount: 1500, fineAmount: 100 },
+    { id: "fee-sub-head-config-002", feeHead: "Tuition Fees", feeSubHead: "January", feeAmount: 1000, fineAmount: 50 },
+    { id: "fee-sub-head-config-003", feeHead: "Tuition Fees", feeSubHead: "February", feeAmount: 1000, fineAmount: 50 },
+    { id: "fee-sub-head-config-004", feeHead: "Tuition Fees", feeSubHead: "March", feeAmount: 1000, fineAmount: 50 },
+    { id: "fee-sub-head-config-005", feeHead: "Tuition Fees", feeSubHead: "April", feeAmount: 1000, fineAmount: 50 },
+    { id: "fee-sub-head-config-006", feeHead: "Tuition Fees", feeSubHead: "May", feeAmount: 1000, fineAmount: 50 },
+    { id: "fee-sub-head-config-007", feeHead: "Tuition Fees", feeSubHead: "June", feeAmount: 1000, fineAmount: 50 },
+    { id: "fee-sub-head-config-008", feeHead: "Tuition Fees", feeSubHead: "July", feeAmount: 1000, fineAmount: 50 },
+    { id: "fee-sub-head-config-009", feeHead: "Tuition Fees", feeSubHead: "August", feeAmount: 1000, fineAmount: 50 },
+    { id: "fee-sub-head-config-010", feeHead: "Tuition Fees", feeSubHead: "September", feeAmount: 1000, fineAmount: 50 },
+    { id: "fee-sub-head-config-011", feeHead: "Tuition Fees", feeSubHead: "October", feeAmount: 1000, fineAmount: 50 },
+    { id: "fee-sub-head-config-012", feeHead: "Tuition Fees", feeSubHead: "November", feeAmount: 1000, fineAmount: 50 },
+    { id: "fee-sub-head-config-013", feeHead: "Tuition Fees", feeSubHead: "December", feeAmount: 1000, fineAmount: 50 },
+    { id: "fee-sub-head-config-014", feeHead: "Exam Fees", feeSubHead: "Half Yearly Exam", feeAmount: 500, fineAmount: 50 },
+    { id: "fee-sub-head-config-015", feeHead: "Exam Fees", feeSubHead: "Annual Exam", feeAmount: 800, fineAmount: 100 },
+    { id: "fee-sub-head-config-016", feeHead: "Exam Fees", feeSubHead: "Pre Test Exam", feeAmount: 500, fineAmount: 50 },
+    { id: "fee-sub-head-config-017", feeHead: "Exam Fees", feeSubHead: "Test Exam", feeAmount: 500, fineAmount: 50 },
+    { id: "fee-sub-head-config-018", feeHead: "Registration Fee", feeSubHead: "Yearly", feeAmount: 300, fineAmount: 50 },
+    { id: "fee-sub-head-config-019", feeHead: "Absent Fine", feeSubHead: "Yearly", feeAmount: 0, fineAmount: 100 },
 ];
 
 export default function FeeAmountConfig() {
     const [feeSubHeadConfigs, setFeeSubHeadConfigs] =
         useState<IFeeSubHeadConfigResponse[]>(initialFeeSubHeadConfigs);
 
-
-    const [selectedFeeSubHeadConfig, setSelectedFeeSubHeadConfig] = useState<IFeeSubHeadConfigResponse | null>(null);
-
     const [isSearching, setIsSearching] = useState(false);
     const [hasSearched, setHasSearched] = useState(false);
-    const [selectedFilters, setSelectedFilters] = useState({
-        year: "",
-        section: [] as string[],
-        months: "",
-    });
-    const handleSearch = async (values: IStudentFilter) => {
+
+    const [isSaving, setIsSaving] = useState(false);
+
+    const handleSearch = async (_values: IStudentFilter) => {
         setIsSearching(true);
         setHasSearched(false);
 
         try {
-            setSelectedFilters({
-                year: typeof values.year === "string" ? values.year : "",
-                section: Array.isArray(values.section) ? values.section : [],
-                months: typeof values.months === "string" ? values.months : "",
-            });
-
+            // TODO: Replace with RTK Query search.
             setHasSearched(true);
         } catch (error) {
-            console.error("Failed to load students:", error);
-            setHasSearched(false);
+            console.error("Failed to load fee configurations:", error);
         } finally {
             setIsSearching(false);
         }
     };
 
-
-    const handleView = (item: IFeeSubHeadConfigResponse) => {
-        console.log("View fee sub head config:", item);
-    };
-
-    const handleDelete = (item: IFeeSubHeadConfigResponse) => {
-        const confirmed = window.confirm(
-            `Are you sure you want to delete "${item.feeSubHead}" from "${item.feeHead}" ? `
-        );
-
-        if (!confirmed) return;
+    const handleAmountChange = (
+        id: string,
+        field: "feeAmount" | "fineAmount",
+        value: string
+    ) => {
+        const amount = value === "" ? 0 : Math.max(0, Number(value));
 
         setFeeSubHeadConfigs((previous) =>
-            previous.filter((config) => config.id !== item.id)
+            previous.map((item) =>
+                item.id === id
+                    ? { ...item, [field]: amount }
+                    : item
+            )
         );
     };
 
-    const handleSaveFeeSubHeadConfig = (
-        values: IFeeSubHeadConfigSchemaForm,
-        id?: string
-    ) => {
-        const payload = {
-            feeHead: values.feeHead.trim(),
-            feeSubHead: values.feeSubHead.join(", "),
-        };
+    const handleSave = async () => {
+        setIsSaving(true);
 
-        if (id) {
-            // TODO: Replace with RTK Query update mutation.
-            setFeeSubHeadConfigs((previous) =>
-                previous.map((item) =>
-                    item.id === id
-                        ? { ...item, ...payload }
-                        : item
-                )
-            );
-        } else {
-            // TODO: Replace with RTK Query create mutation.
-            const newConfig: IFeeSubHeadConfigResponse = {
-                id: crypto.randomUUID(),
-                ...payload,
-            };
+        try {
+            const payload = feeSubHeadConfigs.map((item) => ({
+                id: item.id,
+                feeAmount: item.feeAmount,
+                fineAmount: item.fineAmount,
+            }));
 
-            setFeeSubHeadConfigs((previous) => [
-                ...previous,
-                newConfig,
-            ]);
+            console.log("Fee Amount Configuration Payload:", payload);
+
+            // TODO: Replace with RTK Query mutation.
+        } catch (error) {
+            console.error("Failed to save fee amounts:", error);
+        } finally {
+            setIsSaving(false);
         }
-
-        setSelectedFeeSubHeadConfig(null);
     };
 
-    const columns: TableColumn<IFeeSubHeadConfigResponse>[] = [
-        {
-            key: "feeHead",
-            header: "Fee Head Name",
-            className: "min-w-[200px]",
-            render: (value) => (
-                <div className="flex items-center gap-3">
-                    <div className="bg-primary/10 text-primary flex size-10 shrink-0 items-center justify-center rounded-xl">
-                        <ReceiptText className="size-5" />
-                    </div>
-
-                    <span className="text-foreground font-semibold">
-                        {String(value)}
-                    </span>
-                </div>
-            ),
-        },
-        {
-            key: "feeSubHead",
-            header: "Fee Sub Head Name",
-            className: "min-w-[220px]",
-            render: (value) => (
-                <span className="text-foreground font-medium">
-                    {String(value)}
-                </span>
-            ),
-        },
-    ];
+    const inputClass =
+        "h-9 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground outline-none transition focus:border-primary focus:ring-1 focus:ring-primary/20";
 
     return (
         <div className="w-full space-y-5">
             <ReusableFilter
-                fields={["year", "section", "months"]}
-                multiple={["section"]}
+                fields={["year", "class", "group"]}
                 onSearch={handleSearch}
                 isSearching={isSearching}
             />
 
             {hasSearched && (
+                <div className="space-y-4">
+                    <div className="overflow-hidden rounded-xl border border-border bg-card">
+                        <div className="overflow-x-auto">
+                            <table className="w-full min-w-[900px] border-collapse text-sm">
+                                <thead className="bg-muted/50">
+                                    <tr className="border-b border-border text-left">
+                                        <th className="w-16 px-4 py-3 text-center font-semibold">
+                                            SL
+                                        </th>
 
+                                        <th className="min-w-[220px] px-4 py-3 font-semibold">
+                                            Fee Head Name
+                                        </th>
 
+                                        <th className="min-w-[220px] px-4 py-3 font-semibold">
+                                            Fee Sub Head Name
+                                        </th>
 
-                <DataTable<IFeeSubHeadConfigResponse>
-                    data={feeSubHeadConfigs}
-                    columns={columns}
-                    rowKey="id"
-                    emptyMessage="No fee sub head configurations found."
-                    pagination={{
-                        mode: "client",
-                        pageSize: 10,
-                    }}
-                    actions={{
-                        view: handleView,
-                        delete: handleDelete,
-                    }}
-                />
+                                        <th className="min-w-[180px] px-4 py-3 font-semibold">
+                                            Fee Amount (৳)
+                                        </th>
+
+                                        <th className="min-w-[180px] px-4 py-3 font-semibold">
+                                            Fine Amount (৳)
+                                        </th>
+                                    </tr>
+                                </thead>
+
+                                <tbody className="divide-y divide-border">
+                                    {feeSubHeadConfigs.map((item, index) => (
+                                        <tr
+                                            key={item.id}
+                                            className="transition-colors hover:bg-muted/30"
+                                        >
+                                            <td className="px-4 py-3 text-center text-muted">
+                                                {index + 1}
+                                            </td>
+
+                                            <td className="px-4 py-3">
+                                                <div className="flex items-center gap-3">
+                                                    <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                                                        <ReceiptText className="size-4" />
+                                                    </div>
+
+                                                    <span className="font-semibold text-foreground">
+                                                        {item.feeHead}
+                                                    </span>
+                                                </div>
+                                            </td>
+
+                                            <td className="px-4 py-3">
+                                                <span className="font-medium text-foreground">
+                                                    {item.feeSubHead}
+                                                </span>
+                                            </td>
+
+                                            <td className="px-4 py-3">
+                                                <input
+                                                    type="number"
+                                                    min="0"
+                                                    step="0.01"
+                                                    value={item.feeAmount}
+                                                    onChange={(e) =>
+                                                        handleAmountChange(
+                                                            item.id,
+                                                            "feeAmount",
+                                                            e.target.value
+                                                        )
+                                                    }
+                                                    onWheel={(e) => e.currentTarget.blur()}
+                                                    className={inputClass}
+                                                    placeholder="Enter fee amount"
+                                                />
+                                            </td>
+
+                                            <td className="px-4 py-3">
+                                                <input
+                                                    type="number"
+                                                    min="0"
+                                                    step="0.01"
+                                                    value={item.fineAmount}
+                                                    onChange={(e) =>
+                                                        handleAmountChange(
+                                                            item.id,
+                                                            "fineAmount",
+                                                            e.target.value
+                                                        )
+                                                    }
+                                                    onWheel={(e) => e.currentTarget.blur()}
+                                                    className={inputClass}
+                                                    placeholder="Enter fine amount"
+                                                />
+                                            </td>
+                                        </tr>
+                                    ))}
+
+                                    {feeSubHeadConfigs.length === 0 && (
+                                        <tr>
+                                            <td
+                                                colSpan={5}
+                                                className="px-4 py-10 text-center text-muted"
+                                            >
+                                                No fee configurations found.
+                                            </td>
+                                        </tr>
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div className="flex flex-col gap-3 border-t border-border bg-muted/30 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                            <p className="text-sm text-muted">
+                                Total Configurations: {feeSubHeadConfigs.length}
+                            </p>
+
+                            <button
+                                type="button"
+                                onClick={handleSave}
+                                disabled={isSaving || feeSubHeadConfigs.length === 0}
+                                className="rounded-md bg-primary px-5 py-2 text-sm font-medium text-white transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                {isSaving ? "Saving..." : "Save Configuration"}
+                            </button>
+                        </div>
+                    </div>
+                </div>
             )}
         </div>
     );
