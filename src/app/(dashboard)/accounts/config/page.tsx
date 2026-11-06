@@ -4,8 +4,9 @@ import { Suspense } from "react";
 import { ReusableTabs, type TabItem, } from "@/components/common/tabs/ReusableTabs";
 import FeeSubHeadConfig from "./fee-sub-head/FeeSubHeadConfig";
 import FeeAmountConfig from "./fee-amount/FeeAmountConfig";
+import FeeSubHeadRemoveConfig from "./fee-Sub-head-remove/FeeSubHeadRemove";
 
-type ReportTab = "feeSubhead" | "feeAmount" | "waiver";
+type ReportTab = "feeSubhead" | "feeAmount" | "waiver" | "feeSubheadRemove";
 
 const updateTabs: TabItem<ReportTab>[] = [
 
@@ -20,6 +21,12 @@ const updateTabs: TabItem<ReportTab>[] = [
         value: "feeAmount",
         label: "Fee Amount",
         content: <FeeAmountConfig />,
+    },
+
+    {
+        value: "feeSubheadRemove",
+        label: "Fee Sub Head Remove",
+        content: <FeeSubHeadRemoveConfig />,
     },
     {
         value: "waiver",

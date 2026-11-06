@@ -50,7 +50,7 @@ export function FormCheckbox<T extends FieldValues>({ name, label, required = fa
                 </span>
             </label>
 
-            {errorMessage ? <p className="text-danger mt-1 text-sm">{errorMessage}</p> : helperText ? <p className="text-muted mt-1 text-sm">{helperText}</p> : null}
+            {errorMessage ? <p className="text-danger mt-1 text-sm">{errorMessage}</p> : helperText ? <p className="text-muted mt-1 text-sm">{helperText}</p> : ""}
         </div>
     );
 }

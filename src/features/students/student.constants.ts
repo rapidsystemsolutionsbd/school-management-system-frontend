@@ -133,3 +133,9 @@ export const feeSubHeadOptions: ISetupOption[] = [
     { id: "FSH-016", name: "Pre Test Exam" },
     { id: "FSH-017", name: "Test Exam" },
 ];
+
+export const ledgerTypeOptions = [
+    { name: "Cash & Cash Equivalence", id: "cash" },
+    { name: "Regular Income", id: "income" },
+    { name: "Regular Expense", id: "expense" },
+];
