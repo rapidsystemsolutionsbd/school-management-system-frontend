@@ -43,12 +43,18 @@ export default function GroupCheckboxDropdown<T extends FieldValues>({
         name,
     });
 
+
+
     const selectedIds: string[] = Array.isArray(watchedValue)
         ? watchedValue.filter(
             (value: unknown): value is string =>
                 typeof value === "string"
         )
         : [];
+
+    const availableSelectedIds = activeOptions
+        .filter((item) => selectedIds.includes(item.id))
+        .map((item) => item.id);
 
     const error = getFieldState(name, formState).error;
     const errorMessage = error?.message?.toString();
@@ -114,9 +120,7 @@ export default function GroupCheckboxDropdown<T extends FieldValues>({
         }
     };
 
-    const selectedNames = activeOptions
-        .filter((item) => selectedIds.includes(item.id))
-        .map((item) => item.name);
+
 
     return (
         <div className="w-full">
@@ -137,9 +141,14 @@ export default function GroupCheckboxDropdown<T extends FieldValues>({
                         onClick={() => setOpen((previous) => !previous)}
                         className="flex h-full w-full items-center justify-between gap-3 bg-transparent pt-1 text-left text-sm text-foreground outline-none"
                     >
-                        <span className={`min-w-0 flex-1 truncate ${selectedNames.length ? "text-foreground" : "text-muted"}`} >
-                            {selectedNames.length
-                                ? selectedNames.join(", ")
+                        <span
+                            className={cn(
+                                "min-w-0 flex-1 truncate",
+                                selectedIds.length ? "text-foreground" : "text-muted"
+                            )}
+                        >
+                            {availableSelectedIds.length > 0
+                                ? `Selected (${availableSelectedIds.length})`
                                 : placeholder}
                         </span>
 

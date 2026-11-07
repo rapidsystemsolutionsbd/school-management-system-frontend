@@ -6,8 +6,11 @@ import FeeSubHeadConfig from "./fee-sub-head/FeeSubHeadConfig";
 import FeeAmountConfig from "./fee-amount/FeeAmountConfig";
 import FeeSubHeadRemoveConfig from "./fee-Sub-head-remove/FeeSubHeadRemove";
 import FeeSubHeadRemoveList from "./fee-Sub-head-remove-list/FeeSubHeadRemoveList";
+import WaiverConfig from "./waiver/WaiverConfig";
+import WaiverList from "./waiver-list/WaiverList";
+import FixedFee from "./fixed-fee/FixedFee";
 
-type ReportTab = "feeSubhead" | "feeAmount" | "waiver" | "feeSubheadRemove" | "feeSubheadRemoveList";
+type ReportTab = "feeSubhead" | "feeAmount" | "waiver" | "feeSubheadRemove" | "feeSubheadRemoveList" | "waiverList" | "fixedFee";
 
 const updateTabs: TabItem<ReportTab>[] = [
 
@@ -36,9 +39,18 @@ const updateTabs: TabItem<ReportTab>[] = [
     },
     {
         value: "waiver",
-        label: "Waiver",
-        content: <> Fee Subhead</>,
-        // content: <WaiverSetup />,
+        label: "Waiver Config",
+        content: <WaiverConfig />,
+    },
+    {
+        value: "waiverList",
+        label: "Waiver List",
+        content: <WaiverList />,
+    },
+    {
+        value: "fixedFee",
+        label: "Fixed Fee Assign ",
+        content: <FixedFee />,
     },
 
 ];

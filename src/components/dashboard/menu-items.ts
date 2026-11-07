@@ -162,6 +162,11 @@ export const mainMenuItems: MenuItem[] = [
                 href: "/accounts/config",
                 icon: FileText,
             },
+            {
+                title: "Fee Collection",
+                href: "/accounts/fee-collection",
+                icon: FileText,
+            },
 
             {
                 title: "Reports",

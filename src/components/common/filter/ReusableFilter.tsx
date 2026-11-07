@@ -15,10 +15,12 @@ import {
     academicYearOptions,
     classOptions,
     feeHeadOptions,
+    feeSubHeadOptions,
     groupOptions,
     monthsOptions,
     sectionOptions,
     statusOptions,
+    studentOptions,
 } from "@/features/students/student.constants";
 
 export interface IStudentFilter {
@@ -29,6 +31,8 @@ export interface IStudentFilter {
     status: string | string[];
     months: string | string[];
     feeHead: string | string[];
+    feeSubHead: string | string[];
+    students: string | string[];
 }
 
 type StudentFilterField = keyof IStudentFilter;
@@ -43,6 +47,8 @@ const requiredMessages: Record<StudentFilterField, string> = {
     status: "Please select a status.",
     months: "Please select at least one month.",
     feeHead: "Please select a fee head.",
+    feeSubHead: "Please select a fee sub head.",
+    students: "Please select at least one student.",
 };
 
 const createFilterSchema = (
@@ -75,6 +81,8 @@ const createFilterSchema = (
         status: createFieldSchema("status"),
         months: createFieldSchema("months"),
         feeHead: createFieldSchema("feeHead"),
+        feeSubHead: createFieldSchema("feeSubHead"),
+        students: createFieldSchema("students"),
     });
 };
 
@@ -132,8 +140,18 @@ const filterConfig: Record<
     },
     feeHead: {
         label: "Fee Head",
-        options: feeHeadOptions, // You can populate this with actual fee head options
+        options: feeHeadOptions,
         placeholder: "Select Fee Head",
+    },
+    feeSubHead: {
+        label: "Fee Sub Head",
+        options: feeSubHeadOptions,
+        placeholder: "Select Fee Sub Head",
+    },
+    students: {
+        label: "Students",
+        options: studentOptions, // This will be populated dynamically based on the selected filters
+        placeholder: "Select Students",
     },
 };
 
@@ -160,6 +178,8 @@ export function ReusableFilter({
             status: multiple.includes("status") ? [] : "",
             months: multiple.includes("months") ? [] : "",
             feeHead: multiple.includes("feeHead") ? [] : "",
+            feeSubHead: multiple.includes("feeSubHead") ? [] : "",
+            students: multiple.includes("students") ? [] : "",
         }),
         [multiple]
     );

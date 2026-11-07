@@ -139,3 +139,10 @@ export const ledgerTypeOptions = [
     { name: "Regular Income", id: "income" },
     { name: "Regular Expense", id: "expense" },
 ];
+
+export const studentOptions: ISetupOption[] = [
+    { id: "1", name: "1-John Doe" },
+    { id: "2", name: "2-Jane Smith" },
+    { id: "3", name: "3-Michael Johnson" },
+
+]
