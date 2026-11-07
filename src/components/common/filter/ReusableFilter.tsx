@@ -14,6 +14,7 @@ import GroupCheckboxDropdown from "@/components/form/GroupCheckboxDropdown";
 import {
     academicYearOptions,
     classOptions,
+    feeHeadOptions,
     groupOptions,
     monthsOptions,
     sectionOptions,
@@ -27,6 +28,7 @@ export interface IStudentFilter {
     group: string | string[];
     status: string | string[];
     months: string | string[];
+    feeHead: string | string[];
 }
 
 type StudentFilterField = keyof IStudentFilter;
@@ -40,6 +42,7 @@ const requiredMessages: Record<StudentFilterField, string> = {
     group: "Please select a group.",
     status: "Please select a status.",
     months: "Please select at least one month.",
+    feeHead: "Please select a fee head.",
 };
 
 const createFilterSchema = (
@@ -71,6 +74,7 @@ const createFilterSchema = (
         group: createFieldSchema("group"),
         status: createFieldSchema("status"),
         months: createFieldSchema("months"),
+        feeHead: createFieldSchema("feeHead"),
     });
 };
 
@@ -126,6 +130,11 @@ const filterConfig: Record<
         options: monthsOptions,
         placeholder: "Select Months",
     },
+    feeHead: {
+        label: "Fee Head",
+        options: feeHeadOptions, // You can populate this with actual fee head options
+        placeholder: "Select Fee Head",
+    },
 };
 
 export function ReusableFilter({
@@ -150,6 +159,7 @@ export function ReusableFilter({
             group: multiple.includes("group") ? [] : "",
             status: multiple.includes("status") ? [] : "",
             months: multiple.includes("months") ? [] : "",
+            feeHead: multiple.includes("feeHead") ? [] : "",
         }),
         [multiple]
     );

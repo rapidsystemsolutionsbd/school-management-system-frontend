@@ -14,6 +14,7 @@ import { ReusableFilter, type IStudentFilter } from "@/components/common/filter/
 
 import type { IFeeSubHeadRemoveResponse } from "./fee-sub-head.types";
 import GroupCheckboxDropdown from "@/components/form/GroupCheckboxDropdown";
+import { feeSubHeadOptions } from "@/features/students/student.constants";
 
 /* =========================
    Types
@@ -23,30 +24,6 @@ interface IFeeSubHeadRemoveForm {
     feeSubHead: string[];
 }
 
-/* =========================
-   Fee Sub Head Options
-========================= */
-
-const feeSubHeadOptions = [
-    { id: "yearly", name: "Yearly", isActive: true },
-    { id: "january", name: "January", isActive: true },
-    { id: "february", name: "February", isActive: true },
-    { id: "march", name: "March", isActive: true },
-    { id: "april", name: "April", isActive: true },
-    { id: "may", name: "May", isActive: true },
-    { id: "june", name: "June", isActive: true },
-    { id: "july", name: "July", isActive: true },
-    { id: "august", name: "August", isActive: true },
-    { id: "september", name: "September", isActive: true },
-    { id: "october", name: "October", isActive: true },
-    { id: "november", name: "November", isActive: true },
-    { id: "december", name: "December", isActive: true },
-    { id: "registration", name: "Registration Fee", isActive: true },
-    { id: "half-yearly", name: "Half Yearly Exam", isActive: true },
-    { id: "annual", name: "Annual Exam", isActive: true },
-    { id: "pre-test", name: "Pre Test Exam", isActive: true },
-    { id: "test", name: "Test Exam", isActive: true },
-];
 
 /* =========================
    Initial Data
@@ -193,7 +170,7 @@ function StudentFeeSubHeadRow({
             </td>
 
             {/* Fee Sub Head Multi Select */}
-            <td className="min-w-[350px] px-4 py-4">
+            <td className="min-w-87.5 px-4 py-4">
                 <FormProvider {...form}>
                     <GroupCheckboxDropdown<IFeeSubHeadRemoveForm>
                         name="feeSubHead"
@@ -282,7 +259,7 @@ export default function FeeSubHeadRemoveConfig() {
 
             {/* Student Filter */}
             <ReusableFilter
-                fields={["year", "section"]}
+                fields={["year", "section", "feeHead"]}
                 onSearch={handleSearch}
                 isSearching={isSearching}
             />
@@ -294,7 +271,7 @@ export default function FeeSubHeadRemoveConfig() {
                     <div className="overflow-hidden rounded-xl border border-border bg-card">
 
                         <div className="overflow-x-auto">
-                            <table className="w-full min-w-[1000px] border-collapse text-sm">
+                            <table className="w-full min-w-250 border-collapse text-sm">
 
                                 <thead className="bg-muted/50">
                                     <tr className="border-b border-border text-left">
@@ -303,11 +280,11 @@ export default function FeeSubHeadRemoveConfig() {
                                             SL
                                         </th>
 
-                                        <th className="min-w-[180px] px-4 py-4 font-semibold">
+                                        <th className="min-w-45 px-4 py-4 font-semibold">
                                             Student ID
                                         </th>
 
-                                        <th className="min-w-[220px] px-4 py-4 font-semibold">
+                                        <th className="min-w-55 px-4 py-4 font-semibold">
                                             Student Name
                                         </th>
 
@@ -315,7 +292,7 @@ export default function FeeSubHeadRemoveConfig() {
                                             Roll
                                         </th>
 
-                                        <th className="min-w-[350px] px-4 py-4 font-semibold">
+                                        <th className="min-w-87.5 px-4 py-4 font-semibold">
                                             Fee Sub Heads
                                         </th>
 

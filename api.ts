@@ -49,6 +49,19 @@ data: {
     ]
 
 }
+// request
+`/fee-sub-heads?feeHead=1`
+
+// response
+data: {
+    [
+        {
+            id: "1",
+            name: "2026"
+        }
+    ]
+
+}
 
 // request post
 `/sub-head-remove`

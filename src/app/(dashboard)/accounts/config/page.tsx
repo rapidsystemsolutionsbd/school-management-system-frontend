@@ -5,8 +5,9 @@ import { ReusableTabs, type TabItem, } from "@/components/common/tabs/ReusableTa
 import FeeSubHeadConfig from "./fee-sub-head/FeeSubHeadConfig";
 import FeeAmountConfig from "./fee-amount/FeeAmountConfig";
 import FeeSubHeadRemoveConfig from "./fee-Sub-head-remove/FeeSubHeadRemove";
+import FeeSubHeadRemoveList from "./fee-Sub-head-remove-list/FeeSubHeadRemoveList";
 
-type ReportTab = "feeSubhead" | "feeAmount" | "waiver" | "feeSubheadRemove";
+type ReportTab = "feeSubhead" | "feeAmount" | "waiver" | "feeSubheadRemove" | "feeSubheadRemoveList";
 
 const updateTabs: TabItem<ReportTab>[] = [
 
@@ -27,6 +28,11 @@ const updateTabs: TabItem<ReportTab>[] = [
         value: "feeSubheadRemove",
         label: "Fee Sub Head Remove",
         content: <FeeSubHeadRemoveConfig />,
+    },
+    {
+        value: "feeSubheadRemoveList",
+        label: "Fee Sub Head Remove List",
+        content: <FeeSubHeadRemoveList />,
     },
     {
         value: "waiver",
