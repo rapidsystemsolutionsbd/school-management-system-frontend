@@ -56,11 +56,8 @@ export function FormSelect<T extends FieldValues>({ name, label, options, requir
                         "text-foreground text-sm",
                         "outline-none",
                         "transition-all duration-200",
-
                         "focus:border-primary",
-
                         errorMessage && "border-danger",
-
                         "disabled:cursor-not-allowed",
                         "disabled:opacity-50",
 

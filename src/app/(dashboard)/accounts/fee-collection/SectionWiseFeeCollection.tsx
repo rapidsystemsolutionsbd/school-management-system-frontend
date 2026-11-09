@@ -1,5 +1,6 @@
 import { IStudentFilter, ReusableFilter } from "@/components/common/filter/ReusableFilter";
 import { useState } from "react";
+import { FeeCollection } from "./FeeCollection";
 
 const SectionWiseFeeCollection = () => {
     const [isSearching, setIsSearching] = useState(false);
@@ -26,6 +27,12 @@ const SectionWiseFeeCollection = () => {
             <ReusableFilter fields={["section", "students"]}
                 onSearch={handleSearch}
                 isSearching={isSearching} />
+
+            {hasSearched && (
+                <div className="mt-4">
+                    <FeeCollection />
+                </div>
+            )}
         </div>
     );
 };

@@ -37,7 +37,7 @@ export function FormField<T extends FieldValues>({ name, label, required = false
                     {...register(name)}
                     {...props}
                     className={cn(
-                        "peer w-full rounded-md border",
+                        "peer w-full h-11 rounded-md appearance-none border",
                         "border-input bg-background",
                         "px-3 pt-3 pb-2",
                         "text-foreground text-sm",

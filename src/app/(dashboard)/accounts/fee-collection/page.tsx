@@ -3,7 +3,7 @@
 import { Suspense } from "react";
 import { ReusableTabs, type TabItem, } from "@/components/common/tabs/ReusableTabs";
 import SectionWiseFeeCollection from "./SectionWiseFeeCollection";
-import StudentWIseFeeCollection from "./StudentWIseFeeCollection";
+import { StudentWIseFeeCollection } from "./StudentWIseFeeCollection";
 
 
 type ReportTab = "studentWise" | "sectionWise";
