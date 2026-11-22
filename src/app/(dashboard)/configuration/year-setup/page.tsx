@@ -15,28 +15,13 @@ import type {
     IYearSetup,
     IYearSetupForm,
 } from "./year-setup.types";
+import { useCreateAcademicYearMutation, useGetAllAcademicYearsQuery, useUpdateAcademicYearMutation } from "@/lib/api/academicYearApi";
+import { getApiErrorMessage } from "@/lib/ApiErrorHandle";
 
-const initialYears: IYearSetup[] = [
-    {
-        id: "year-001",
-        yearName: "2026",
-        sl: 1,
-        isActive: true,
-        createdAt: "2026-01-01T00:00:00Z",
-    },
-    {
-        id: "year-002",
-        yearName: "2027",
-        sl: 2,
-        isActive: false,
-        createdAt: "2026-09-27T13:00:00Z",
-    },
-];
+
 
 export default function YearSetupPage() {
-    const [years, setYears] =
-        useState<IYearSetup[]>(initialYears);
-
+    const { data: yearsData } = useGetAllAcademicYearsQuery();
     const [openModal, setOpenModal] = useState(false);
 
     const [selectedYear, setSelectedYear] =
@@ -64,42 +49,43 @@ export default function YearSetupPage() {
 
         if (!confirmed) return;
 
-        setYears((previous) =>
-            previous.filter((year) => year.id !== item.id)
-        );
+        // setYears((previous) =>
+        //     previous.filter((year) => year.id !== item.id)
+        // );
     };
 
-    const handleSaveYear = (
+    const [createAcademicYear, { isLoading: isCreating }] =
+        useCreateAcademicYearMutation();
+
+    const [updateAcademicYear, { isLoading: isUpdating }] =
+        useUpdateAcademicYearMutation();
+
+    const handleSaveYear = async (
         values: IYearSetupForm,
         id?: string
     ) => {
         const payload = {
             yearName: values.yearName.trim(),
-            sl: Number(values.sl),
+            sl: String(values.sl),
             isActive: values.isActive,
         };
 
-        if (id) {
-            // TODO: Replace with RTK Query update mutation.
-            setYears((previous) =>
-                previous.map((item) =>
-                    item.id === id ? { ...item, ...payload } : item
-                )
-            );
-        } else {
-            // TODO: Replace with RTK Query create mutation.
-            // In production, use the ID and timestamps returned by the backend.
-            const newYear: IYearSetup = {
-                id: crypto.randomUUID(),
-                ...payload,
-                createdAt: new Date().toISOString(),
-            };
+        try {
+            if (id) {
+                await updateAcademicYear({
+                    id,
+                    body: payload,
+                }).unwrap();
+            } else {
+                await createAcademicYear(payload).unwrap();
+            }
 
-            setYears((previous) => [...previous, newYear]);
+            setOpenModal(false);
+            setSelectedYear(null);
+
+        } catch (error) {
+            getApiErrorMessage(error);
         }
-
-        setOpenModal(false);
-        setSelectedYear(null);
     };
 
     const columns: TableColumn<IYearSetup>[] = [
@@ -167,7 +153,7 @@ export default function YearSetupPage() {
             </div>
 
             <DataTable<IYearSetup>
-                data={[...years].sort((a, b) => a.sl - b.sl)}
+                data={yearsData || []}
                 columns={columns}
                 rowKey="id"
                 emptyMessage="No academic years found."
@@ -190,6 +176,7 @@ export default function YearSetupPage() {
                 }}
                 onSubmit={handleSaveYear}
                 yearItem={selectedYear}
+                isLoading={isCreating || isUpdating}
             />
         </div>
     );

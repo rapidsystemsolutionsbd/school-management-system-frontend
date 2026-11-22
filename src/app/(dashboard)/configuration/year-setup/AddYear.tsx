@@ -21,6 +21,7 @@ interface AddYearProps {
     onClose: () => void;
     onSubmit: (data: IYearSetupForm, id?: string) => void;
     yearItem?: IYearSetup | null;
+    isLoading?: boolean;
 }
 
 export default function AddYear({
@@ -28,6 +29,7 @@ export default function AddYear({
     onClose,
     onSubmit,
     yearItem = null,
+    isLoading = false,
 }: AddYearProps) {
     const form = useForm<IYearSetupForm>({
         resolver: zodResolver(yearSetupSchema),
@@ -132,8 +134,14 @@ export default function AddYear({
                                 Cancel
                             </Button>
 
-                            <Button type="submit" size="md">
-                                {isEdit ? "Update Year" : "Create Year"}
+                            <Button type="submit" size="md" disabled={isLoading}>
+                                {isLoading
+                                    ? isEdit
+                                        ? "Updating..."
+                                        : "Creating..."
+                                    : isEdit
+                                        ? "Update Year"
+                                        : "Create Year"}
                             </Button>
                         </div>
                     </form>

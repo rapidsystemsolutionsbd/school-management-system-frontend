@@ -1,19 +1,39 @@
-import { baseApi } from "./baseApi";
 
-import type { IApiResponse } from "@/types/api";
-import type { ILoginRequest, ILoginResponse } from "@/types/auth";
+import { IAuthResponse, ILoginRequest } from "@/features/auth/auth.types";
+import { baseApi } from "@/lib/api/baseApi";
 
 export const authApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
-        login: builder.mutation<IApiResponse<ILoginResponse>, ILoginRequest>({
-            query: (credentials) => ({
+
+        logout: builder.mutation<void, void>({
+            query: () => ({
+                url: "/auth/logout",
+                method: "POST",
+            }),
+        }),
+
+
+        login: builder.mutation<IAuthResponse, ILoginRequest>({
+            query: (body) => ({
                 url: "/auth/login",
                 method: "POST",
-                body: credentials,
+                body,
             }),
             invalidatesTags: ["Auth"],
+        }),
+
+        getMe: builder.query<IAuthResponse, void>({
+            query: () => ({
+                url: "/auth/me",
+                method: "GET",
+            }),
+            providesTags: ["Auth"],
         }),
     }),
 });
 
-export const { useLoginMutation } = authApi;
+export const {
+    useLoginMutation,
+    useLogoutMutation,
+    useGetMeQuery,
+} = authApi;

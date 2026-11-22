@@ -4,15 +4,18 @@ import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/common/buttons";
 import { Form, FormCheckbox, FormField } from "@/components/form";
+import { ILoginRequest } from "@/features/auth/auth.types";
+import { useLoginMutation } from "@/lib/api/authApi";
+import { useAppDispatch } from "@/lib/redux/hooks";
+import { useRouter } from "next/navigation";
+import { setCredentials } from "@/lib/redux/slices/authSlice";
 
-interface LoginFormValues {
-    email: string;
-    password: string;
-    remember: boolean;
-}
 
 export default function LoginPage() {
-    const form = useForm<LoginFormValues>({
+    const [login, { isLoading }] = useLoginMutation();
+    const dispatch = useAppDispatch();
+    const router = useRouter();
+    const form = useForm<ILoginRequest>({
         defaultValues: {
             email: "",
             password: "",
@@ -20,11 +23,15 @@ export default function LoginPage() {
         },
     });
 
-    const onSubmit = (data: LoginFormValues) => {
-        console.log("Login data:", data);
+    const onSubmit = async (values: ILoginRequest) => {
+        try {
+            const response = await login(values).unwrap();
+            dispatch(setCredentials(response.user));
 
-        // Later:
-        // RTK Query login mutation
+            router.replace("/");
+        } catch (error) {
+            console.error("Login failed:", error);
+        }
     };
 
     return (
@@ -60,20 +67,20 @@ export default function LoginPage() {
                     </div>
 
                     <Form form={form} onSubmit={onSubmit} className="space-y-5">
-                        <FormField<LoginFormValues> name="email" label="Email Address" type="email" autoComplete="email" required />
+                        <FormField<ILoginRequest> name="email" label="Email Address" type="email" autoComplete="email" required />
 
-                        <FormField<LoginFormValues> name="password" label="Password" type="password" autoComplete="current-password" required />
+                        <FormField<ILoginRequest> name="password" label="Password" type="password" autoComplete="current-password" required />
 
                         <div className="flex items-center justify-between gap-4">
-                            <FormCheckbox<LoginFormValues> name="remember" label="Remember me" />
+                            <FormCheckbox<ILoginRequest> name="remember" label="Remember me" />
 
                             <button type="button" className="text-primary hover:text-primary-hover cursor-pointer text-sm font-medium transition-colors">
                                 Forgot password?
                             </button>
                         </div>
 
-                        <Button type="submit" className="w-full">
-                            Sign In
+                        <Button type="submit" className="w-full" disabled={isLoading}>
+                            {isLoading ? "Signing in..." : "Sign In"}
                         </Button>
                     </Form>
 
