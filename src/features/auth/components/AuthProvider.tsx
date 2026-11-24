@@ -42,7 +42,7 @@ export function AuthProvider({
             dispatch(setCredentials(data.user));
 
             if (isLoginPage) {
-                router.replace("/dashboard");
+                router.replace("/");
             }
         }
     }, [isSuccess, data, isLoginPage, dispatch, router]);

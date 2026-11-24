@@ -24,12 +24,14 @@ export default function AdmissionVerification() {
         // Required validation
         if (!birthRegistrationNo || !dateOfBirth) {
             setError(true);
+            alert("0000")
             return;
         }
 
         // BRN must contain exactly 17 digits
         if (!/^\d{17}$/.test(birthRegistrationNo)) {
             setError(true);
+            alert("1111")
             return;
         }
 
