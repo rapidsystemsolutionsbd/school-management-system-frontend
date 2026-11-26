@@ -2,7 +2,8 @@
 "use client";
 
 import { useState } from "react";
-import { Layers, } from "lucide-react";
+import { Layers } from "lucide-react";
+import { toast } from "react-toastify";
 
 import { Button } from "@/components/common/buttons";
 import {
@@ -17,133 +18,94 @@ import type {
     ISectionSetupForm,
 } from "./section-setup.types";
 
+import {
+    useGetAllSectionsQuery,
+    useCreateSectionMutation,
+    useUpdateSectionMutation,
+    useDeleteSectionMutation,
+} from "@/lib/api/sectionApi";
 
-const initialSections: ISectionSetup[] = [
-    {
-        id: "section-001",
-        sl: 1,
-        sectionName: "Doyel",
-        isActive: true,
-        createdAt: "2026-09-27T12:55:00Z",
-    },
-    {
-        id: "section-002",
-        sl: 2,
-        sectionName: "Payra",
-        isActive: true,
-        createdAt: "2026-09-27T13:00:00Z",
-    },
-    {
-        id: "section-003",
-        sl: 3,
-        sectionName: "Tiya",
-        isActive: true,
-        createdAt: "2026-09-27T13:05:00Z",
-    },
-    {
-        id: "section-004",
-        sl: 4,
-        sectionName: "Moyna",
-        isActive: false,
-        createdAt: "2026-09-27T13:10:00Z",
-    },
-];
-
+import { getApiErrorMessage } from "@/lib/ApiErrorHandle";
 
 export default function SectionSetupPage() {
-    const [sections, setSections] =
-        useState<ISectionSetup[]>(initialSections);
+    const { data: sectionsData } = useGetAllSectionsQuery();
 
     const [openModal, setOpenModal] = useState(false);
 
     const [selectedSection, setSelectedSection] =
         useState<ISectionSetup | null>(null);
 
+    const [createSection, { isLoading: isCreating }] = useCreateSectionMutation();
+    const [updateSection, { isLoading: isUpdating }] = useUpdateSectionMutation();
+    const [deleteSection] = useDeleteSectionMutation();
+
+    // Create
     const handleCreate = () => {
         setSelectedSection(null);
         setOpenModal(true);
     };
 
+    // Edit
     const handleEdit = (sectionItem: ISectionSetup) => {
         setSelectedSection(sectionItem);
         setOpenModal(true);
     };
 
+    // View
     const handleView = (sectionItem: ISectionSetup) => {
         console.log("View Section:", sectionItem);
     };
 
-    const handleDelete = (sectionItem: ISectionSetup) => {
+    // Delete
+    const handleDelete = async (sectionItem: ISectionSetup) => {
         const confirmed = window.confirm(
             `Are you sure you want to delete "${sectionItem.sectionName}"?`
         );
 
         if (!confirmed) return;
 
-        setSections((previous) =>
-            previous.filter((item) => item.id !== sectionItem.id)
-        );
+        try {
+            await deleteSection(sectionItem.id).unwrap();
+
+            toast.success("Section deleted successfully.");
+        } catch (error) {
+            getApiErrorMessage(error);
+        }
     };
 
-    const handleSaveSection = (
+    // Create / Update
+    const handleSaveSection = async (
         values: ISectionSetupForm,
         id?: string
     ) => {
         const payload = {
             ...values,
+            sectionName: values.sectionName.trim(),
             sl: Number(values.sl),
         };
 
-        if (id) {
-            // TODO: RTK Query update mutation
-            console.log("Update Section:", id, payload);
+        try {
+            if (id) {
+                await updateSection({
+                    id,
+                    body: payload,
+                }).unwrap();
+            } else {
+                await createSection(payload).unwrap();
+            }
 
-            // Local update for UI testing.
-            setSections((previous) =>
-                previous.map((item) =>
-                    item.id === id
-                        ? {
-                            ...item,
-                            ...payload,
-                            sl: Number(payload.sl),
-                            updatedAt: new Date().toISOString(),
-                        }
-                        : item
-                )
-            );
-        } else {
-            // TODO: RTK Query create mutation
-            console.log("Create Section:", payload);
+            setOpenModal(false);
+            setSelectedSection(null);
 
-            // Local creation for UI testing.
-            const newSection: ISectionSetup = {
-                ...payload,
-                sl: Number(payload.sl),
-                id: crypto.randomUUID(),
-                createdAt: new Date().toISOString(),
-            };
-
-            setSections((previous) => [...previous, newSection]);
+        } catch (error) {
+            getApiErrorMessage(error);
         }
-
-        setOpenModal(false);
-        setSelectedSection(null);
     };
 
     const columns: TableColumn<ISectionSetup>[] = [
         {
             key: "sl",
             header: "SL",
-            render: (value) => (
-                <span className="text-foreground font-medium">
-                    {String(value)}
-                </span>
-            ),
-        },
-        {
-            key: "className",
-            header: "Class Name",
-            className: "min-w-[160px]",
             render: (value) => (
                 <span className="text-foreground font-medium">
                     {String(value)}
@@ -209,10 +171,11 @@ export default function SectionSetupPage() {
                 </Button>
             </div>
 
-
             {/* DataTable */}
             <DataTable<ISectionSetup>
-                data={[...sections].sort((a, b) => a.sl - b.sl)}
+                data={[...(sectionsData ?? [])].sort(
+                    (a, b) => Number(a.sl) - Number(b.sl)
+                )}
                 columns={columns}
                 rowKey="id"
                 emptyMessage="No sections found."
@@ -236,6 +199,7 @@ export default function SectionSetupPage() {
                 }}
                 onSubmit={handleSaveSection}
                 sectionItem={selectedSection}
+                isLoading={isCreating || isUpdating}
             />
         </div>
     );

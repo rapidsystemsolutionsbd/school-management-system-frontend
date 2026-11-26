@@ -28,6 +28,7 @@ interface AddSectionProps {
         id?: string
     ) => void;
     sectionItem?: ISectionSetup | null;
+    isLoading?: boolean;
 }
 
 export default function AddSection({
@@ -35,6 +36,7 @@ export default function AddSection({
     onClose,
     onSubmit,
     sectionItem = null,
+    isLoading = false,
 }: AddSectionProps) {
     const form = useForm<ISectionSetupForm>({
         resolver: zodResolver(sectionSetupSchema),
@@ -157,10 +159,14 @@ export default function AddSection({
                                 Cancel
                             </Button>
 
-                            <Button type="submit" size="md">
-                                {isEdit
-                                    ? "Update Section"
-                                    : "Create Section"}
+                            <Button type="submit" size="md" disabled={isLoading}>
+                                {isLoading
+                                    ? isEdit
+                                        ? "Updating..."
+                                        : "Creating..."
+                                    : isEdit
+                                        ? "Update Section"
+                                        : "Create Section"}
                             </Button>
                         </div>
                     </form>

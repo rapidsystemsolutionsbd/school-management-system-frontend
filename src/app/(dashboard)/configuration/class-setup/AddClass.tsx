@@ -24,6 +24,7 @@ interface AddClassProps {
         id?: string
     ) => void;
     classItem?: IClassSetup | null;
+    isLoading?: boolean;
 }
 
 export default function AddClass({
@@ -31,6 +32,7 @@ export default function AddClass({
     onClose,
     onSubmit,
     classItem = null,
+    isLoading = false,
 }: AddClassProps) {
     const form = useForm<IClassSetupForm>({
         resolver: zodResolver(classSetupSchema),
@@ -148,8 +150,12 @@ export default function AddClass({
                                 Cancel
                             </Button>
 
-                            <Button type="submit" size="md">
-                                {isEdit ? "Update Class" : "Create Class"}
+                            <Button type="submit" size="md" disabled={isLoading}>
+                                {isLoading
+                                    ? isEdit
+                                        ? "Updating..."
+                                        : "Creating..."
+                                    : isEdit ? "Update Class" : "Create Class"}
                             </Button>
                         </div>
                     </form>

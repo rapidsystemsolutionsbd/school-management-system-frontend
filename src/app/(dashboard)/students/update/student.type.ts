@@ -9,9 +9,9 @@ export interface IStudent {
     mobile: string;
 
     // Student Information
-    dateOfBirth?: string;
+    dob?: string;
     bloodGroup?: string;
-    birthRegistrationNo?: string;
+    brn?: string;
     studentPhoto?: string | null;
     disabilityOrSpecialNeeds?: string;
 

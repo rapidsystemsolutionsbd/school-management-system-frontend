@@ -21,8 +21,8 @@ import { useRouter } from "next/navigation";
 type AdmissionStep = 1 | 2 | 3;
 
 interface IVerificationData {
-    birthRegistrationNo: string;
-    dateOfBirth: string;
+    brn: string;
+    dob: string;
 }
 
 function StepIndicator({ currentStep }: { currentStep: AdmissionStep }) {
@@ -124,11 +124,11 @@ const defaultValues: StudentAdmissionFormValues = {
     studentId: "AUTO",
 
     name: "",
-    dateOfBirth: "",
+    dob: "",
     gender: "",
     bloodGroup: "",
     religion: "",
-    birthRegistrationNo: "",
+    brn: "",
     studentPhoto: undefined,
     disabilityOrSpecialNeeds: "",
 
@@ -199,11 +199,11 @@ export function StudentAdmissionForm() {
         const parsed = JSON.parse(verification);
 
         form.setValue(
-            "birthRegistrationNo",
-            parsed.birthRegistrationNo
+            "brn",
+            parsed.brn
         );
 
-        form.setValue("dateOfBirth", parsed.dateOfBirth);
+        form.setValue("dob", parsed.dob);
     }, [form, router]);
 
     const handleSubmit = async (data: StudentAdmissionFormValues) => {

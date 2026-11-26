@@ -21,6 +21,7 @@ interface AddGroupProps {
     onClose: () => void;
     onSubmit: (data: IGroupSetupForm, id?: string) => void;
     groupItem?: IGroupSetup | null;
+    isLoading: boolean;
 }
 
 export default function AddGroup({
@@ -28,6 +29,7 @@ export default function AddGroup({
     onClose,
     onSubmit,
     groupItem = null,
+    isLoading = false,
 }: AddGroupProps) {
     const form = useForm<IGroupSetupForm>({
         resolver: zodResolver(groupSetupSchema),
@@ -142,8 +144,12 @@ export default function AddGroup({
                                 Cancel
                             </Button>
 
-                            <Button type="submit" size="md">
-                                {isEdit ? "Update Group" : "Create Group"}
+                            <Button type="submit" size="md" disabled={isLoading}>
+                                {isLoading
+                                    ? isEdit
+                                        ? "Updating..."
+                                        : "Creating..."
+                                    : isEdit ? "Update Group" : "Create Group"}
                             </Button>
                         </div>
                     </form>

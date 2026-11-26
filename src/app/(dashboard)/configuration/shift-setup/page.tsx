@@ -1,13 +1,22 @@
 "use client";
 
 import { useState } from "react";
-import { BookOpen, } from "lucide-react";
+import { toast } from "react-toastify";
+import { BookOpen } from "lucide-react";
 
 import { Button } from "@/components/common/buttons";
 import {
     DataTable,
     type TableColumn,
 } from "@/components/common/tables";
+import { getApiErrorMessage } from "@/lib/ApiErrorHandle";
+
+import {
+    useGetAllShiftsQuery,
+    useCreateShiftMutation,
+    useUpdateShiftMutation,
+    useDeleteShiftMutation,
+} from "@/lib/api/shiftApi";
 
 import AddShift from "./AddShift";
 
@@ -16,47 +25,16 @@ import type {
     IShiftSetupForm,
 } from "./shift-setup.types";
 
-const initialShiftes: IShiftSetup[] = [
-    {
-        id: "shift-001",
-        shiftName: "Shift 6",
-        sl: 6,
-        isActive: true,
-        createdAt: "2026-09-27T12:55:00Z",
-    },
-    {
-        id: "shift-002",
-        shiftName: "Shift 7",
-        sl: 7,
-        isActive: true,
-        createdAt: "2026-09-27T13:00:00Z",
-    },
-    {
-        id: "shift-003",
-        shiftName: "Shift 8",
-        sl: 8,
-        isActive: true,
-        createdAt: "2026-09-27T13:05:00Z",
-    },
-    {
-        id: "shift-004",
-        shiftName: "Shift 9",
-        sl: 9,
-        isActive: false,
-        createdAt: "2026-09-27T13:10:00Z",
-    },
-    {
-        id: "shift-005",
-        shiftName: "Shift 10",
-        sl: 10,
-        isActive: true,
-        createdAt: "2026-09-28T09:15:00Z",
-    },
-];
-
 export default function ShiftSetupPage() {
-    const [shiftes, setShiftes] =
-        useState<IShiftSetup[]>(initialShiftes);
+    const { data: shiftsData } = useGetAllShiftsQuery();
+
+    const [createShift, { isLoading: isCreating }] =
+        useCreateShiftMutation();
+
+    const [updateShift, { isLoading: isUpdating }] =
+        useUpdateShiftMutation();
+
+    const [deleteShift] = useDeleteShiftMutation();
 
     const [openModal, setOpenModal] = useState(false);
 
@@ -74,22 +52,26 @@ export default function ShiftSetupPage() {
     };
 
     const handleView = (shiftItem: IShiftSetup) => {
-        console.log("View shhift:", shiftItem);
+        console.log("View shift:", shiftItem);
     };
 
-    const handleDelete = (shiftItem: IShiftSetup) => {
+    const handleDelete = async (shiftItem: IShiftSetup) => {
         const confirmed = window.confirm(
             `Are you sure you want to delete "${shiftItem.shiftName}"?`
         );
 
         if (!confirmed) return;
 
-        setShiftes((previous) =>
-            previous.filter((item) => item.id !== shiftItem.id)
-        );
+        try {
+            await deleteShift(shiftItem.id).unwrap();
+
+            toast.success("Shift deleted successfully.");
+        } catch (error) {
+            getApiErrorMessage(error);
+        }
     };
 
-    const handleSaveShift = (
+    const handleSaveShift = async (
         values: IShiftSetupForm,
         id?: string
     ) => {
@@ -99,16 +81,25 @@ export default function ShiftSetupPage() {
             isActive: values.isActive,
         };
 
-        if (id) {
-            // TODO: RTK Query update mutation
-            console.log("Update Shift:", id, payload);
-        } else {
-            // TODO: RTK Query create mutation
-            console.log("Create Shift:", payload);
-        }
+        try {
+            if (id) {
+                await updateShift({
+                    id,
+                    body: payload,
+                }).unwrap();
 
-        setOpenModal(false);
-        setSelectedShift(null);
+                toast.success("Shift updated successfully.");
+            } else {
+                await createShift(payload).unwrap();
+
+                toast.success("Shift created successfully.");
+            }
+
+            setOpenModal(false);
+            setSelectedShift(null);
+        } catch (error) {
+            getApiErrorMessage(error);
+        }
     };
 
     const columns: TableColumn<IShiftSetup>[] = [
@@ -135,10 +126,6 @@ export default function ShiftSetupPage() {
                         <p className="text-foreground truncate font-semibold">
                             {String(value)}
                         </p>
-
-                        {/* <p className="text-muted truncate text-xs">
-                            ID: {row.id}
-                        </p> */}
                     </div>
                 </div>
             ),
@@ -161,7 +148,6 @@ export default function ShiftSetupPage() {
                 </span>
             ),
         },
-
     ];
 
     return (
@@ -187,13 +173,14 @@ export default function ShiftSetupPage() {
                 </Button>
             </div>
 
-
-            {/* Reusable DataTable */}
+            {/* DataTable */}
             <DataTable<IShiftSetup>
-                data={[...shiftes].sort((a, b) => a.sl - b.sl)}
+                data={[...(shiftsData ?? [])].sort(
+                    (a, b) => Number(a.sl) - Number(b.sl)
+                )}
                 columns={columns}
                 rowKey="id"
-                emptyMessage="No shiftes found."
+                emptyMessage="No shifts found."
                 pagination={{
                     mode: "client",
                     pageSize: 10,
@@ -214,6 +201,7 @@ export default function ShiftSetupPage() {
                 }}
                 onSubmit={handleSaveShift}
                 shiftItem={selectedShift}
+                isLoading={isCreating || isUpdating}
             />
         </div>
     );

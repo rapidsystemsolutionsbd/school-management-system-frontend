@@ -41,9 +41,9 @@ const studentRowBaseSchema = z.object({
     // =========================
     // Additional Student Information (Optional)
     // =========================
-    dateOfBirth: z.string().optional(),
+    dob: z.string().optional(),
     bloodGroup: z.string().optional(),
-    birthRegistrationNo: z
+    brn: z
         .string()
         .regex(/^\d{17}$/, "Birth Registration Number must be 17 digits.")
         .optional()

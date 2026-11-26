@@ -24,6 +24,7 @@ interface AddShiftProps {
         id?: string
     ) => void;
     shiftItem?: IShiftSetup | null;
+    isLoading?: boolean;
 }
 
 export default function AddShift({
@@ -31,6 +32,7 @@ export default function AddShift({
     onClose,
     onSubmit,
     shiftItem = null,
+    isLoading = false,
 }: AddShiftProps) {
     const form = useForm<IShiftSetupForm>({
         resolver: zodResolver(shiftSetupSchema),
@@ -142,8 +144,12 @@ export default function AddShift({
                                 Cancel
                             </Button>
 
-                            <Button type="submit" size="md">
-                                {isEdit ? "Update Shift" : "Create Shift"}
+                            <Button type="submit" size="md" disabled={isLoading}>
+                                {isLoading
+                                    ? isEdit
+                                        ? "Updating..."
+                                        : "Creating..."
+                                    : isEdit ? "Update Shift" : "Create Shift"}
                             </Button>
                         </div>
                     </form>

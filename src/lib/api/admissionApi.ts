@@ -1,8 +1,8 @@
 import { baseApi } from "./baseApi";
 
 export interface IAdmissionVerificationRequest {
-    birthRegistrationNo: string;
-    dateOfBirth: string;
+    brn: number;
+    dob: string;
 }
 
 export interface IAdmissionVerificationResponse {
@@ -20,7 +20,7 @@ export const admissionApi = baseApi.injectEndpoints({
             IAdmissionVerificationRequest
         >({
             query: (body) => ({
-                url: "/admission/verify",
+                url: "/student/admissions/studentAdmissionLogin",
                 method: "POST",
                 body,
             }),

@@ -1,7 +1,10 @@
+
 "use client";
 
 import { useState } from "react";
-import { BookOpen, } from "lucide-react";
+import { BookOpen } from "lucide-react";
+import { toast } from "react-toastify";
+
 import { Button } from "@/components/common/buttons";
 import {
     DataTable,
@@ -15,98 +18,88 @@ import type {
     IClassSetupForm,
 } from "./class-setup.types";
 
-const initialClasses: IClassSetup[] = [
-    {
-        id: "class-001",
-        className: "Class 6",
-        sl: 6,
-        isActive: true,
-        createdAt: "2026-09-27T12:55:00Z",
-    },
-    {
-        id: "class-002",
-        className: "Class 7",
-        sl: 7,
-        isActive: true,
-        createdAt: "2026-09-27T13:00:00Z",
-    },
-    {
-        id: "class-003",
-        className: "Class 8",
-        sl: 8,
-        isActive: true,
-        createdAt: "2026-09-27T13:05:00Z",
-    },
-    {
-        id: "class-004",
-        className: "Class 9",
-        sl: 9,
-        isActive: false,
-        createdAt: "2026-09-27T13:10:00Z",
-    },
-    {
-        id: "class-005",
-        className: "Class 10",
-        sl: 10,
-        isActive: true,
-        createdAt: "2026-09-28T09:15:00Z",
-    },
-];
+import {
+    useGetAllClassesQuery,
+    useCreateClassMutation,
+    useUpdateClassMutation,
+    useDeleteClassMutation,
+} from "@/lib/api/classApi";
+
+import { getApiErrorMessage } from "@/lib/ApiErrorHandle";
 
 export default function ClassSetupPage() {
-    const [classes, setClasses] =
-        useState<IClassSetup[]>(initialClasses);
+    const { data: classesData } = useGetAllClassesQuery();
 
     const [openModal, setOpenModal] = useState(false);
 
     const [selectedClass, setSelectedClass] =
         useState<IClassSetup | null>(null);
 
+    const [createClass] = useCreateClassMutation();
+    const [updateClass] = useUpdateClassMutation();
+    const [deleteClass] = useDeleteClassMutation();
+
+    // Create
     const handleCreate = () => {
         setSelectedClass(null);
         setOpenModal(true);
     };
 
+    // Edit
     const handleEdit = (classItem: IClassSetup) => {
         setSelectedClass(classItem);
         setOpenModal(true);
     };
 
+    // View
     const handleView = (classItem: IClassSetup) => {
         console.log("View class:", classItem);
     };
 
-    const handleDelete = (classItem: IClassSetup) => {
+    // Delete
+    const handleDelete = async (classItem: IClassSetup) => {
         const confirmed = window.confirm(
             `Are you sure you want to delete "${classItem.className}"?`
         );
 
         if (!confirmed) return;
 
-        setClasses((previous) =>
-            previous.filter((item) => item.id !== classItem.id)
-        );
+        try {
+            await deleteClass(classItem.id).unwrap();
+
+            toast.success("Class deleted successfully.");
+        } catch (error) {
+            getApiErrorMessage(error);
+        }
     };
 
-    const handleSaveClass = (
+    // Create / Update
+    const handleSaveClass = async (
         values: IClassSetupForm,
         id?: string
     ) => {
         const payload = {
             ...values,
+            className: values.className.trim(),
             sl: Number(values.sl),
         };
 
-        if (id) {
-            // TODO: RTK Query update mutation
-            console.log("Update Class:", id, payload);
-        } else {
-            // TODO: RTK Query create mutation
-            console.log("Create Class:", payload);
-        }
+        try {
+            if (id) {
+                await updateClass({
+                    id,
+                    body: payload,
+                }).unwrap();
+            } else {
+                await createClass(payload).unwrap();
+            }
 
-        setOpenModal(false);
-        setSelectedClass(null);
+            setOpenModal(false);
+            setSelectedClass(null);
+
+        } catch (error) {
+            getApiErrorMessage(error);
+        }
     };
 
     const columns: TableColumn<IClassSetup>[] = [
@@ -133,10 +126,6 @@ export default function ClassSetupPage() {
                         <p className="text-foreground truncate font-semibold">
                             {String(value)}
                         </p>
-
-                        {/* <p className="text-muted truncate text-xs">
-                            ID: {row.id}
-                        </p> */}
                     </div>
                 </div>
             ),
@@ -159,7 +148,6 @@ export default function ClassSetupPage() {
                 </span>
             ),
         },
-
     ];
 
     return (
@@ -185,9 +173,11 @@ export default function ClassSetupPage() {
                 </Button>
             </div>
 
-            {/* Reusable DataTable */}
+            {/* Data Table */}
             <DataTable<IClassSetup>
-                data={[...classes].sort((a, b) => a.sl - b.sl)}
+                data={[...(classesData ?? [])].sort(
+                    (a, b) => Number(a.sl) - Number(b.sl)
+                )}
                 columns={columns}
                 rowKey="id"
                 emptyMessage="No classes found."

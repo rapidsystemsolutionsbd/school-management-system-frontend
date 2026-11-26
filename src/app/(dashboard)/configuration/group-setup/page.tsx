@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "react-toastify";
 import { Layers3 } from "lucide-react";
 
 import { Button } from "@/components/common/buttons";
@@ -8,6 +9,14 @@ import {
     DataTable,
     type TableColumn,
 } from "@/components/common/tables";
+import { getApiErrorMessage } from "@/lib/ApiErrorHandle";
+
+import {
+    useGetAllGroupsQuery,
+    useCreateGroupMutation,
+    useUpdateGroupMutation,
+    useDeleteGroupMutation,
+} from "@/lib/api/groupApi";
 
 import AddGroup from "./AddGroup";
 
@@ -16,33 +25,16 @@ import type {
     IGroupSetupForm,
 } from "./group-setup.types";
 
-const initialGroups: IGroupSetup[] = [
-    {
-        id: "group-001",
-        groupName: "Science",
-        sl: 1,
-        isActive: true,
-        createdAt: "2026-09-27T12:55:00Z",
-    },
-    {
-        id: "group-002",
-        groupName: "Business Studies",
-        sl: 2,
-        isActive: true,
-        createdAt: "2026-09-27T13:00:00Z",
-    },
-    {
-        id: "group-003",
-        groupName: "Humanities",
-        sl: 3,
-        isActive: true,
-        createdAt: "2026-09-27T13:05:00Z",
-    },
-];
-
 export default function GroupSetupPage() {
-    const [groups, setGroups] =
-        useState<IGroupSetup[]>(initialGroups);
+    const { data: groupsData } = useGetAllGroupsQuery();
+
+    const [createGroup, { isLoading: isCreating }] =
+        useCreateGroupMutation();
+
+    const [updateGroup, { isLoading: isUpdating }] =
+        useUpdateGroupMutation();
+
+    const [deleteGroup] = useDeleteGroupMutation();
 
     const [openModal, setOpenModal] = useState(false);
 
@@ -63,48 +55,51 @@ export default function GroupSetupPage() {
         console.log("View group:", groupItem);
     };
 
-    const handleDelete = (groupItem: IGroupSetup) => {
+    const handleDelete = async (groupItem: IGroupSetup) => {
         const confirmed = window.confirm(
             `Are you sure you want to delete "${groupItem.groupName}"?`
         );
 
         if (!confirmed) return;
 
-        setGroups((previous) =>
-            previous.filter((item) => item.id !== groupItem.id)
-        );
+        try {
+            await deleteGroup(groupItem.id).unwrap();
+
+            toast.success("Group deleted successfully.");
+        } catch (error) {
+            getApiErrorMessage(error);
+        }
     };
 
-    const handleSaveGroup = (
+    const handleSaveGroup = async (
         values: IGroupSetupForm,
         id?: string
     ) => {
         const payload = {
             ...values,
+            groupName: values.groupName.trim(),
             sl: Number(values.sl),
         };
 
-        if (id) {
-            // TODO: Replace with RTK Query update mutation.
-            setGroups((previous) =>
-                previous.map((item) =>
-                    item.id === id ? { ...item, ...payload } : item
-                )
-            );
-        } else {
-            // TODO: Replace with RTK Query create mutation.
-            // Production ID and timestamps should come from the backend.
-            const newGroup: IGroupSetup = {
-                id: crypto.randomUUID(),
-                ...payload,
-                createdAt: new Date().toISOString(),
-            };
+        try {
+            if (id) {
+                await updateGroup({
+                    id,
+                    body: payload,
+                }).unwrap();
 
-            setGroups((previous) => [...previous, newGroup]);
+                toast.success("Group updated successfully.");
+            } else {
+                await createGroup(payload).unwrap();
+
+                toast.success("Group created successfully.");
+            }
+
+            setOpenModal(false);
+            setSelectedGroup(null);
+        } catch (error) {
+            getApiErrorMessage(error);
         }
-
-        setOpenModal(false);
-        setSelectedGroup(null);
     };
 
     const columns: TableColumn<IGroupSetup>[] = [
@@ -163,7 +158,8 @@ export default function GroupSetupPage() {
                     </h1>
 
                     <p className="text-muted mt-1 text-sm">
-                        Manage academic groups such as Science, Business Studies,                        and Humanities.
+                        Manage academic groups such as Science, Business Studies,
+                        and Humanities.
                     </p>
                 </div>
 
@@ -178,7 +174,9 @@ export default function GroupSetupPage() {
 
             {/* DataTable */}
             <DataTable<IGroupSetup>
-                data={[...groups].sort((a, b) => a.sl - b.sl)}
+                data={[...(groupsData ?? [])].sort(
+                    (a, b) => Number(a.sl) - Number(b.sl)
+                )}
                 columns={columns}
                 rowKey="id"
                 emptyMessage="No academic groups found."
@@ -202,6 +200,7 @@ export default function GroupSetupPage() {
                 }}
                 onSubmit={handleSaveGroup}
                 groupItem={selectedGroup}
+                isLoading={isCreating || isUpdating}
             />
         </div>
     );

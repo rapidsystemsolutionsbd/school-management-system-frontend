@@ -1,7 +1,9 @@
+
 "use client";
 
 import { useState } from "react";
 import { Layers3 } from "lucide-react";
+import { toast } from "react-toastify";
 
 import { Button } from "@/components/common/buttons";
 import {
@@ -16,87 +18,94 @@ import type {
     IVersionSetupForm,
 } from "./version-setup.types";
 
-const initialVersions: IVersionSetup[] = [
-    {
-        id: "version-001",
-        versionName: "Bangla Version",
-        sl: 1,
-        isActive: true,
-        createdAt: "2026-09-27T12:55:00Z",
-    },
-    {
-        id: "version-002",
-        versionName: "English Version",
-        sl: 2,
-        isActive: true,
-        createdAt: "2026-09-27T13:00:00Z",
-    },
-];
+import {
+    useCreateVersionMutation,
+    useDeleteVersionMutation,
+    useGetAllVersionsQuery,
+    useUpdateVersionMutation,
+} from "@/lib/api/versionApi";
+
+import { getApiErrorMessage } from "@/lib/ApiErrorHandle";
 
 export default function VersionConfigurationPage() {
-    const [versions, setVersions] =
-        useState<IVersionSetup[]>(initialVersions);
+    const { data: versionsData } = useGetAllVersionsQuery();
 
     const [openModal, setOpenModal] = useState(false);
 
     const [selectedVersion, setSelectedVersion] =
         useState<IVersionSetup | null>(null);
 
+    const [createVersion, { isLoading: isCreating }] =
+        useCreateVersionMutation();
+
+    const [updateVersion, { isLoading: isUpdating }] =
+        useUpdateVersionMutation();
+
+    const [deleteVersion, { isLoading: isDeleting }] =
+        useDeleteVersionMutation();
+
+    // Create
     const handleCreate = () => {
         setSelectedVersion(null);
         setOpenModal(true);
     };
 
+    // Edit
     const handleEdit = (item: IVersionSetup) => {
         setSelectedVersion(item);
         setOpenModal(true);
     };
 
+    // View
     const handleView = (item: IVersionSetup) => {
         console.log("View version:", item);
     };
 
-    const handleDelete = (item: IVersionSetup) => {
+    // Delete
+    const handleDelete = async (item: IVersionSetup) => {
         const confirmed = window.confirm(
             `Are you sure you want to delete "${item.versionName}"?`
         );
 
         if (!confirmed) return;
 
-        setVersions((previous) =>
-            previous.filter((version) => version.id !== item.id)
-        );
+        try {
+            await deleteVersion(item.id).unwrap();
+
+            toast.success("Version deleted successfully.");
+        } catch (error) {
+            getApiErrorMessage(error);
+        }
     };
 
-    const handleSaveVersion = (
+    // Create / Update
+    const handleSaveVersion = async (
         values: IVersionSetupForm,
         id?: string
     ) => {
-        const payload = {
-            versionName: values.versionName,
-            sl: Number(values.sl),
+        const payload: IVersionSetupForm = {
+            versionName: values.versionName.trim(),
+            sl: String(values.sl),
             isActive: values.isActive,
         };
 
+        try {
+            if (id) {
+                await updateVersion({
+                    id,
+                    body: payload,
+                }).unwrap();
 
-        if (id) {
-            setVersions((previous) =>
-                previous.map((item) =>
-                    item.id === id ? { ...item, ...payload } : item
-                )
-            );
-        } else {
-            const newVersion: IVersionSetup = {
-                id: crypto.randomUUID(),
-                ...payload,
-                createdAt: new Date().toISOString(),
-            };
+            } else {
+                await createVersion(payload).unwrap();
+            }
 
-            setVersions((previous) => [...previous, newVersion]);
+            setOpenModal(false);
+            setSelectedVersion(null);
+
+        } catch (error) {
+            getApiErrorMessage(error);
         }
-
-        setOpenModal(false);
-        setSelectedVersion(null);
     };
 
     const columns: TableColumn<IVersionSetup>[] = [
@@ -152,6 +161,7 @@ export default function VersionConfigurationPage() {
                     <h1 className="text-foreground text-2xl font-bold tracking-tight">
                         Version Configuration
                     </h1>
+
                     <p className="text-muted mt-1 text-sm">
                         Manage school versions and their status.
                     </p>
@@ -159,16 +169,16 @@ export default function VersionConfigurationPage() {
 
                 <Button
                     type="submit"
-                    size="md"
                     onClick={handleCreate}
                 >
                     Add Version
                 </Button>
             </div>
 
-
             <DataTable<IVersionSetup>
-                data={[...versions].sort((a, b) => a.sl - b.sl)}
+                data={[...(versionsData ?? [])].sort(
+                    (a, b) => Number(a.sl) - Number(b.sl)
+                )}
                 columns={columns}
                 rowKey="id"
                 emptyMessage="No versions found."
@@ -191,6 +201,7 @@ export default function VersionConfigurationPage() {
                 }}
                 onSubmit={handleSaveVersion}
                 versionItem={selectedVersion}
+                isLoading={isCreating || isUpdating}
             />
         </div>
     );

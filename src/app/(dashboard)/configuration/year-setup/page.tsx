@@ -15,17 +15,19 @@ import type {
     IYearSetup,
     IYearSetupForm,
 } from "./year-setup.types";
-import { useCreateAcademicYearMutation, useGetAllAcademicYearsQuery, useUpdateAcademicYearMutation } from "@/lib/api/academicYearApi";
+import { useCreateAcademicYearMutation, useDeleteAcademicYearMutation, useGetAllAcademicYearsQuery, useUpdateAcademicYearMutation } from "@/lib/api/academicYearApi";
 import { getApiErrorMessage } from "@/lib/ApiErrorHandle";
+import { toast } from "react-toastify";
 
 
 
 export default function YearSetupPage() {
     const { data: yearsData } = useGetAllAcademicYearsQuery();
     const [openModal, setOpenModal] = useState(false);
-
-    const [selectedYear, setSelectedYear] =
-        useState<IYearSetup | null>(null);
+    const [createAcademicYear, { isLoading: isCreating }] = useCreateAcademicYearMutation();
+    const [updateAcademicYear, { isLoading: isUpdating }] = useUpdateAcademicYearMutation();
+    const [deleteAcademicYear, { isLoading: isDeleting }] = useDeleteAcademicYearMutation();
+    const [selectedYear, setSelectedYear] = useState<IYearSetup | null>(null);
 
 
     const handleCreate = () => {
@@ -42,23 +44,25 @@ export default function YearSetupPage() {
         console.log("View year:", item);
     };
 
-    const handleDelete = (item: IYearSetup) => {
+    const handleDelete = async (item: IYearSetup) => {
+        console.log("first")
         const confirmed = window.confirm(
             `Are you sure you want to delete academic year "${item.yearName}"?`
         );
-
+        console.log({ confirmed })
         if (!confirmed) return;
 
-        // setYears((previous) =>
-        //     previous.filter((year) => year.id !== item.id)
-        // );
+        try {
+            await deleteAcademicYear(item.id).unwrap();
+
+            toast.success("Academic year deleted successfully.");
+        } catch (error) {
+            console.log(error)
+            getApiErrorMessage(error);
+        }
     };
 
-    const [createAcademicYear, { isLoading: isCreating }] =
-        useCreateAcademicYearMutation();
 
-    const [updateAcademicYear, { isLoading: isUpdating }] =
-        useUpdateAcademicYearMutation();
 
     const handleSaveYear = async (
         values: IYearSetupForm,

@@ -9,12 +9,12 @@ export const dummyStudent = {
 
     admissionNo: "ADM-2026-001",
     name: "Rahim Ahmed",
-    dateOfBirth: "2012-05-15",
+    dob: "2012-05-15",
     gender: "male",
     bloodGroup: "B+",
     religion: "islam",
     mobile: "01712345678",
-    birthRegistrationNo: "20123456789012345",
+    brn: "20123456789012345",
     studentPhoto: undefined,
     disabilityOrSpecialNeeds: "",
 

@@ -19,7 +19,7 @@ export function StudentBasicInfo() {
 
                 <FormField<StudentAdmissionFormValues> name="name" label="Student Name (English)" required />
 
-                <FormField<StudentAdmissionFormValues> name="dateOfBirth" label="Date of Birth" type="date" required />
+                <FormField<StudentAdmissionFormValues> name="dob" label="Date of Birth" type="date" required />
 
                 <FormSelect<StudentAdmissionFormValues> name="gender" label="Gender" options={genderOptions} required />
 
@@ -28,7 +28,7 @@ export function StudentBasicInfo() {
                 <FormSelect<StudentAdmissionFormValues> name="religion" label="Religion" options={religionOptions} />
 
                 <FormField<StudentAdmissionFormValues>
-                    name="birthRegistrationNo"
+                    name="brn"
                     label="Birth Registration No."
 
                     maxLength={17}

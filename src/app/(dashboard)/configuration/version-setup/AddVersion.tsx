@@ -21,6 +21,7 @@ interface AddVersionProps {
     onClose: () => void;
     onSubmit: (data: IVersionSetupForm, id?: string) => void;
     versionItem?: IVersionSetup | null;
+    isLoading?: boolean;
 }
 
 export default function AddVersion({
@@ -28,6 +29,7 @@ export default function AddVersion({
     onClose,
     onSubmit,
     versionItem = null,
+    isLoading = false,
 }: AddVersionProps) {
     const form = useForm<IVersionSetupForm>({
         resolver: zodResolver(versionConfigurationSchema),
@@ -129,8 +131,13 @@ export default function AddVersion({
                                 Cancel
                             </Button>
 
-                            <Button type="submit" size="md">
-                                {isEdit ? "Update Version" : "Create Version"}
+                            <Button type="submit" size="md" disabled=
+                                {isLoading}>
+                                {isLoading
+                                    ? isEdit
+                                        ? "Updating..."
+                                        : "Creating..."
+                                    : isEdit ? "Update Version" : "Create Version"}
                             </Button>
                         </div>
                     </form>

@@ -14,7 +14,7 @@ export const studentAdmissionSchema = z.object({
 
     name: z.string().min(2, "Student name is required"),
 
-    dateOfBirth: z.string().min(1, "Date of birth is required"),
+    dob: z.string().min(1, "Date of birth is required"),
 
     gender: z.string().min(1, "Gender is required"),
 
@@ -22,7 +22,7 @@ export const studentAdmissionSchema = z.object({
 
     religion: z.string().optional(),
 
-    birthRegistrationNo: z.string().regex(birthRegistrationRegex, "Birth Registration Number must be 17 digits"),
+    brn: z.string().regex(birthRegistrationRegex, "Birth Registration Number must be 17 digits"),
 
     studentPhoto: z.any().optional(),
 

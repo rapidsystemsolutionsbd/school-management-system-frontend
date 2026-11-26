@@ -11,8 +11,8 @@ import { useVerifyAdmissionMutation } from "@/lib/api/admissionApi";
 export default function AdmissionVerification() {
     const router = useRouter();
 
-    const [birthRegistrationNo, setBirthRegistrationNo] = useState("");
-    const [dateOfBirth, setDateOfBirth] = useState("");
+    const [brn, setbrn] = useState("");
+    const [dob, setdob] = useState("");
     const [error, setError] = useState(false);
 
     const [verifyAdmission, { isLoading }] =
@@ -22,22 +22,22 @@ export default function AdmissionVerification() {
         setError(false);
 
         // Required validation
-        if (!birthRegistrationNo || !dateOfBirth) {
+        if (!brn || !dob) {
             setError(true);
             alert("0000")
             return;
         }
 
         // BRN must contain exactly 17 digits
-        if (!/^\d{17}$/.test(birthRegistrationNo)) {
+        if (!/^\d{17}$/.test(brn)) {
             setError(true);
             alert("1111")
             return;
         }
 
         // Extract year from BRN and DOB
-        const brnYear = birthRegistrationNo.substring(0, 4);
-        const dobYear = dateOfBirth.substring(0, 4);
+        const brnYear = brn.substring(0, 4);
+        const dobYear = dob.substring(0, 4);
 
         // BRN year and DOB year must match
         if (brnYear !== dobYear) {
@@ -47,8 +47,8 @@ export default function AdmissionVerification() {
 
         try {
             const response = await verifyAdmission({
-                birthRegistrationNo,
-                dateOfBirth,
+                brn: Number(brn),
+                dob: new Date(dob).toISOString().split("T")[0],
             }).unwrap();
 
             const { isSubmitted } = response.data;
@@ -59,8 +59,8 @@ export default function AdmissionVerification() {
                 sessionStorage.setItem(
                     "admissionVerification",
                     JSON.stringify({
-                        birthRegistrationNo,
-                        dateOfBirth,
+                        brn,
+                        dob,
                     })
                 );
 
@@ -111,11 +111,11 @@ export default function AdmissionVerification() {
                             type="text"
                             inputMode="numeric"
                             maxLength={17}
-                            value={birthRegistrationNo}
+                            value={brn}
                             onChange={(e) => {
                                 const value = e.target.value.replace(/\D/g, "");
 
-                                setBirthRegistrationNo(value);
+                                setbrn(value);
                                 setError(false);
                             }}
                             placeholder="Enter 17 digit BRN"
@@ -123,7 +123,7 @@ export default function AdmissionVerification() {
                         />
 
                         <p className="text-xs text-muted-foreground">
-                            {birthRegistrationNo.length}/17 digits
+                            {brn.length}/17 digits
                         </p>
                     </div>
 
@@ -135,9 +135,9 @@ export default function AdmissionVerification() {
 
                         <input
                             type="date"
-                            value={dateOfBirth}
+                            value={dob}
                             onChange={(e) => {
-                                setDateOfBirth(e.target.value);
+                                setdob(e.target.value);
                                 setError(false);
                             }}
                             className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"

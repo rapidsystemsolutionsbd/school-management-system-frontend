@@ -21,7 +21,7 @@ interface AddYearProps {
     onClose: () => void;
     onSubmit: (data: IYearSetupForm, id?: string) => void;
     yearItem?: IYearSetup | null;
-    isLoading?: boolean;
+    isLoading: boolean;
 }
 
 export default function AddYear({
