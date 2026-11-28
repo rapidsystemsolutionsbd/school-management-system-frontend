@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from "react";
 import { useForm, useFormContext } from "react-hook-form";
-import { CheckCircle2, FileText, ShieldCheck, UserRound } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 
 import { Form } from "@/components/form";
 import { Button } from "@/components/common/buttons";
@@ -17,68 +17,11 @@ import AddressInfo from "./AddressInfo";
 
 import type { StudentAdmissionFormValues } from "@/features/students/student.types";
 import { useRouter } from "next/navigation";
+import { toast } from "react-toastify";
+import { getApiErrorMessage } from "@/lib/ApiErrorHandle";
+import { useAdmitStudentMutation } from "@/lib/api/admissionApi";
 
-type AdmissionStep = 1 | 2 | 3;
 
-interface IVerificationData {
-    brn: string;
-    dob: string;
-}
-
-function StepIndicator({ currentStep }: { currentStep: AdmissionStep }) {
-    const steps = [
-        { id: 1, label: "Verification", icon: ShieldCheck },
-        { id: 2, label: "Admission Form", icon: FileText },
-        { id: 3, label: "Completed", icon: CheckCircle2 },
-    ];
-
-    return (
-        <div className="mb-8">
-            <div className="flex items-center justify-between">
-                {steps.map((step, index) => {
-                    const Icon = step.icon;
-                    const completed = currentStep > step.id;
-                    const active = currentStep === step.id;
-
-                    return (
-                        <div key={step.id} className="flex flex-1 items-center last:flex-none">
-                            <div className="flex flex-col items-center gap-2">
-                                <div
-                                    className={`flex h-10 w-10 items-center justify-center rounded-full border ${completed || active
-                                        ? "border-primary bg-primary text-primary-foreground"
-                                        : "border-border bg-card text-muted-foreground"
-                                        }`}
-                                >
-                                    {completed ? (
-                                        <CheckCircle2 size={20} />
-                                    ) : (
-                                        <Icon size={20} />
-                                    )}
-                                </div>
-
-                                <span
-                                    className={`whitespace-nowrap text-xs font-medium sm:text-sm ${active || completed
-                                        ? "text-foreground"
-                                        : "text-muted-foreground"
-                                        }`}
-                                >
-                                    {step.label}
-                                </span>
-                            </div>
-
-                            {index !== steps.length - 1 && (
-                                <div
-                                    className={`mx-2 mb-6 h-0.5 flex-1 ${completed ? "bg-primary" : "bg-border"
-                                        }`}
-                                />
-                            )}
-                        </div>
-                    );
-                })}
-            </div>
-        </div>
-    );
-}
 
 function AddressSync() {
     const { watch, setValue } =
@@ -118,7 +61,6 @@ function AddressSync() {
 
     return null;
 }
-
 const defaultValues: StudentAdmissionFormValues = {
     admissionNo: "AUTO",
     studentId: "AUTO",
@@ -132,7 +74,7 @@ const defaultValues: StudentAdmissionFormValues = {
     studentPhoto: undefined,
     disabilityOrSpecialNeeds: "",
 
-    academicYear: "",
+    academicYearId: "",
     class: "",
     previousSchool: "",
     previousClass: "",
@@ -180,7 +122,8 @@ const defaultValues: StudentAdmissionFormValues = {
 export function StudentAdmissionForm() {
     const router = useRouter();
     const [isSubmitted, setIsSubmitted] = useState(false);
-
+    const [admitStudent, { isLoading: isSubmitting }] =
+        useAdmitStudentMutation();
     const form = useForm<StudentAdmissionFormValues>({
         defaultValues,
         mode: "onBlur",
@@ -206,26 +149,112 @@ export function StudentAdmissionForm() {
         form.setValue("dob", parsed.dob);
     }, [form, router]);
 
+
     const handleSubmit = async (data: StudentAdmissionFormValues) => {
+        const payload = {
+            basicInfo: {
+                studentName: data.name,
+                dateOfBirth: data.dob,
+                gender: data.gender,
+                bloodGroup: data.bloodGroup,
+                religion: data.religion,
+                birthRegistrationNo: data.brn,
+                disabilityOrSpecialNeeds: data.disabilityOrSpecialNeeds,
+                photoUrl: "",
+            },
+
+            academicInfo: {
+                academicYearId: data.academicYearId,
+                classId: data.class,
+                roll: "",
+                admissionDate: new Date().toISOString().split("T")[0],
+                previousSchool: data.previousSchool,
+                previousClass: data.previousClass,
+            },
+
+            father: {
+                name: data.fatherName,
+                nid: data.fatherNid,
+                occupation: data.fatherOccupation,
+                mobile: data.fatherMobile,
+                email: data.fatherEmail,
+                annualIncome: Number(data.fatherAnnualIncome) || 0,
+            },
+
+            mother: {
+                name: data.motherName,
+                nid: data.motherNid,
+                occupation: data.motherOccupation,
+                mobile: data.motherMobile,
+                email: data.motherEmail,
+                annualIncome: 0,
+            },
+
+            guardian: {
+                guardianType: data.guardianType,
+                name: data.guardianName,
+                relationship: data.guardianRelationship,
+                mobile: data.guardianMobile,
+                nid: data.guardianNid,
+                occupation: data.guardianOccupation,
+            },
+
+            presentAddress: {
+                division: data.presentDivision,
+                district: data.presentDistrict,
+                upazila: data.presentUpazila,
+                union: data.presentUnion,
+                postOffice: data.presentPostOffice,
+                postCode: "",
+                villageRoad: data.presentVillageRoad,
+                houseNo: data.presentHouseNo,
+            },
+
+            sameAsPresentAddress: data.sameAsPresentAddress,
+
+            permanentAddress: {
+                division: data.sameAsPresentAddress
+                    ? data.presentDivision
+                    : data.permanentDivision,
+                district: data.sameAsPresentAddress
+                    ? data.presentDistrict
+                    : data.permanentDistrict,
+                upazila: data.sameAsPresentAddress
+                    ? data.presentUpazila
+                    : data.permanentUpazila,
+                union: data.sameAsPresentAddress
+                    ? data.presentUnion
+                    : data.permanentUnion,
+                postOffice: data.sameAsPresentAddress
+                    ? data.presentPostOffice
+                    : data.permanentPostOffice,
+                postCode: "",
+                villageRoad: data.sameAsPresentAddress
+                    ? data.presentVillageRoad
+                    : data.permanentVillageRoad,
+                houseNo: data.sameAsPresentAddress
+                    ? data.presentHouseNo
+                    : data.permanentHouseNo,
+            },
+        };
+
         try {
-            /*
-             * TODO: Submit admission using RTK Query mutation.
-             *
-             * const response = await createAdmission(data).unwrap();
-             */
+            console.log("Admission Payload:", payload);
 
-            console.log("Student Admission:", data);
+            const response = await admitStudent(payload).unwrap();
 
-            sessionStorage.removeItem("admissionVerification");
+            if (response.success) {
+                sessionStorage.removeItem("admissionVerification");
+                setIsSubmitted(true);
 
-            setIsSubmitted(true);
+                toast.success(
+                    response.message || "Admission submitted successfully."
+                );
+            }
         } catch (error) {
             console.error("Admission submission failed:", error);
+            getApiErrorMessage(error);
         }
-    };
-
-    const handleReset = () => {
-        form.reset(defaultValues);
     };
 
     if (isSubmitted) {
@@ -301,15 +330,9 @@ export function StudentAdmissionForm() {
 
                 <div className="flex justify-end gap-3">
                     <Button
-                        type="reset"
-                        onClick={handleReset}
-                    >
-                        Reset
-                    </Button>
-
-                    <Button
                         type="submit"
-                        loading={form.formState.isSubmitting}
+                        disabled={isSubmitting}
+                        loading={isSubmitting}
                         loadingText="Submitting..."
                     >
                         Submit Admission

@@ -30,16 +30,25 @@ export function FormSelect<T extends FieldValues>({ name, label, options, requir
 
     const currentValue = watch(name);
 
+    // React.useEffect(() => {
+    //     if (options.length === 1 && !currentValue) {
+    //         setValue(name, options[0].name as never, {
+    //             shouldValidate: true,
+    //             shouldDirty: false,
+    //         });
+    //     }
+    // }, [options, name, currentValue, setValue]);
+
     React.useEffect(() => {
         if (options.length === 1 && !currentValue) {
-            setValue(name, options[0].name as never, {
+            setValue(name, options[0].id as never, {
                 shouldValidate: true,
                 shouldDirty: false,
             });
         }
     }, [options, name, currentValue, setValue]);
-    const error = errors[name];
 
+    const error = errors[name];
     const errorMessage = error?.message?.toString();
 
     return (

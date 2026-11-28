@@ -14,7 +14,7 @@ import type { IStudentForm } from "../registration/student.types";
 import { getStudentDefaultValues } from "../registration/student.constants";
 import { studentSchema } from "../registration/student.schema";
 import { ISetupOption } from "../../configuration/class-config/class-configuration.types";
-import { classOptions, groupOptions, sectionOptions, shiftOptions, versionOptions } from "@/features/students/student.constants";
+import { useSetupOptions } from "@/hooks/useSetupOptions";
 
 
 
@@ -107,6 +107,8 @@ export default function StudentUpdateClass() {
     const [isSearching, setIsSearching] = useState(false);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
+
+    const { versions, shifts, classes, groups, sections } = useSetupOptions()
 
     const [classUpdateForm, setClassUpdateForm] =
         useState<IClassUpdateForm>(initialClassUpdateValues);
@@ -370,31 +372,31 @@ export default function StudentUpdateClass() {
                                                 </td>
                                                 <td className="px-3 py-3">
                                                     {getOptionName(
-                                                        versionOptions,
+                                                        versions,
                                                         student.versionId,
                                                     )}
                                                 </td>
                                                 <td className="px-3 py-3">
                                                     {getOptionName(
-                                                        shiftOptions,
+                                                        shifts,
                                                         student.shiftId,
                                                     )}
                                                 </td>
                                                 <td className="px-3 py-3">
                                                     {getOptionName(
-                                                        classOptions,
+                                                        classes,
                                                         student.classId,
                                                     )}
                                                 </td>
                                                 <td className="px-3 py-3">
                                                     {getOptionName(
-                                                        sectionOptions,
+                                                        sections,
                                                         student.sectionId,
                                                     )}
                                                 </td>
                                                 <td className="px-3 py-3">
                                                     {getOptionName(
-                                                        groupOptions,
+                                                        groups,
                                                         student.groupId,
                                                     )}
                                                 </td>
@@ -473,27 +475,27 @@ export default function StudentUpdateClass() {
                                     {
                                         key: "versionId",
                                         label: "Version",
-                                        options: versionOptions,
+                                        options: versions,
                                     },
                                     {
                                         key: "shiftId",
                                         label: "Shift",
-                                        options: shiftOptions,
+                                        options: shifts,
                                     },
                                     {
                                         key: "classId",
                                         label: "Class",
-                                        options: classOptions,
+                                        options: classes,
                                     },
                                     {
                                         key: "sectionId",
                                         label: "Section",
-                                        options: sectionOptions,
+                                        options: sections,
                                     },
                                     {
                                         key: "groupId",
                                         label: "Group",
-                                        options: groupOptions,
+                                        options: groups,
                                     },
                                 ] as const
                             ).map((field) => (

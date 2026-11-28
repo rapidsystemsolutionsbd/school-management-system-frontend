@@ -2,17 +2,19 @@
 
 import { FormField, FormSelect } from "@/components/form";
 
-import {
-    classOptions,
-    sectionOptions,
-    versionOptions,
-    shiftOptions,
-    groupOptions,
-} from "@/features/students/student.constants";
+
 
 import { IStudent } from "./student.type";
+import { useSetupOptions } from "@/hooks/useSetupOptions";
 
 export function ClassInfo() {
+    const {
+        classes,
+        sections,
+        versions,
+        shifts,
+        groups,
+    } = useSetupOptions()
     return (
         <section className="space-y-5">
             <div>
@@ -31,27 +33,27 @@ export function ClassInfo() {
                 <FormSelect<IStudent>
                     name="version"
                     label="Version"
-                    options={versionOptions}
+                    options={versions}
                     required
                 />
 
                 <FormSelect<IStudent>
                     name="shift"
                     label="Shift"
-                    options={shiftOptions}
+                    options={shifts}
                     required
                 />
                 <FormSelect<IStudent>
                     name="class"
                     label="Class"
-                    options={classOptions}
+                    options={classes}
                     required
                 />
 
                 <FormSelect<IStudent>
                     name="section"
                     label="Section"
-                    options={sectionOptions}
+                    options={sections}
                     required
                 />
 
@@ -59,7 +61,7 @@ export function ClassInfo() {
                 <FormSelect<IStudent>
                     name="group"
                     label="Group"
-                    options={groupOptions}
+                    options={groups}
                 />
             </div>
         </section>

@@ -16,7 +16,7 @@ import {
 } from "./period.schema";
 
 import { periodOptions } from "./period.constants";
-import { sectionOptions } from "@/features/students/student.constants";
+import { useSetupOptions } from "@/hooks/useSetupOptions";
 
 interface IPeriodConfiguration extends IPeriodConfigurationForm {
     id: string;
@@ -48,7 +48,7 @@ export default function AddPeriod({
         mode: "onBlur",
         defaultValues: EMPTY_VALUES,
     });
-
+    const { sections } = useSetupOptions()
     useEffect(() => {
         if (!open) return;
 
@@ -126,7 +126,7 @@ export default function AddPeriod({
                             />
 
                             <GroupCheckboxDropdown<IPeriodConfigurationForm>
-                                activeOptions={sectionOptions}
+                                activeOptions={sections}
                                 title="Section"
                                 name="sectionIds"
                             />

@@ -40,7 +40,7 @@ export const EMPTY_ATTENDANCE_VALUES: ITakeAttendanceForm = {
 
 /* Demo data: replace with setup/API data later. */
 
-export const sectionOptions: IAttendanceOption[] = [
+export const sections: IAttendanceOption[] = [
     { id: "section-001", name: "Doyel" },
     { id: "section-002", name: "Payra" },
     { id: "section-003", name: "Tiya" },

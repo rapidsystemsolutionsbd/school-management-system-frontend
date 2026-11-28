@@ -36,6 +36,12 @@ export function FormField<T extends FieldValues>({ name, label, required = false
                     id={name}
                     {...register(name)}
                     {...props}
+                    onWheel={(e) => {
+                        if (props.type === "number") {
+                            e.currentTarget.blur();
+                        }
+                        props.onWheel?.(e);
+                    }}
                     className={cn(
                         "peer w-full h-11 rounded-md appearance-none border",
                         "border-input bg-background",

@@ -32,7 +32,7 @@ export const studentAdmissionSchema = z.object({
     // Academic Information
     // =========================
 
-    academicYear: z.string().min(1, "Academic year is required"),
+    academicYearId: z.string().min(1, "Academic year is required"),
 
     class: z.string().min(1, "Class is required"),
 

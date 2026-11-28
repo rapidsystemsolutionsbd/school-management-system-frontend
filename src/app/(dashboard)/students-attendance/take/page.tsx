@@ -11,7 +11,7 @@ import {
     EMPTY_ATTENDANCE_VALUES,
     initialAttendanceStudents,
     periodOptions,
-    sectionOptions,
+    sections,
 } from "./take-attendance.constants";
 
 import type {
@@ -210,7 +210,7 @@ export default function TakeAttendancePage() {
                 date={date}
                 sectionId={sectionId}
                 periodId={periodId}
-                sectionOptions={sectionOptions}
+                sections={sections}
                 periodOptions={periodOptions}
                 students={students}
                 attendances={attendances}

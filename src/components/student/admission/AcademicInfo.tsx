@@ -2,11 +2,13 @@
 
 import { FormField, FormSelect } from "@/components/form";
 
-import { academicYearOptions, classOptions, previousClassOptions } from "@/features/students/student.constants";
-
 import type { StudentAdmissionFormValues } from "@/features/students/student.types";
+import { useSetupOptions } from "@/hooks/useSetupOptions";
 
 export function AcademicInfo() {
+    const { classes, } = useSetupOptions()
+    const academicYear = [{ name: "2021", id: "df3e2792-6707-48fb-b96d-c43661f4af49" }]
+
     return (
         <section className="space-y-5">
             <div>
@@ -15,14 +17,14 @@ export function AcademicInfo() {
             </div>
 
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-                <FormSelect<StudentAdmissionFormValues> name="academicYear" label="Academic Year" options={academicYearOptions} required />
+                <FormSelect<StudentAdmissionFormValues> name="academicYearId" label="Academic Year" options={academicYear} required disabled />
 
-                <FormSelect<StudentAdmissionFormValues> name="class" label="Class" options={classOptions} required />
+                <FormSelect<StudentAdmissionFormValues> name="class" label="Class" options={classes} required />
 
-                <FormSelect<StudentAdmissionFormValues> name="previousClass" label="Previous Class" options={previousClassOptions} />
+                <FormField<StudentAdmissionFormValues> name="previousClass" label="Previous Class" />
 
                 <div className="md:col-span-2 lg:col-span-3">
-                    <FormField<StudentAdmissionFormValues> name="previousSchool" label="Previous School" />
+                    <FormField<StudentAdmissionFormValues> name="previousSchool" label="Previous School Name" />
                 </div>
             </div>
         </section>

@@ -12,16 +12,14 @@ import { Button } from "@/components/common/buttons";
 import GroupCheckboxDropdown from "@/components/form/GroupCheckboxDropdown";
 
 import {
-    academicYearOptions,
-    classOptions,
     feeHeadOptions,
     feeSubHeadOptions,
-    groupOptions,
     monthsOptions,
-    sectionOptions,
     statusOptions,
     studentOptions,
 } from "@/features/students/student.constants";
+
+import { useSetupOptions } from "@/hooks/useSetupOptions";
 
 export interface IStudentFilter {
     year: string | string[];
@@ -36,8 +34,18 @@ export interface IStudentFilter {
 }
 
 type StudentFilterField = keyof IStudentFilter;
-// ReusableFilter.tsx
 
+interface IFilterOption {
+    name: string;
+    id: string;
+}
+
+interface ReusableFilterProps {
+    fields: StudentFilterField[];
+    multiple?: StudentFilterField[];
+    onSearch: (values: IStudentFilter) => void | Promise<void>;
+    isSearching?: boolean;
+}
 
 const requiredMessages: Record<StudentFilterField, string> = {
     year: "Please select an academic year.",
@@ -86,71 +94,44 @@ const createFilterSchema = (
     });
 };
 
-
-
-interface IFilterOption {
-    name: string;
-    id: string;
-}
-
-interface ReusableFilterProps {
-    fields: StudentFilterField[];
-    multiple?: StudentFilterField[];
-    onSearch: (values: IStudentFilter) => void | Promise<void>;
-    isSearching?: boolean;
-}
-
-const filterConfig: Record<
+const filterLabels: Record<
     StudentFilterField,
-    {
-        label: string;
-        options: IFilterOption[];
-        placeholder: string;
-    }
+    { label: string; placeholder: string }
 > = {
     year: {
         label: "Academic Year",
-        options: academicYearOptions,
         placeholder: "Select Year",
     },
     class: {
         label: "Class",
-        options: classOptions,
         placeholder: "Select Class",
     },
     section: {
         label: "Section",
-        options: sectionOptions,
         placeholder: "Select Section",
     },
     group: {
         label: "Group",
-        options: groupOptions,
         placeholder: "Select Group",
     },
     status: {
         label: "Status",
-        options: statusOptions,
         placeholder: "Select Status",
     },
     months: {
         label: "Months",
-        options: monthsOptions,
         placeholder: "Select Months",
     },
     feeHead: {
         label: "Fee Head",
-        options: feeHeadOptions,
         placeholder: "Select Fee Head",
     },
     feeSubHead: {
         label: "Fee Sub Head",
-        options: feeSubHeadOptions,
         placeholder: "Select Fee Sub Head",
     },
     students: {
         label: "Students",
-        options: studentOptions, // This will be populated dynamically based on the selected filters
         placeholder: "Select Students",
     },
 };
@@ -161,13 +142,29 @@ export function ReusableFilter({
     onSearch,
     isSearching = false,
 }: ReusableFilterProps) {
+    const { academicYears } = useSetupOptions();
 
     const dynamicFilterSchema = React.useMemo(
         () => createFilterSchema(fields, multiple),
         [fields, multiple]
     );
 
+    const { classes, sections, groups } = useSetupOptions()
+
+
     type FilterFormValues = z.infer<typeof dynamicFilterSchema>;
+
+    const optionsMap: Record<StudentFilterField, IFilterOption[]> = {
+        year: academicYears,
+        class: classes,
+        section: sections,
+        group: groups,
+        status: statusOptions,
+        months: monthsOptions,
+        feeHead: feeHeadOptions,
+        feeSubHead: feeSubHeadOptions,
+        students: studentOptions,
+    };
 
     const defaultValues = React.useMemo<FilterFormValues>(
         () => ({
@@ -184,14 +181,11 @@ export function ReusableFilter({
         [multiple]
     );
 
-
-
     const form = useForm<FilterFormValues>({
         resolver: zodResolver(dynamicFilterSchema),
         defaultValues,
         mode: "onSubmit",
     });
-
 
     const handleSearch = async () => {
         const isValid = await form.trigger(fields);
@@ -206,12 +200,16 @@ export function ReusableFilter({
             <div className="rounded-xl border border-border bg-card p-4 shadow-sm">
                 <div
                     className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-[repeat(var(--filter-columns),minmax(0,1fr))]"
-                    style={{
-                        "--filter-columns": fields.length + 1,
-                    } as React.CSSProperties}
+                    style={
+                        {
+                            "--filter-columns": fields.length + 1,
+                        } as React.CSSProperties
+                    }
                 >
                     {fields.map((field) => {
-                        const config = filterConfig[field];
+                        const config = filterLabels[field];
+                        const options = optionsMap[field];
+                        const isRequired = fields.includes(field);
 
                         if (multiple.includes(field)) {
                             return (
@@ -219,9 +217,9 @@ export function ReusableFilter({
                                     key={field}
                                     name={field}
                                     title={config.label}
-                                    activeOptions={config.options}
+                                    activeOptions={options}
                                     placeholder={config.placeholder}
-                                    required
+                                    required={isRequired}
                                 />
                             );
                         }
@@ -231,7 +229,7 @@ export function ReusableFilter({
                                 key={field}
                                 name={field}
                                 label={config.label}
-                                options={config.options}
+                                options={options}
                                 placeholder={config.placeholder}
                             />
                         );

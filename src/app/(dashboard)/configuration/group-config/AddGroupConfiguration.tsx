@@ -17,8 +17,9 @@ import type {
     IGroupConfigurationForm,
 } from "./group-configuration.types";
 import { getGroupConfigurationDefaultValues, } from "./group-configuration.constants";
-import { classOptions, groupOptions, versionOptions } from "@/features/students/student.constants";
+
 import GroupCheckboxDropdown from "@/components/form/GroupCheckboxDropdown";
+import { useSetupOptions } from "@/hooks/useSetupOptions";
 
 interface AddGroupConfigurationProps {
     open: boolean;
@@ -41,6 +42,12 @@ export default function AddGroupConfiguration({
         defaultValues: getGroupConfigurationDefaultValues(),
         mode: "onBlur",
     });
+
+    const {
+        classes,
+        versions,
+        groups,
+    } = useSetupOptions();
 
     const { handleSubmit, reset } = form;
     const isEdit = Boolean(groupItem);
@@ -129,7 +136,7 @@ export default function AddGroupConfiguration({
                                 name="classId"
                                 label="Class Name"
                                 placeholder="Select a class"
-                                options={classOptions}
+                                options={classes}
                                 required
                             />
 
@@ -137,11 +144,11 @@ export default function AddGroupConfiguration({
                                 name="versionId"
                                 label="Version Name"
                                 placeholder="Select a version"
-                                options={versionOptions}
+                                options={versions}
                                 required
                             />
 
-                            <GroupCheckboxDropdown title="groupid" name="Group" activeOptions={groupOptions} />
+                            <GroupCheckboxDropdown title="groupId" name="Group" activeOptions={groups} />
 
                         </div>
 

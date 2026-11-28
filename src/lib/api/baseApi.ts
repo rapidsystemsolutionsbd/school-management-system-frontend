@@ -28,5 +28,20 @@ export const baseApi = createApi({
 
     endpoints: () => ({}),
 
-    tagTypes: ["Auth", "Student", "Teacher", "Class", "Attendance", "Role", "AcademicYear", "Version", "Section", "Shift", "Group"],
+    tagTypes: [
+        "Auth",
+        "Student",
+        "Teacher",
+        "Class",
+        "Attendance",
+        "Role",
+        "AcademicYear",
+        "Version",
+        "Section",
+        "Shift",
+        "Group",
+        "ClassConfig",
+        "StudentAdmission",
+    ],
+
 });

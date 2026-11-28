@@ -40,7 +40,8 @@ import {
     handleDownloadSample,
     handleImportExcel,
 } from "./excel";
-import { academicYearOptions, genderOptions, groupOptions, religionOptions, sectionOptions } from "@/features/students/student.constants";
+import { genderOptions, religionOptions } from "@/features/students/student.constants";
+import { useSetupOptions } from "@/hooks/useSetupOptions";
 
 interface StudentSelectionFormProps {
     mode: StudentIdMode;
@@ -49,6 +50,7 @@ interface StudentSelectionFormProps {
 export default function StudentSelectionForm({
     mode,
 }: StudentSelectionFormProps) {
+    const { academicYears, groups, sections } = useSetupOptions()
     const isAutoMode = mode === "auto";
 
     const schema = isAutoMode
@@ -164,21 +166,21 @@ export default function StudentSelectionForm({
                         <FormSelect<IStudentForm>
                             name="year"
                             label="Academic Year"
-                            options={academicYearOptions}
+                            options={academicYears}
                             required
                         />
 
                         <FormSelect<IStudentForm>
                             name="section"
                             label="Section"
-                            options={sectionOptions}
+                            options={sections}
                             required
                         />
 
                         <FormSelect<IStudentForm>
                             name="group"
                             label="Group"
-                            options={groupOptions}
+                            options={groups}
                             required
                         />
 

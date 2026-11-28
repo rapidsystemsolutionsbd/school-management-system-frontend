@@ -2,7 +2,7 @@
 
 import { FormField, FormSelect } from "@/components/form";
 
-import { bloodGroupOptions, genderOptions, religionOptions } from "@/features/students/student.constants";
+import { bloodgroups, genderOptions, religionOptions } from "@/features/students/student.constants";
 
 import type { StudentAdmissionFormValues } from "@/features/students/student.types";
 
@@ -19,18 +19,18 @@ export function StudentBasicInfo() {
 
                 <FormField<StudentAdmissionFormValues> name="name" label="Student Name (English)" required />
 
-                <FormField<StudentAdmissionFormValues> name="dob" label="Date of Birth" type="date" required />
+                <FormField<StudentAdmissionFormValues> name="dob" label="Date of Birth" type="date" required disabled />
 
                 <FormSelect<StudentAdmissionFormValues> name="gender" label="Gender" options={genderOptions} required />
 
-                <FormSelect<StudentAdmissionFormValues> name="bloodGroup" label="Blood Group" options={bloodGroupOptions} />
+                <FormSelect<StudentAdmissionFormValues> name="bloodGroup" label="Blood Group" options={bloodgroups} />
 
                 <FormSelect<StudentAdmissionFormValues> name="religion" label="Religion" options={religionOptions} />
 
                 <FormField<StudentAdmissionFormValues>
                     name="brn"
                     label="Birth Registration No."
-
+                    disabled
                     maxLength={17}
                     required
                 />

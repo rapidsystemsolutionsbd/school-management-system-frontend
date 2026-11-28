@@ -16,7 +16,7 @@ import type {
     IGroupConfigurationForm,
 } from "./group-configuration.types";
 import type { ISetupOption } from "../class-config/class-configuration.types";
-import { classOptions, groupOptions, versionOptions } from "@/features/students/student.constants";
+import { useSetupOptions } from "@/hooks/useSetupOptions";
 
 const initialConfigurations: IGroupConfiguration[] = [
     {
@@ -46,6 +46,8 @@ export default function GroupConfigurationPage() {
     const [configurations, setConfigurations] =
         useState<IGroupConfiguration[]>(initialConfigurations);
 
+    const { classes: classes, groups: groups, versions: versions } = useSetupOptions()
+
     const [openModal, setOpenModal] = useState(false);
 
     const [selectedConfiguration, setSelectedConfiguration] =
@@ -61,7 +63,7 @@ export default function GroupConfigurationPage() {
         ids
             .map(
                 (id) =>
-                    groupOptions.find((group) => group.id === id)
+                    groups.find((group) => group.id === id)
                         ?.name
             )
             .filter((name): name is string => Boolean(name));
@@ -82,7 +84,7 @@ export default function GroupConfigurationPage() {
 
     const handleDelete = (item: IGroupConfiguration) => {
         const confirmed = window.confirm(
-            `Are you sure you want to delete the group configuration for ${getOptionName(item.classId, classOptions)}?`
+            `Are you sure you want to delete the group configuration for ${getOptionName(item.classId, classes)}?`
         );
 
         if (!confirmed) return;
@@ -135,7 +137,7 @@ export default function GroupConfigurationPage() {
             header: "Class Name",
             render: (value) => (
                 <span className="text-foreground font-semibold">
-                    {getOptionName(String(value), classOptions)}
+                    {getOptionName(String(value), classes)}
                 </span>
             ),
         },
@@ -144,7 +146,7 @@ export default function GroupConfigurationPage() {
             header: "Version Name",
             render: (value) => (
                 <span className="text-foreground">
-                    {getOptionName(String(value), versionOptions)}
+                    {getOptionName(String(value), versions)}
                 </span>
             ),
         },

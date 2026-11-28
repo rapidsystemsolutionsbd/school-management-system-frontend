@@ -30,7 +30,7 @@ interface AddAttendanceProps {
     date: string;
     sectionId: string;
     periodId: string;
-    sectionOptions: IAttendanceOption[];
+    sections: IAttendanceOption[];
     periodOptions: IAttendanceOption[];
     students: IAttendanceStudent[];
     attendances: IAttendanceRecord[];
@@ -55,7 +55,7 @@ export default function AddAttendance({
     date,
     sectionId,
     periodId,
-    sectionOptions,
+    sections,
     periodOptions,
     students,
     attendances,
@@ -135,7 +135,7 @@ export default function AddAttendance({
                         <FormSelect<IAttendanceFilterForm>
                             name="sectionId"
                             label="Section"
-                            options={sectionOptions}
+                            options={sections}
                             placeholder="Select section"
                             required
                         />

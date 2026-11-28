@@ -17,9 +17,10 @@ import { classConfigurationSchema } from "./class-configuration.schema";
 import type {
     IClassConfiguration,
     IClassConfigurationForm,
-    ISetupOption,
 } from "./class-configuration.types";
 import { getClassConfigurationDefaultValues } from "./class-configuration.constants";
+import { useSetupOptions } from "@/hooks/useSetupOptions";
+
 
 interface AddClassConfigurationProps {
     open: boolean;
@@ -29,10 +30,7 @@ interface AddClassConfigurationProps {
         id?: string
     ) => void;
     classItem?: IClassConfiguration | null;
-    classes: ISetupOption[];
-    versions: ISetupOption[];
-    shifts: ISetupOption[];
-    sections: ISetupOption[];
+    isLoading: boolean
 }
 
 export default function AddClassConfiguration({
@@ -40,10 +38,7 @@ export default function AddClassConfiguration({
     onClose,
     onSubmit,
     classItem = null,
-    classes,
-    versions,
-    shifts,
-    sections,
+    isLoading = false,
 }: AddClassConfigurationProps) {
     const form = useForm<IClassConfigurationForm>({
         resolver: zodResolver(classConfigurationSchema),
@@ -51,6 +46,12 @@ export default function AddClassConfiguration({
         mode: "onBlur",
     });
 
+    const {
+        classes,
+        versions,
+        shifts,
+        sections
+    } = useSetupOptions();
 
     const { handleSubmit, reset } = form;
     const isEdit = Boolean(classItem);
@@ -80,11 +81,7 @@ export default function AddClassConfiguration({
 
     if (!open) return null;
 
-    // const toSelectOptions = (items: ISetupOption[]) =>
-    //     items.map((item) => ({
-    //         label: item.name,
-    //         value: item.id,
-    //     }));
+
 
     return (
         <FormProvider {...form}>
@@ -152,7 +149,7 @@ export default function AddClassConfiguration({
                             <FormSelect<IClassConfigurationForm>
                                 name="versionId"
                                 label="Version Name"
-                                placeholder="Select a version"
+                                // placeholder="Select a version"
                                 options={versions}
                                 required
                             />
@@ -197,10 +194,14 @@ export default function AddClassConfiguration({
                                 Cancel
                             </Button>
 
-                            <Button type="submit" size="md">
-                                {isEdit
-                                    ? "Update Configuration"
-                                    : "Create Configuration"}
+                            <Button type="submit" size="md" disabled={isLoading}>
+                                {isLoading
+                                    ? isEdit
+                                        ? "Updating..."
+                                        : "Creating..."
+                                    : isEdit
+                                        ? "Update Configuration"
+                                        : "Create Configuration"}
                             </Button>
                         </div>
                     </form>

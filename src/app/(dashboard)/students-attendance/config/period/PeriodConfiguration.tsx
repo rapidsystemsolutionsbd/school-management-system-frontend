@@ -13,7 +13,7 @@ import {
 import AddPeriod from "./AddPeriod";
 import type { IPeriodConfigurationForm } from "./period.schema";
 import { periodOptions } from "./period.constants";
-import { sectionOptions } from "@/features/students/student.constants";
+import { useSetupOptions } from "@/hooks/useSetupOptions";
 
 interface IPeriodConfiguration extends IPeriodConfigurationForm {
     id: string;
@@ -25,7 +25,7 @@ export default function PeriodConfigurationPage() {
     const [openModal, setOpenModal] = useState(false);
     const [selectedPeriod, setSelectedPeriod] =
         useState<IPeriodConfiguration | null>(null);
-
+    const { sections } = useSetupOptions()
     const assignedSections = useMemo(
         () => new Set(periods.flatMap((item) => item.sectionIds)).size,
         [periods]
@@ -88,7 +88,7 @@ export default function PeriodConfigurationPage() {
         ids
             .map(
                 (id) =>
-                    sectionOptions.find((section) => section.id === id)?.name ??
+                    sections.find((section) => section.id === id)?.name ??
                     id
             )
             .join(", ");

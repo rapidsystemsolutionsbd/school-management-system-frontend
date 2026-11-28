@@ -7,7 +7,7 @@ export const genderOptions: ISetupOption[] = [
     { name: "Other", id: "other" },
 ];
 
-export const bloodGroupOptions: ISetupOption[] = [
+export const bloodgroups: ISetupOption[] = [
     { name: "A+", id: "A+" },
     { name: "A-", id: "A-" },
     { name: "B+", id: "B+" },
@@ -26,13 +26,6 @@ export const religionOptions: ISetupOption[] = [
     { name: "Other", id: "other" },
 ];
 
-export const previousClassOptions: ISetupOption[] = [
-    { name: "Class 5", id: "5" },
-    { name: "Class 6", id: "6" },
-    { name: "Class 7", id: "7" },
-    { name: "Class 8", id: "8" },
-    { name: "Class 9", id: "9" },
-];
 
 export const guardianTypeOptions: ISetupOption[] = [
     { name: "Father", id: "father" },
@@ -51,25 +44,6 @@ export const relationshipOptions: ISetupOption[] = [
     { name: "Other", id: "other" },
 ];
 
-export const academicYearOptions: ISetupOption[] = [
-    { name: "2026", id: "2026" },
-    { name: "2027", id: "2027" },
-    { name: "2028", id: "2028" },
-];
-
-export const classOptions: ISetupOption[] = [
-    { id: "class-001", name: "Class 6", isActive: true },
-    { id: "class-002", name: "Class 7", isActive: true },
-    { id: "class-003", name: "Class 8", isActive: true },
-    { id: "class-004", name: "Class 9", isActive: true },
-    { id: "class-005", name: "Class 10", isActive: true },
-];
-
-export const groupOptions: IGroupOption[] = [
-    { id: "group-001", name: "Science" },
-    { id: "group-002", name: "Humanities" },
-    { id: "group-003", name: "Business Studies" },
-];
 export const statusOptions: IGroupOption[] = [
     { name: "Active", id: "active" },
     { name: "Inactive", id: "inactive" },
@@ -90,22 +64,6 @@ export const monthsOptions: IGroupOption[] = [
     { name: "December", id: "december" },
 ]
 
-
-export const versionOptions: ISetupOption[] = [
-    { id: "version-001", name: "Bangla Version", isActive: true },
-];
-
-export const shiftOptions: ISetupOption[] = [
-    { id: "shift-001", name: "Morning", isActive: true },
-    { id: "shift-002", name: "Day", isActive: true },
-];
-
-export const sectionOptions: ISetupOption[] = [
-    { id: "section-001", name: "Doyel", isActive: true },
-    { id: "section-002", name: "Payra", isActive: true },
-    { id: "section-003", name: "Tiya", isActive: true },
-    { id: "section-004", name: "Moyna", isActive: true },
-];
 
 export const feeHeadOptions: ISetupOption[] = [
     { id: "FH-001", name: "Admission Fees" },
