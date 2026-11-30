@@ -29,6 +29,7 @@ interface AddGroupConfigurationProps {
         id?: string
     ) => void;
     groupItem?: IGroupConfiguration | null;
+    isLoading: boolean;
 }
 
 export default function AddGroupConfiguration({
@@ -36,6 +37,7 @@ export default function AddGroupConfiguration({
     onClose,
     onSubmit,
     groupItem = null,
+    isLoading = false
 }: AddGroupConfigurationProps) {
     const form = useForm<IGroupConfigurationForm>({
         resolver: zodResolver(groupConfigurationSchema),
@@ -67,6 +69,12 @@ export default function AddGroupConfiguration({
         });
     }, [open, groupItem, reset]);
 
+    React.useEffect(() => {
+        if (!open) return;
+
+        reset(getGroupConfigurationDefaultValues(groupItem));
+    }, [open, groupItem, reset]);
+
     const handleCancel = () => {
         reset(getGroupConfigurationDefaultValues());
         onClose();
@@ -75,7 +83,9 @@ export default function AddGroupConfiguration({
     const handleFormSubmit = (
         values: IGroupConfigurationForm
     ) => {
+        console.log({ values })
         onSubmit(values, groupItem?.id);
+        groupItem?.id
     };
 
     if (!open) return null;
@@ -90,7 +100,7 @@ export default function AddGroupConfiguration({
                     role="dialog"
                     aria-modal="true"
                     aria-labelledby="group-config-title"
-                    className="modal-content modal-content-open border-border bg-card flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border shadow-2xl"
+                    className="modal-content modal-content-open border-border bg-card flex h-160 w-full max-w-2xl flex-col overflow-hidden rounded-2xl border shadow-2xl"
                     onMouseDown={(event) =>
                         event.stopPropagation()
                     }
@@ -148,7 +158,7 @@ export default function AddGroupConfiguration({
                                 required
                             />
 
-                            <GroupCheckboxDropdown title="groupId" name="Group" activeOptions={groups} />
+                            <GroupCheckboxDropdown title="groupId" name="groupIds" activeOptions={groups} />
 
                         </div>
 
@@ -161,10 +171,14 @@ export default function AddGroupConfiguration({
                                 Cancel
                             </Button>
 
-                            <Button type="submit" size="md">
-                                {isEdit
-                                    ? "Update Configuration"
-                                    : "Create Configuration"}
+                            <Button type="submit" size="md" disabled={isLoading}>
+                                {isLoading
+                                    ? isEdit
+                                        ? "Updating..."
+                                        : "Creating..."
+                                    : isEdit
+                                        ? "Update Configuration"
+                                        : "Create Configuration"}
                             </Button>
                         </div>
                     </form>

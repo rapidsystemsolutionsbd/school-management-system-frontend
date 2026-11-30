@@ -1,9 +1,9 @@
-import type { IGroupConfigurationForm } from "./group-configuration.types";
+import type { IGroupConfiguration, IGroupConfigurationForm } from "./group-configuration.types";
 
 export const getGroupConfigurationDefaultValues =
-    (): IGroupConfigurationForm => ({
-        classId: "",
-        versionId: "",
-        groupIds: [],
+    (groupItem?: IGroupConfiguration | null): IGroupConfigurationForm => ({
+        classId: groupItem?.classId ?? "",
+        versionId: groupItem?.versionId ?? "",
+        groupIds: groupItem?.groupIds ?? [],
     });
 

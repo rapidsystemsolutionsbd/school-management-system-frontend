@@ -1,4 +1,5 @@
 
+import { IClassSetup } from "@/app/(dashboard)/configuration/class-setup/class-setup.types";
 import { baseApi } from "./baseApi";
 
 // ==================== TYPES ====================
@@ -77,6 +78,14 @@ export const admissionApi = baseApi.injectEndpoints({
             }),
         }),
 
+        getAllPublicClasses: builder.query<IClassSetup[], void>({
+            query: () => ({
+                url: "student/admissions/classes",
+                method: "GET",
+            }),
+            providesTags: ["Class"],
+        }),
+
     }),
 });
 
@@ -87,4 +96,5 @@ export const {
     useGetAdmissionByIdQuery,
     useAdmitStudentMutation,
     useVerifyAdmissionMutation,
+    useGetAllPublicClassesQuery
 } = admissionApi;

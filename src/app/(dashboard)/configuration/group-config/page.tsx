@@ -1,6 +1,8 @@
+
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
+import { toast } from "react-toastify";
 
 import { Button } from "@/components/common/buttons";
 import {
@@ -8,129 +10,145 @@ import {
     type TableColumn,
 } from "@/components/common/tables";
 
-import AddGroupConfiguration from "./AddGroupConfiguration";
+import { getApiErrorMessage } from "@/lib/ApiErrorHandle";
 
+import {
+    useGetAllGroupConfigurationsQuery,
+    useCreateGroupConfigurationMutation,
+    useUpdateGroupConfigurationMutation,
+    useDeleteGroupConfigurationMutation,
+} from "@/lib/api/groupConfigApi";
+
+import { useSetupOptions } from "@/hooks/useSetupOptions";
+
+import AddGroupConfiguration from "./AddGroupConfiguration";
 
 import type {
     IGroupConfiguration,
     IGroupConfigurationForm,
 } from "./group-configuration.types";
-import type { ISetupOption } from "../class-config/class-configuration.types";
-import { useSetupOptions } from "@/hooks/useSetupOptions";
 
-const initialConfigurations: IGroupConfiguration[] = [
-    {
-        id: "group-config-001",
-        classId: "class-004",
-        versionId: "version-001",
-        groupIds: ["group-001", "group-002", "group-003"],
-        createdAt: "2026-10-01T09:00:00Z",
-    },
-    {
-        id: "group-config-002",
-        classId: "class-005",
-        versionId: "version-001",
-        groupIds: ["group-001", "group-003"],
-        createdAt: "2026-10-01T09:05:00Z",
-    },
-    {
-        id: "group-config-003",
-        classId: "class-005",
-        versionId: "version-002",
-        groupIds: ["group-001"],
-        createdAt: "2026-10-01T09:10:00Z",
-    },
-];
+import type { ISetupOption } from "../class-config/class-configuration.types";
 
 export default function GroupConfigurationPage() {
-    const [configurations, setConfigurations] =
-        useState<IGroupConfiguration[]>(initialConfigurations);
+    // Get All Group Configurations
+    const {
+        data: configurationsData,
+        isLoading,
+        isFetching,
+    } = useGetAllGroupConfigurationsQuery();
 
-    const { classes: classes, groups: groups, versions: versions } = useSetupOptions()
+    // Setup Options
+    const {
+        classes,
+        groups,
+        versions,
+    } = useSetupOptions();
 
+    // Mutations
+    const [createConfiguration, { isLoading: isCreating }] =
+        useCreateGroupConfigurationMutation();
+
+    const [updateConfiguration, { isLoading: isUpdating }] =
+        useUpdateGroupConfigurationMutation();
+
+    const [deleteConfiguration] =
+        useDeleteGroupConfigurationMutation();
+
+    // States
     const [openModal, setOpenModal] = useState(false);
 
     const [selectedConfiguration, setSelectedConfiguration] =
         useState<IGroupConfiguration | null>(null);
 
-
+    // Get Option Name
     const getOptionName = (
         id: string,
         options: ISetupOption[]
     ) => options.find((item) => item.id === id)?.name ?? "—";
 
+    // Get Group Names
     const getGroupNames = (ids: string[]) =>
         ids
-            .map(
-                (id) =>
-                    groups.find((group) => group.id === id)
-                        ?.name
+            .map((id) =>
+                groups.find((group) => group.id === id)?.name
             )
             .filter((name): name is string => Boolean(name));
 
+    // Open Create Modal
     const handleCreate = () => {
         setSelectedConfiguration(null);
         setOpenModal(true);
     };
 
+    // Open Edit Modal
     const handleEdit = (item: IGroupConfiguration) => {
         setSelectedConfiguration(item);
         setOpenModal(true);
     };
 
+    // View Configuration
     const handleView = (item: IGroupConfiguration) => {
         console.log("View Group Configuration:", item);
     };
 
-    const handleDelete = (item: IGroupConfiguration) => {
+    // Delete Configuration
+    const handleDelete = async (item: IGroupConfiguration) => {
         const confirmed = window.confirm(
             `Are you sure you want to delete the group configuration for ${getOptionName(item.classId, classes)}?`
         );
 
         if (!confirmed) return;
 
-        setConfigurations((previous) =>
-            previous.filter((config) => config.id !== item.id)
-        );
+        try {
+            await deleteConfiguration({
+                classId: item.classId,
+                versionId: item.versionId,
+            }).unwrap();
+
+            toast.success(
+                "Group configuration deleted successfully."
+            );
+        } catch (error) {
+            getApiErrorMessage(error);
+        }
     };
 
-    const handleSave = (
+    // Create / Update Configuration
+    const handleSave = async (
         values: IGroupConfigurationForm,
         id?: string
     ) => {
-        const isDuplicate = configurations.some(
-            (item) =>
-                item.id !== id &&
-                item.classId === values.classId &&
-                item.versionId === values.versionId
-        );
+        console.log({ values })
+        const payload: IGroupConfigurationForm = {
+            classId: values.classId,
+            versionId: values.versionId,
+            groupIds: values.groupIds,
+        };
 
-        if (isDuplicate) {
-            // Show your existing toast/error message
-            return;
+        try {
+            if (selectedConfiguration || id) {
+                await updateConfiguration(payload).unwrap();
+
+                toast.success(
+                    "Group configuration updated successfully."
+                );
+            } else {
+                await createConfiguration(payload).unwrap();
+
+                toast.success(
+                    "Group configuration created successfully."
+                );
+            }
+
+            setOpenModal(false);
+            setSelectedConfiguration(null);
+        } catch (error) {
+            getApiErrorMessage(error);
         }
-
-        if (id) {
-            setConfigurations((previous) =>
-                previous.map((item) =>
-                    item.id === id
-                        ? { ...item, ...values }
-                        : item
-                )
-            );
-        } else {
-            setConfigurations((previous) => [
-                ...previous,
-                {
-                    id: crypto.randomUUID(),
-                    ...values,
-                },
-            ]);
-        }
-
-        setOpenModal(false);
-
     };
+
+    // Table Columns
     const columns: TableColumn<IGroupConfiguration>[] = [
         {
             key: "classId",
@@ -159,19 +177,22 @@ export default function GroupConfigurationPage() {
 
                 return (
                     <div className="flex flex-wrap gap-2">
-                        {names.map((name) => (
-                            <span
-                                key={name}
-                                className="bg-primary/10 text-primary rounded-full px-2.5 py-1 text-xs font-medium"
-                            >
-                                {name}
-                            </span>
-                        ))}
+                        {names.length > 0 ? (
+                            names.map((name) => (
+                                <span
+                                    key={name}
+                                    className="bg-primary/10 text-primary rounded-full px-2.5 py-1 text-xs font-medium"
+                                >
+                                    {name}
+                                </span>
+                            ))
+                        ) : (
+                            <span className="text-muted">—</span>
+                        )}
                     </div>
                 );
             },
         },
-
     ];
 
     return (
@@ -199,10 +220,14 @@ export default function GroupConfigurationPage() {
 
             {/* DataTable */}
             <DataTable<IGroupConfiguration>
-                data={configurations}
+                data={configurationsData ?? []}
                 columns={columns}
-                rowKey="id"
-                emptyMessage="No group configurations found."
+                rowKey="classId"
+                emptyMessage={
+                    isLoading || isFetching
+                        ? "Loading group configurations..."
+                        : "No group configurations found."
+                }
                 pagination={{
                     mode: "client",
                     pageSize: 10,
@@ -223,6 +248,7 @@ export default function GroupConfigurationPage() {
                 }}
                 onSubmit={handleSave}
                 groupItem={selectedConfiguration}
+                isLoading={isCreating || isUpdating}
             />
         </div>
     );

@@ -1,14 +1,20 @@
 "use client";
 
+import { ISetupOption } from "@/app/(dashboard)/configuration/class-config/class-configuration.types";
 import { FormField, FormSelect } from "@/components/form";
 
 import type { StudentAdmissionFormValues } from "@/features/students/student.types";
-import { useSetupOptions } from "@/hooks/useSetupOptions";
+import { useGetAllPublicClassesQuery } from "@/lib/api/admissionApi";
 
 export function AcademicInfo() {
-    const { classes, } = useSetupOptions()
     const academicYear = [{ name: "2021", id: "df3e2792-6707-48fb-b96d-c43661f4af49" }]
-
+    const { data: classData } = useGetAllPublicClassesQuery()
+    const classes: ISetupOption[] = (classData ?? []).map(
+        ({ id, className }) => ({
+            id,
+            name: className,
+        })
+    );
     return (
         <section className="space-y-5">
             <div>
