@@ -81,7 +81,7 @@ export default function StudentSelectionForm({
 
     const handleAddRow = () => {
         const students = form.getValues("students");
-
+        console.log({ students })
         const maxRoll = students.reduce(
             (max, student) =>
                 Math.max(max, Number(student.roll) || 0),
@@ -98,10 +98,11 @@ export default function StudentSelectionForm({
     };
 
     const handleSave = (values: IStudentForm) => {
+        alert("Form submitted! Check the console for payload.");
         const selectedStudents = values.students.filter(
             (student) => student.selected
         );
-
+        console.log({ selectedStudents })
         if (selectedStudents.length === 0) {
             form.setError("students", {
                 type: "manual",

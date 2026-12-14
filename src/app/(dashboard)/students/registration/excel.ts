@@ -238,7 +238,7 @@ export const handleImportExcel = async ({
                     item.name.toLowerCase() === normalized
             );
 
-            return option?.name ?? value;
+            return option?.id ?? value;
         };
 
         const nonEmptyRows = rows.filter((row) =>
@@ -294,8 +294,12 @@ export const handleImportExcel = async ({
             }
         }
 
+        console.log({ importedStudents })
+
         replace(importedStudents);
         await form.trigger("students");
+        console.log({ importedStudents })
+
 
         window.alert(
             `${importedStudents.length} student row(s) imported successfully.`
