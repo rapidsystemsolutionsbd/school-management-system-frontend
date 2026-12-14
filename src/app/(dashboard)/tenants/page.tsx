@@ -1,41 +1,43 @@
+
 "use client";
 
-import { Building2, Globe, Users, X } from "lucide-react";
-
 import { useState } from "react";
+import { Building2, Globe, Users, Mail } from "lucide-react";
+import { toast } from "react-toastify";
 
 import { Button } from "@/components/common/buttons";
-import { DataTable, TableColumn } from "@/components/common/tables";
+import {
+    DataTable,
+    type TableColumn,
+} from "@/components/common/tables";
 
-import { cn } from "@/lib/utils";
+import { getApiErrorMessage } from "@/lib/ApiErrorHandle";
+
+import {
+    useCreateTenantMutation,
+    useGetAllTenantsQuery,
+} from "@/lib/api/tenantApi";
 
 import AddTenant from "./AddTenant";
 
-import type { ITenant } from "./tenant.types";
-
-const tenants: ITenant[] = [
-    {
-        id: "e7a1f3c2-4d5b-4f2a-9c6d-1a2b3c4d5e6f",
-        name: "Acme Education",
-        domain: "acme.edu",
-        isActive: true,
-        createdAt: "2026-09-27T12:34:56Z",
-    },
-    {
-        id: "b2c3d4e5-6f78-4a9b-8c7d-0e1f2a3b4c5d",
-        name: "Contoso Schools",
-        domain: "contoso.edu",
-        isActive: false,
-        createdAt: "2025-05-10T09:15:00Z",
-    },
-];
+import type { ITenant, ITenantForm } from "./tenant.types";
 
 export default function TenantsPage() {
+    const {
+        data: tenantsData,
+        isLoading,
+        isError,
+    } = useGetAllTenantsQuery();
+    console.log({ tenantsData })
+    const [createTenant, { isLoading: isCreating }] =
+        useCreateTenantMutation();
+
     const [openModal, setOpenModal] = useState(false);
 
-    const [selectedTenant, setSelectedTenant] = useState<ITenant | null>(null);
+    const [selectedTenant, setSelectedTenant] =
+        useState<ITenant | null>(null);
 
-    const [viewOpen, setViewOpen] = useState(false);
+    const tenants = tenantsData ?? [];
 
     const handleCreate = () => {
         setSelectedTenant(null);
@@ -48,18 +50,28 @@ export default function TenantsPage() {
     };
 
     const handleView = (tenant: ITenant) => {
-        setSelectedTenant(tenant);
-        setViewOpen(true);
+        console.log("View tenant:", tenant);
     };
 
-    const handleDelete = (tenant: ITenant) => {
-        console.log("Delete tenant:", tenant);
+    const handleSaveTenant = async (values: ITenantForm) => {
+        const payload: ITenantForm = {
+            name: values.name.trim(),
+            subdomain: values.subdomain.trim().toLowerCase(),
+            adminEmail: values.adminEmail.trim(),
+            adminPassword: values.adminPassword,
+            adminName: values.adminName.trim(),
+        };
 
-        /*
-         * DELETE /api/tenants/{id}
-         *
-         * RTK Query will be added here.
-         */
+        try {
+            await createTenant(payload).unwrap();
+
+            toast.success("Tenant created successfully.");
+
+            setOpenModal(false);
+            setSelectedTenant(null);
+        } catch (error) {
+            getApiErrorMessage(error);
+        }
     };
 
     const columns: TableColumn<ITenant>[] = [
@@ -69,93 +81,94 @@ export default function TenantsPage() {
             className: "min-w-[220px]",
             render: (value, row) => (
                 <div className="flex items-center gap-3">
-                    <div className="bg-primary-50 text-primary flex size-10 shrink-0 items-center justify-center rounded-xl">
+                    <div className="bg-primary/10 text-primary flex size-10 shrink-0 items-center justify-center rounded-xl">
                         <Building2 className="size-5" />
                     </div>
 
                     <div className="min-w-0">
-                        <p className="text-foreground truncate font-semibold">{String(value)}</p>
+                        <p className="text-foreground truncate font-semibold">
+                            {String(value)}
+                        </p>
 
-                        <p className="text-muted truncate text-xs">ID: {row.id}</p>
+                        <p className="text-muted truncate text-xs">
+                            ID: {row.id}
+                        </p>
                     </div>
                 </div>
             ),
         },
-
         {
-            key: "domain",
-            header: "Domain",
-            className: "min-w-[180px]",
+            key: "subdomain",
+            header: "Subdomain",
+            className: "min-w-[160px]",
             render: (value) => (
                 <div className="flex items-center gap-2">
                     <Globe className="text-muted size-4" />
-
-                    <span className="text-foreground text-sm">{String(value)}</span>
+                    <span className="text-foreground text-sm">
+                        {String(value)}
+                    </span>
                 </div>
             ),
         },
-
         {
-            key: "isActive",
-            header: "Status",
-            render: (value) => {
-                const active = Boolean(value);
-
-                return (
-                    <span
-                        className={cn(
-                            "inline-flex items-center gap-1.5",
-                            "rounded-full px-2.5 py-1",
-                            "text-xs font-medium",
-                            active ? ["bg-success/10", "text-success"] : ["bg-danger/10", "text-danger"],
-                        )}
-                    >
-                        <span className={cn("size-1.5 rounded-full", active ? "bg-success" : "bg-danger")} />
-
-                        {active ? "Active" : "Inactive"}
+            key: "adminName",
+            header: "Administrator",
+            className: "min-w-[160px]",
+            render: (value) => (
+                <div className="flex items-center gap-2">
+                    <Users className="text-muted size-4" />
+                    <span className="text-foreground text-sm">
+                        {String(value)}
                     </span>
-                );
-            },
+                </div>
+            ),
         },
 
         {
             key: "createdAt",
             header: "Created",
-            render: (value) => <span className="text-muted text-sm">{new Date(String(value)).toLocaleDateString()}</span>,
+            render: (value) => (
+                <span className="text-muted text-sm">
+                    {value
+                        ? new Date(String(value)).toLocaleDateString()
+                        : "—"}
+                </span>
+            ),
         },
     ];
-
-    const activeTenants = tenants.filter((tenant) => tenant.isActive).length;
 
     return (
         <div className="space-y-6">
             {/* Header */}
-
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h1 className="text-foreground text-2xl font-bold tracking-tight">Tenants</h1>
+                    <h1 className="text-foreground text-2xl font-bold tracking-tight">
+                        Tenants
+                    </h1>
 
-                    <p className="text-muted mt-1 text-sm">Manage organizations and tenant configurations.</p>
+                    <p className="text-muted mt-1 text-sm">
+                        Manage organizations and their administrators.
+                    </p>
                 </div>
 
-                <Button type="submit" size="md" onClick={handleCreate}>
+                <Button type="submit" onClick={handleCreate}>
                     Add Tenant
                 </Button>
             </div>
 
             {/* Summary */}
-
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div className="border-border bg-card rounded-xl border p-4">
                     <div className="flex items-center gap-3">
-                        <div className="bg-primary-50 text-primary flex size-10 items-center justify-center rounded-lg">
+                        <div className="bg-primary/10 text-primary flex size-10 items-center justify-center rounded-lg">
                             <Building2 className="size-5" />
                         </div>
 
                         <div>
                             <p className="text-muted text-sm">Total Tenants</p>
-
-                            <p className="text-foreground mt-1 text-2xl font-bold">{tenants.length}</p>
+                            <p className="text-foreground mt-1 text-2xl font-bold">
+                                {tenants.length}
+                            </p>
                         </div>
                     </div>
                 </div>
@@ -167,63 +180,74 @@ export default function TenantsPage() {
                         </div>
 
                         <div>
-                            <p className="text-muted text-sm">Active Tenants</p>
-
-                            <p className="text-success mt-1 text-2xl font-bold">{activeTenants}</p>
+                            <p className="text-muted text-sm">
+                                Administrators
+                            </p>
+                            <p className="text-foreground mt-1 text-2xl font-bold">
+                                {tenants.length}
+                            </p>
                         </div>
                     </div>
                 </div>
 
                 <div className="border-border bg-card rounded-xl border p-4">
                     <div className="flex items-center gap-3">
-                        <div className="bg-primary-50 text-primary flex size-10 items-center justify-center rounded-lg">
+                        <div className="bg-primary/10 text-primary flex size-10 items-center justify-center rounded-lg">
                             <Globe className="size-5" />
                         </div>
 
                         <div>
-                            <p className="text-muted text-sm">Domains</p>
-
-                            <p className="text-primary mt-1 text-2xl font-bold">{tenants.length}</p>
+                            <p className="text-muted text-sm">Subdomains</p>
+                            <p className="text-foreground mt-1 text-2xl font-bold">
+                                {tenants.length}
+                            </p>
                         </div>
                     </div>
                 </div>
             </div>
 
             {/* Table */}
+            {isError ? (
+                <div className="border-border bg-card rounded-xl border p-8 text-center">
+                    <p className="text-danger font-medium">
+                        Failed to load tenants.
+                    </p>
 
-            <DataTable<ITenant>
-                data={tenants}
-                columns={columns}
-                rowKey="id"
-                emptyMessage="No tenants found."
-                pagination={{
-                    mode: "client",
-                    pageSize: 10,
-                }}
-                actions={{
-                    view: handleView,
-                    edit: handleEdit,
-                    delete: handleDelete,
-                }}
-            />
+                    <p className="text-muted mt-1 text-sm">
+                        Please try again later.
+                    </p>
+                </div>
+            ) : (
+                <DataTable<ITenant>
+                    data={tenants}
+                    columns={columns}
+                    rowKey="id"
+                    emptyMessage={
+                        isLoading
+                            ? "Loading tenants..."
+                            : "No tenants found."
+                    }
+                    pagination={{
+                        mode: "client",
+                        pageSize: 10,
+                    }}
+                    actions={{
+                        view: handleView,
+                        edit: handleEdit,
+                    }}
+                />
+            )}
 
-            {/* Create / Edit Modal */}
-
+            {/* Tenant Modal */}
             <AddTenant
                 open={openModal}
                 onClose={() => {
                     setOpenModal(false);
                     setSelectedTenant(null);
                 }}
-                tenant={
-                    selectedTenant
-                        ? {
-                              name: selectedTenant.name,
-                              domain: selectedTenant.domain,
-                              isActive: selectedTenant.isActive,
-                          }
-                        : null
-                }
+                onSubmit={handleSaveTenant}
+                tenant={selectedTenant}
+                isLoading={isCreating}
             />
         </div>
     );

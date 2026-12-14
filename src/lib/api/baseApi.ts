@@ -43,6 +43,7 @@ export const baseApi = createApi({
         "ClassConfig",
         "StudentAdmission",
         "GroupConfig",
+        "Tenant",
     ],
 
 });
