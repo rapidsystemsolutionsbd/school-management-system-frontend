@@ -5,6 +5,8 @@ import {
 } from "@/app/(dashboard)/configuration/class-setup/class-setup.types";
 
 import { baseApi } from "@/lib/api/baseApi";
+import { IApiPaginationRequest, IApiResponse } from "../api.types";
+import { buildPaginationQuery } from "../apiQueryBuilder";
 
 // API payload: SL is sent as a number
 type IClassSetupPayload = Omit<IClassSetupForm, "sl"> & {
@@ -15,13 +17,15 @@ export const classApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
 
         // Get All Classes
-        getAllClasses: builder.query<IClassSetup[], void>({
-            query: () => ({
-                url: "/academic/Classes",
-                method: "GET",
+        getAllClasses: builder.query<
+            IApiResponse<IClassSetup[]>,
+            IApiPaginationRequest | void>({
+                query: (params) => ({
+                    url: `/academic/Classes${buildPaginationQuery(params)}`,
+                    method: "GET",
+                }),
+                providesTags: ["Class"],
             }),
-            providesTags: ["Class"],
-        }),
 
         // Create Class
         createClass: builder.mutation<

@@ -1,12 +1,10 @@
 "use client";
 
 import * as React from "react";
-
 import { Pencil, Trash2, Eye, Printer } from "lucide-react";
-
 import { cn } from "@/lib/utils";
-
 import { TablePagination } from "./TablePagination";
+import { IPagination } from "@/lib/api.types";
 
 /* =========================
    Column
@@ -36,27 +34,12 @@ export interface TableActions<T> {
    Pagination
 ========================= */
 
-export interface ClientPaginationConfig {
-    mode: "client";
 
-    pageSize?: number;
-}
-
-export interface ServerPaginationConfig {
-    mode: "server";
-
-    page: number;
-
-    pageSize: number;
-
-    total: number;
-
+export interface TablePaginationConfig extends IPagination {
     onPageChange: (page: number) => void;
-
     onPageSizeChange: (pageSize: number) => void;
 }
 
-export type TablePaginationConfig = ClientPaginationConfig | ServerPaginationConfig;
 
 /* =========================
    DataTable Props
@@ -64,20 +47,13 @@ export type TablePaginationConfig = ClientPaginationConfig | ServerPaginationCon
 
 export interface DataTableProps<T extends object> {
     data: T[];
-
     columns: TableColumn<T>[];
-
     actions?: TableActions<T>;
-
     loading?: boolean;
-
     emptyMessage?: string;
-
     rowKey?: keyof T;
-
     className?: string;
-
-    pagination?: TablePaginationConfig;
+    pagination: TablePaginationConfig;
 }
 
 /* =========================
@@ -85,81 +61,13 @@ export interface DataTableProps<T extends object> {
 ========================= */
 
 export function DataTable<T extends object>({ data, columns, actions, loading = false, emptyMessage = "No data found.", rowKey, className, pagination }: DataTableProps<T>) {
+
     /* =========================
        Actions
     ========================= */
 
     const hasActions = !!actions && (!!actions.view || !!actions.edit || !!actions.delete || !!actions.print);
 
-    /* =========================
-       Client Pagination State
-    ========================= */
-
-    const [clientPage, setClientPage] = React.useState(1);
-
-    const [clientPageSize, setClientPageSize] = React.useState(pagination?.mode === "client" ? (pagination.pageSize ?? 10) : 10);
-
-    /* =========================
-       Pagination Mode
-    ========================= */
-
-    const isClientPagination = pagination?.mode === "client";
-
-    const isServerPagination = pagination?.mode === "server";
-
-    /* =========================
-       Active Pagination
-    ========================= */
-
-    const activePage = isServerPagination ? pagination.page : clientPage;
-
-    const activePageSize = isServerPagination ? pagination.pageSize : clientPageSize;
-
-    const totalItems = isServerPagination ? pagination.total : data.length;
-
-    /* =========================
-       Client Pagination
-    ========================= */
-
-    const paginatedData = isClientPagination ? data.slice((clientPage - 1) * clientPageSize, clientPage * clientPageSize) : data;
-
-    /* =========================
-       Page Change
-    ========================= */
-
-    const handlePageChange = (newPage: number) => {
-        if (isServerPagination) {
-            pagination.onPageChange(newPage);
-
-            return;
-        }
-
-        const totalPages = Math.max(1, Math.ceil(data.length / clientPageSize));
-
-        const safePage = Math.min(Math.max(newPage, 1), totalPages);
-
-        setClientPage(safePage);
-    };
-
-    /* =========================
-       Page Size Change
-    ========================= */
-
-    const handlePageSizeChange = (newPageSize: number) => {
-        if (isServerPagination) {
-            pagination.onPageSizeChange(newPageSize);
-
-            return;
-        }
-
-        setClientPageSize(newPageSize);
-
-        setClientPage(1);
-    };
-
-    /* =========================
-       Render
-    ========================= */
 
     return (
         <div className={cn("w-full overflow-hidden", "border-border rounded-lg border", "bg-card", className)}>
@@ -199,14 +107,14 @@ export function DataTable<T extends object>({ data, columns, actions, loading = 
                                     </div>
                                 </td>
                             </tr>
-                        ) : paginatedData.length === 0 ? (
+                        ) : data.length === 0 ? (
                             <tr>
                                 <td colSpan={columns.length + (hasActions ? 1 : 0)} className="text-muted px-4 py-12 text-center text-sm">
                                     {emptyMessage}
                                 </td>
                             </tr>
                         ) : (
-                            paginatedData.map((row, index) => {
+                            data.map((row, index) => {
                                 const rowId = rowKey ? String(row[rowKey]) : index;
 
                                 return (
@@ -302,7 +210,7 @@ export function DataTable<T extends object>({ data, columns, actions, loading = 
                 Pagination
             ========================= */}
 
-            {pagination && <TablePagination page={activePage} totalItems={totalItems} pageSize={activePageSize} onPageChange={handlePageChange} onPageSizeChange={handlePageSizeChange} />}
+            {pagination && <TablePagination pagination={pagination} />}
         </div>
     );
 }

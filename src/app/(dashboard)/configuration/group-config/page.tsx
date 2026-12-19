@@ -29,14 +29,33 @@ import type {
 } from "./group-configuration.types";
 
 import type { ISetupOption } from "../class-config/class-configuration.types";
+import { defaultPagination } from "../year-setup/year-setup.constants";
 
 export default function GroupConfigurationPage() {
     // Get All Group Configurations
-    const {
-        data: configurationsData,
-        isLoading,
-        isFetching,
-    } = useGetAllGroupConfigurationsQuery();
+    const [page, setPage] = useState(defaultPagination.page);
+    const [pageSize, setPageSize] = useState(defaultPagination.pageSize);
+
+    const { data: configurationsData, isLoading,
+        isFetching } = useGetAllGroupConfigurationsQuery({
+            page,
+            pageSize,
+        });
+
+    const pagination = {
+        ...(configurationsData?.pagination || defaultPagination),
+
+        // Always use current local state
+        page,
+        pageSize,
+
+        onPageChange: setPage,
+        onPageSizeChange: (size: number) => {
+            setPageSize(size);
+            setPage(1);
+        },
+    };
+
 
     // Setup Options
     const {
@@ -220,7 +239,7 @@ export default function GroupConfigurationPage() {
 
             {/* DataTable */}
             <DataTable<IGroupConfiguration>
-                data={configurationsData ?? []}
+                data={configurationsData?.items ?? []}
                 columns={columns}
                 rowKey="classId"
                 emptyMessage={
@@ -228,10 +247,7 @@ export default function GroupConfigurationPage() {
                         ? "Loading group configurations..."
                         : "No group configurations found."
                 }
-                pagination={{
-                    mode: "client",
-                    pageSize: 10,
-                }}
+                pagination={pagination}
                 actions={{
                     view: handleView,
                     edit: handleEdit,

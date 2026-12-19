@@ -7,3 +7,21 @@ export interface IApiErrorResponse {
         instance: string;
     };
 }
+export interface IPagination {
+    page: number;
+    pageSize: number;
+    totalCount: number;
+    totalPages: number;
+};
+
+export interface IApiPaginationRequest {
+    page?: number;
+    pageSize?: number;
+}
+
+export interface IApiResponse<T> {
+    items: T;
+    message: string;
+    pagination: IPagination
+}
+

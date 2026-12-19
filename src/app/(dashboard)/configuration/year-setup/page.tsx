@@ -18,11 +18,33 @@ import type {
 import { useCreateAcademicYearMutation, useDeleteAcademicYearMutation, useGetAllAcademicYearsQuery, useUpdateAcademicYearMutation } from "@/lib/api/academicYearApi";
 import { getApiErrorMessage } from "@/lib/ApiErrorHandle";
 import { toast } from "react-toastify";
+import { defaultPagination } from "./year-setup.constants";
 
 
 
 export default function YearSetupPage() {
-    const { data: yearsData } = useGetAllAcademicYearsQuery();
+    const [page, setPage] = useState(defaultPagination.page);
+    const [pageSize, setPageSize] = useState(defaultPagination.pageSize);
+
+    const { data: yearsData } = useGetAllAcademicYearsQuery({
+        page,
+        pageSize,
+    });
+
+    const pagination = {
+        ...(yearsData?.pagination || defaultPagination),
+
+        // Always use current local state
+        page,
+        pageSize,
+
+        onPageChange: setPage,
+        onPageSizeChange: (size: number) => {
+            setPageSize(size);
+            setPage(1);
+        },
+    };
+    // const { data: yearsData } = useGetAllAcademicYearsQuery();
     const [openModal, setOpenModal] = useState(false);
     const [createAcademicYear, { isLoading: isCreating }] = useCreateAcademicYearMutation();
     const [updateAcademicYear, { isLoading: isUpdating }] = useUpdateAcademicYearMutation();
@@ -157,19 +179,11 @@ export default function YearSetupPage() {
             </div>
 
             <DataTable<IYearSetup>
-                data={yearsData || []}
+                data={yearsData?.items || []}
                 columns={columns}
                 rowKey="id"
                 emptyMessage="No academic years found."
-                pagination={{
-                    mode: "client",
-                    pageSize: 10,
-                }}
-                actions={{
-                    view: handleView,
-                    edit: handleEdit,
-                    delete: handleDelete,
-                }}
+                pagination={pagination}
             />
 
             <AddYear

@@ -175,6 +175,8 @@ const autoStudentRowSchema = studentRowBaseSchema.extend({
 
 const studentFormBaseSchema = {
     year: z.string().min(1, "Please select an academic year."),
+    version: z.string().min(1, "Please select a Version."),
+    shift: z.string().min(1, "Please select a shift."),
     class: z.string().min(1, "Please select a class."),
     section: z.string().min(1, "Please select a section."),
     group: z.string().min(1, "Please select a group."),

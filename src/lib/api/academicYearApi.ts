@@ -1,14 +1,19 @@
 
 import { IYearSetup, IYearSetupForm } from "@/app/(dashboard)/configuration/year-setup/year-setup.types";
 import { baseApi } from "@/lib/api/baseApi";
+import { IApiPaginationRequest, IApiResponse } from "../api.types";
+import { buildPaginationQuery } from "../apiQueryBuilder";
 
 export const academicYearApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
 
         // Get All Academic Years
-        getAllAcademicYears: builder.query<IYearSetup[], void>({
-            query: () => ({
-                url: "/academic/academic-years",
+        getAllAcademicYears: builder.query<
+            IApiResponse<IYearSetup[]>,
+            IApiPaginationRequest | void
+        >({
+            query: (params) => ({
+                url: `/academic/academic-years${buildPaginationQuery(params)}`,
                 method: "GET",
             }),
             providesTags: ["AcademicYear"],

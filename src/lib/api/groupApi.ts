@@ -3,6 +3,8 @@ import {
     IGroupSetupForm,
 } from "@/app/(dashboard)/configuration/group-setup/group-setup.types";
 import { baseApi } from "@/lib/api/baseApi";
+import { IApiPaginationRequest, IApiResponse } from "../api.types";
+import { buildPaginationQuery } from "../apiQueryBuilder";
 
 type IGroupSetupPayload = Omit<IGroupSetupForm, "sl"> & {
     sl: number;
@@ -11,13 +13,15 @@ type IGroupSetupPayload = Omit<IGroupSetupForm, "sl"> & {
 export const groupApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
         // Get All Groups
-        getAllGroups: builder.query<IGroupSetup[], void>({
-            query: () => ({
-                url: "/academic/Groups",
-                method: "GET",
+        getAllGroups: builder.query<
+            IApiResponse<IGroupSetup[]>,
+            IApiPaginationRequest | void>({
+                query: (params) => ({
+                    url: `/academic/Groups${buildPaginationQuery(params)}`,
+                    method: "GET",
+                }),
+                providesTags: ["Group"],
             }),
-            providesTags: ["Group"],
-        }),
 
         // Create Group
         createGroup: builder.mutation<IGroupSetup, IGroupSetupPayload>({

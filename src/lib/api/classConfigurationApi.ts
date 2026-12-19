@@ -4,17 +4,21 @@ import {
     IClassConfigurationForm,
 } from "@/app/(dashboard)/configuration/class-config/class-configuration.types";
 import { baseApi } from "@/lib/api/baseApi";
+import { IApiPaginationRequest, IApiResponse } from "../api.types";
+import { buildPaginationQuery } from "../apiQueryBuilder";
 
 export const classConfigurationApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
         // Get All Class Configurations
-        getAllClassConfigurations: builder.query<IClassConfiguration[], void>({
-            query: () => ({
-                url: "/academic/class-configurations",
-                method: "GET",
+        getAllClassConfigurations: builder.query<
+            IApiResponse<IClassConfiguration[]>,
+            IApiPaginationRequest | void>({
+                query: (params) => ({
+                    url: `/academic/class-configurations${buildPaginationQuery(params)}`,
+                    method: "GET",
+                }),
+                providesTags: ["ClassConfig"],
             }),
-            providesTags: ["ClassConfig"],
-        }),
 
         // Create Class Configuration
         createClassConfiguration: builder.mutation<

@@ -5,6 +5,8 @@ import type {
 } from "@/app/(dashboard)/configuration/group-config/group-configuration.types";
 
 import { baseApi } from "@/lib/api/baseApi";
+import { IApiPaginationRequest, IApiResponse } from "../api.types";
+import { buildPaginationQuery } from "../apiQueryBuilder";
 
 interface IGroupConfigurationParams {
     classId: string;
@@ -15,11 +17,11 @@ export const groupConfigurationApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
         // Get All Group Configurations
         getAllGroupConfigurations: builder.query<
-            IGroupConfiguration[],
-            void
+            IApiResponse<IGroupConfiguration[]>,
+            IApiPaginationRequest | void
         >({
-            query: () => ({
-                url: "/academic/group-configurations",
+            query: (params) => ({
+                url: `/academic/group-configurations${buildPaginationQuery(params)}`,
                 method: "GET",
             }),
             providesTags: ["GroupConfig"],

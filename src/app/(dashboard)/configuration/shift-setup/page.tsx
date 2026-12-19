@@ -24,9 +24,31 @@ import type {
     IShiftSetup,
     IShiftSetupForm,
 } from "./shift-setup.types";
+import { defaultPagination } from "../year-setup/year-setup.constants";
 
 export default function ShiftSetupPage() {
-    const { data: shiftsData } = useGetAllShiftsQuery();
+    const [page, setPage] = useState(defaultPagination.page);
+    const [pageSize, setPageSize] = useState(defaultPagination.pageSize);
+
+    const { data: shiftsData } = useGetAllShiftsQuery({
+        page,
+        pageSize,
+    });
+
+    const pagination = {
+        ...(shiftsData?.pagination || defaultPagination),
+
+        // Always use current local state
+        page,
+        pageSize,
+
+        onPageChange: setPage,
+        onPageSizeChange: (size: number) => {
+            setPageSize(size);
+            setPage(1);
+        },
+    };
+
 
     const [createShift, { isLoading: isCreating }] =
         useCreateShiftMutation();
@@ -175,16 +197,11 @@ export default function ShiftSetupPage() {
 
             {/* DataTable */}
             <DataTable<IShiftSetup>
-                data={[...(shiftsData ?? [])].sort(
-                    (a, b) => Number(a.sl) - Number(b.sl)
-                )}
+                data={shiftsData?.items ?? []}
                 columns={columns}
                 rowKey="id"
                 emptyMessage="No shifts found."
-                pagination={{
-                    mode: "client",
-                    pageSize: 10,
-                }}
+                pagination={pagination}
                 actions={{
                     view: handleView,
                     edit: handleEdit,

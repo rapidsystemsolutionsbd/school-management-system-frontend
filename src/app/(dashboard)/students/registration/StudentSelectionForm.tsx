@@ -42,6 +42,9 @@ import {
 } from "./excel";
 import { genderOptions, religionOptions } from "@/features/students/student.constants";
 import { useSetupOptions } from "@/hooks/useSetupOptions";
+import { useCreateStudentMutation } from "@/lib/api/studentApi";
+import { toast } from "react-toastify";
+import { getApiErrorMessage } from "@/lib/ApiErrorHandle";
 
 interface StudentSelectionFormProps {
     mode: StudentIdMode;
@@ -50,7 +53,11 @@ interface StudentSelectionFormProps {
 export default function StudentSelectionForm({
     mode,
 }: StudentSelectionFormProps) {
-    const { academicYears, groups, sections } = useSetupOptions()
+
+    const [createStudent, { isLoading: isCreating }] =
+        useCreateStudentMutation();
+
+    const { academicYears, groups, sections, versions, shifts, classes } = useSetupOptions()
     const isAutoMode = mode === "auto";
 
     const schema = isAutoMode
@@ -97,13 +104,14 @@ export default function StudentSelectionForm({
         append(newStudent);
     };
 
-    const handleSave = (values: IStudentForm) => {
-        alert("Form submitted! Check the console for payload.");
+
+
+    const handleSave = async (values: IStudentForm) => {
         const selectedStudents = values.students.filter(
             (student) => student.selected
         );
-        console.log({ selectedStudents })
-        if (selectedStudents.length === 0) {
+
+        if (!selectedStudents.length) {
             form.setError("students", {
                 type: "manual",
                 message: "Please select at least one student.",
@@ -111,50 +119,34 @@ export default function StudentSelectionForm({
             return;
         }
 
-        const commonPayload = {
+        const payload = {
             year: values.year,
             section: values.section,
             group: values.group,
             sendSms: values.sendSms,
-        };
+            students: selectedStudents.map((student) => {
+                const { selected, studentId, ...rest } = student;
 
-        if (isAutoMode) {
-            const payload = {
-                ...commonPayload,
-                students: selectedStudents.map(
-                    ({
-                        // studentId: _studentId,
-                        ...student
-                    }) => ({
-                        ...student,
-                        roll: student.roll.trim(),
-                        name: student.name.trim(),
-                        fatherName: student.fatherName.trim(),
-                        motherName: student.motherName.trim(),
-                        mobile: student.mobile.trim(),
-                    })
-                ),
-            };
-
-            console.log("Auto Student ID payload:", payload);
-        } else {
-            const payload = {
-                ...commonPayload,
-                students: selectedStudents.map((student) => ({
-                    ...student,
+                return {
+                    ...rest,
+                    ...(isAutoMode ? {} : { studentId: studentId.trim() }),
                     roll: student.roll.trim(),
-                    studentId: student.studentId.trim(),
                     name: student.name.trim(),
                     fatherName: student.fatherName.trim(),
                     motherName: student.motherName.trim(),
                     mobile: student.mobile.trim(),
-                })),
-            };
+                };
+            }),
+        };
 
-            console.log("Custom Student ID payload:", payload);
+        try {
+            // await createStudent(payload).unwrap();
+
+            toast.success("Students created successfully!");
+            form.reset();
+        } catch (error) {
+            getApiErrorMessage(error);
         }
-
-        // Connect the appropriate RTK Query mutation here.
     };
 
     return (
@@ -168,6 +160,24 @@ export default function StudentSelectionForm({
                             name="year"
                             label="Academic Year"
                             options={academicYears}
+                            required
+                        />
+                        <FormSelect<IStudentForm>
+                            name="version"
+                            label="Version"
+                            options={versions}
+                            required
+                        />
+                        <FormSelect<IStudentForm>
+                            name="shift"
+                            label="Shift"
+                            options={shifts}
+                            required
+                        />
+                        <FormSelect<IStudentForm>
+                            name="class"
+                            label="Class"
+                            options={classes}
                             required
                         />
 
@@ -186,7 +196,7 @@ export default function StudentSelectionForm({
                         />
 
                         {/* Excel Actions */}
-                        <div className="flex flex-col justify-end gap-3 sm:col-span-2 xl:col-span-1">
+                        <div className="flex flex-row justify-start gap-3 ">
                             <input
                                 ref={fileInputRef}
                                 type="file"

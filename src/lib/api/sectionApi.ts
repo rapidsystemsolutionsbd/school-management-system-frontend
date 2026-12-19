@@ -5,6 +5,8 @@ import {
 } from "@/app/(dashboard)/configuration/section-setup/section-setup.types";
 
 import { baseApi } from "@/lib/api/baseApi";
+import { IApiPaginationRequest, IApiResponse } from "../api.types";
+import { buildPaginationQuery } from "../apiQueryBuilder";
 
 type ISectionSetupPayload = Omit<ISectionSetupForm, "sl"> & {
     sl: number;
@@ -14,13 +16,15 @@ export const sectionApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
 
         // Get All Sections
-        getAllSections: builder.query<ISectionSetup[], void>({
-            query: () => ({
-                url: "/academic/Sections",
-                method: "GET",
+        getAllSections: builder.query<
+            IApiResponse<ISectionSetup[]>,
+            IApiPaginationRequest | void>({
+                query: (params) => ({
+                    url: `/academic/Sections${buildPaginationQuery(params)}`,
+                    method: "GET",
+                }),
+                providesTags: ["Section"],
             }),
-            providesTags: ["Section"],
-        }),
 
         // Create Section
         createSection: builder.mutation<

@@ -70,6 +70,11 @@ export const mainMenuItems: MenuItem[] = [
                 icon: BookMarked,
             },
             {
+                title: "Shift Setup",
+                href: "/configuration/shift-setup",
+                icon: CalendarCheck,
+            },
+            {
                 title: "Class Setup",
                 href: "/configuration/class-setup",
                 icon: School,
@@ -78,11 +83,6 @@ export const mainMenuItems: MenuItem[] = [
                 title: "Section Setup",
                 href: "/configuration/section-setup",
                 icon: Layers3,
-            },
-            {
-                title: "Shift Setup",
-                href: "/configuration/shift-setup",
-                icon: CalendarCheck,
             },
             {
                 title: "Group Setup",
@@ -108,6 +108,11 @@ export const mainMenuItems: MenuItem[] = [
             {
                 title: "Registration",
                 href: "/students/registration",
+                icon: GraduationCap,
+            },
+            {
+                title: "Registration by Excel",
+                href: "/students/excelInput",
                 icon: GraduationCap,
             },
             {

@@ -26,9 +26,30 @@ import {
 } from "@/lib/api/sectionApi";
 
 import { getApiErrorMessage } from "@/lib/ApiErrorHandle";
+import { defaultPagination } from "../year-setup/year-setup.constants";
 
 export default function SectionSetupPage() {
-    const { data: sectionsData } = useGetAllSectionsQuery();
+    const [page, setPage] = useState(defaultPagination.page);
+    const [pageSize, setPageSize] = useState(defaultPagination.pageSize);
+
+    const { data: sectionsData } = useGetAllSectionsQuery({
+        page,
+        pageSize,
+    });
+
+    const pagination = {
+        ...(sectionsData?.pagination || defaultPagination),
+        page,
+        pageSize,
+
+        onPageChange: setPage,
+        onPageSizeChange: (size: number) => {
+            setPageSize(size);
+            setPage(1);
+        },
+    };
+
+
 
     const [openModal, setOpenModal] = useState(false);
 
@@ -173,16 +194,11 @@ export default function SectionSetupPage() {
 
             {/* DataTable */}
             <DataTable<ISectionSetup>
-                data={[...(sectionsData ?? [])].sort(
-                    (a, b) => Number(a.sl) - Number(b.sl)
-                )}
+                data={sectionsData?.items ?? []}
                 columns={columns}
                 rowKey="id"
                 emptyMessage="No sections found."
-                pagination={{
-                    mode: "client",
-                    pageSize: 10,
-                }}
+                pagination={pagination}
                 actions={{
                     view: handleView,
                     edit: handleEdit,

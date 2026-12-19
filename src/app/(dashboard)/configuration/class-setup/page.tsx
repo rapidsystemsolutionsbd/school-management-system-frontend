@@ -26,9 +26,30 @@ import {
 } from "@/lib/api/classApi";
 
 import { getApiErrorMessage } from "@/lib/ApiErrorHandle";
+import { defaultPagination } from "../year-setup/year-setup.constants";
 
 export default function ClassSetupPage() {
-    const { data: classesData } = useGetAllClassesQuery();
+    const [page, setPage] = useState(defaultPagination.page);
+    const [pageSize, setPageSize] = useState(defaultPagination.pageSize);
+
+    const { data: classesData } = useGetAllClassesQuery({
+        page,
+        pageSize,
+    });
+
+    const pagination = {
+        ...(classesData?.pagination || defaultPagination),
+
+        // Always use current local state
+        page,
+        pageSize,
+
+        onPageChange: setPage,
+        onPageSizeChange: (size: number) => {
+            setPageSize(size);
+            setPage(1);
+        },
+    };
 
     const [openModal, setOpenModal] = useState(false);
 
@@ -175,16 +196,12 @@ export default function ClassSetupPage() {
 
             {/* Data Table */}
             <DataTable<IClassSetup>
-                data={[...(classesData ?? [])].sort(
-                    (a, b) => Number(a.sl) - Number(b.sl)
-                )}
+                data={classesData?.items ?? []}
                 columns={columns}
                 rowKey="id"
                 emptyMessage="No classes found."
-                pagination={{
-                    mode: "client",
-                    pageSize: 10,
-                }}
+                pagination={pagination}
+
                 actions={{
                     view: handleView,
                     edit: handleEdit,

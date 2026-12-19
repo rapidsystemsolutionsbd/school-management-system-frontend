@@ -5,18 +5,22 @@ import {
 } from "@/app/(dashboard)/configuration/version-setup/version-setup.types";
 
 import { baseApi } from "@/lib/api/baseApi";
+import { IApiPaginationRequest, IApiResponse } from "../api.types";
+import { buildPaginationQuery } from "../apiQueryBuilder";
 
 export const versionApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
 
         // Get All Versions
-        getAllVersions: builder.query<IVersionSetup[], void>({
-            query: () => ({
-                url: "/academic/Versions",
-                method: "GET",
+        getAllVersions: builder.query<
+            IApiResponse<IVersionSetup[]>,
+            IApiPaginationRequest | void>({
+                query: (params) => ({
+                    url: `/academic/Versions${buildPaginationQuery(params)}`,
+                    method: "GET",
+                }),
+                providesTags: ["Version"],
             }),
-            providesTags: ["Version"],
-        }),
 
         // Create Version
         createVersion: builder.mutation<

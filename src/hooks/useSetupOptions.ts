@@ -11,7 +11,6 @@ import { useGetAllAcademicYearsQuery } from "@/lib/api/academicYearApi";
 export function useSetupOptions() {
     const { data: classData, isLoading: isClassesLoading } =
         useGetAllClassesQuery();
-
     const { data: versionData, isLoading: isVersionsLoading } =
         useGetAllVersionsQuery();
 
@@ -28,42 +27,42 @@ export function useSetupOptions() {
         useGetAllAcademicYearsQuery();
 
 
-    const classes: ISetupOption[] = (classData ?? []).map(
+    const classes: ISetupOption[] = (classData?.items ?? []).map(
         ({ id, className }) => ({
             id,
             name: className,
         })
     );
 
-    const groups: ISetupOption[] = (groupsData ?? []).map(
+    const groups: ISetupOption[] = (groupsData?.items ?? []).map(
         ({ id, groupName }) => ({
             id,
             name: groupName,
         })
     );
 
-    const versions: ISetupOption[] = (versionData ?? []).map(
+    const versions: ISetupOption[] = (versionData?.items ?? []).map(
         ({ id, versionName }) => ({
             id,
             name: versionName,
         })
     );
 
-    const shifts: ISetupOption[] = (shiftData ?? []).map(
+    const shifts: ISetupOption[] = (shiftData?.items ?? []).map(
         ({ id, shiftName }) => ({
             id,
             name: shiftName,
         })
     );
 
-    const sections: ISetupOption[] = (sectionData ?? []).map(
+    const sections: ISetupOption[] = (sectionData?.items ?? []).map(
         ({ id, sectionName }) => ({
             id,
             name: sectionName,
         })
     );
 
-    const academicYears: ISetupOption[] = (academicYearsData ?? []).map(
+    const academicYears: ISetupOption[] = (academicYearsData?.items ?? []).map(
         ({ id, yearName }) => ({
             id,
             name: yearName,

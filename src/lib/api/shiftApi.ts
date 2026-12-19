@@ -3,6 +3,8 @@ import {
     IShiftSetupForm,
 } from "@/app/(dashboard)/configuration/shift-setup/shift-setup.types";
 import { baseApi } from "@/lib/api/baseApi";
+import { IApiPaginationRequest, IApiResponse } from "../api.types";
+import { buildPaginationQuery } from "../apiQueryBuilder";
 
 type IShiftSetupPayload = Omit<IShiftSetupForm, "sl"> & {
     sl: number;
@@ -11,13 +13,15 @@ type IShiftSetupPayload = Omit<IShiftSetupForm, "sl"> & {
 export const shiftApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
         // Get All Shifts
-        getAllShifts: builder.query<IShiftSetup[], void>({
-            query: () => ({
-                url: "/academic/Shifts",
-                method: "GET",
+        getAllShifts: builder.query<
+            IApiResponse<IShiftSetup[]>,
+            IApiPaginationRequest | void>({
+                query: (params) => ({
+                    url: `/academic/Shifts${buildPaginationQuery(params)}`,
+                    method: "GET",
+                }),
+                providesTags: ["Shift"],
             }),
-            providesTags: ["Shift"],
-        }),
 
         // Create Shift
         createShift: builder.mutation<IShiftSetup, IShiftSetupPayload>({

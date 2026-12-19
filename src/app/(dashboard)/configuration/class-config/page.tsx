@@ -26,12 +26,32 @@ import type {
     IClassConfiguration,
     IClassConfigurationForm,
 } from "./class-configuration.types";
+import { defaultPagination } from "../year-setup/year-setup.constants";
 
 export default function ClassConfigurationPage() {
     // Get All Class Configurations
-    const { data: configurationsData } =
-        useGetAllClassConfigurationsQuery();
-    console.log({ configurationsData })
+    const [page, setPage] = useState(defaultPagination.page);
+    const [pageSize, setPageSize] = useState(defaultPagination.pageSize);
+
+    const { data: configurationsData } = useGetAllClassConfigurationsQuery({
+        page,
+        pageSize,
+    });
+
+    const pagination = {
+        ...(configurationsData?.pagination || defaultPagination),
+
+        // Always use current local state
+        page,
+        pageSize,
+
+        onPageChange: setPage,
+        onPageSizeChange: (size: number) => {
+            setPageSize(size);
+            setPage(1);
+        },
+    };
+
     // Mutations
     const [createConfiguration, { isLoading: isCreating }] =
         useCreateClassConfigurationMutation();
@@ -222,14 +242,11 @@ export default function ClassConfigurationPage() {
 
             {/* DataTable */}
             <DataTable<IClassConfiguration>
-                data={[...(configurationsData ?? [])]}
+                data={configurationsData?.items ?? []}
                 columns={columns}
                 rowKey="id"
                 emptyMessage="No class configurations found."
-                pagination={{
-                    mode: "client",
-                    pageSize: 10,
-                }}
+                pagination={pagination}
                 actions={{
                     view: handleView,
                     edit: handleEdit,

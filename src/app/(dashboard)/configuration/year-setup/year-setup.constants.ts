@@ -1,3 +1,4 @@
+import { IPagination } from "@/lib/api.types";
 import type {
     IYearSetup,
     IYearSetupForm,
@@ -10,3 +11,10 @@ export const getYearDefaultValues = (
     sl: yearItem ? String(yearItem.sl) : "",
     isActive: yearItem?.isActive ?? true,
 });
+
+export const defaultPagination: IPagination = {
+    page: 1,
+    pageSize: 10,
+    totalCount: 0,
+    totalPages: 0,
+};

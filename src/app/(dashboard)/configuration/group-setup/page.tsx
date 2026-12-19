@@ -24,9 +24,30 @@ import type {
     IGroupSetup,
     IGroupSetupForm,
 } from "./group-setup.types";
+import { defaultPagination } from "../year-setup/year-setup.constants";
 
 export default function GroupSetupPage() {
-    const { data: groupsData } = useGetAllGroupsQuery();
+    const [page, setPage] = useState(defaultPagination.page);
+    const [pageSize, setPageSize] = useState(defaultPagination.pageSize);
+
+    const { data: groupsData } = useGetAllGroupsQuery({
+        page,
+        pageSize,
+    });
+
+    const pagination = {
+        ...(groupsData?.pagination || defaultPagination),
+
+        // Always use current local state
+        page,
+        pageSize,
+
+        onPageChange: setPage,
+        onPageSizeChange: (size: number) => {
+            setPageSize(size);
+            setPage(1);
+        },
+    };
 
     const [createGroup, { isLoading: isCreating }] =
         useCreateGroupMutation();
@@ -174,16 +195,11 @@ export default function GroupSetupPage() {
 
             {/* DataTable */}
             <DataTable<IGroupSetup>
-                data={[...(groupsData ?? [])].sort(
-                    (a, b) => Number(a.sl) - Number(b.sl)
-                )}
+                data={groupsData?.items ?? []}
                 columns={columns}
                 rowKey="id"
                 emptyMessage="No academic groups found."
-                pagination={{
-                    mode: "client",
-                    pageSize: 10,
-                }}
+                pagination={pagination}
                 actions={{
                     view: handleView,
                     edit: handleEdit,

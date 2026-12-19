@@ -26,9 +26,28 @@ import {
 } from "@/lib/api/versionApi";
 
 import { getApiErrorMessage } from "@/lib/ApiErrorHandle";
+import { defaultPagination } from "../year-setup/year-setup.constants";
 
 export default function VersionConfigurationPage() {
-    const { data: versionsData } = useGetAllVersionsQuery();
+    const [page, setPage] = useState(defaultPagination.page);
+    const [pageSize, setPageSize] = useState(defaultPagination.pageSize);
+
+    const { data: versionsData } = useGetAllVersionsQuery({
+        page,
+        pageSize,
+    });
+
+    const pagination = {
+        ...(versionsData?.pagination || defaultPagination),
+        page,
+        pageSize,
+
+        onPageChange: setPage,
+        onPageSizeChange: (size: number) => {
+            setPageSize(size);
+            setPage(1);
+        },
+    };
 
     const [openModal, setOpenModal] = useState(false);
 
@@ -176,16 +195,11 @@ export default function VersionConfigurationPage() {
             </div>
 
             <DataTable<IVersionSetup>
-                data={[...(versionsData ?? [])].sort(
-                    (a, b) => Number(a.sl) - Number(b.sl)
-                )}
+                data={versionsData?.items || []}
                 columns={columns}
                 rowKey="id"
                 emptyMessage="No versions found."
-                pagination={{
-                    mode: "client",
-                    pageSize: 10,
-                }}
+                pagination={pagination}
                 actions={{
                     view: handleView,
                     edit: handleEdit,
