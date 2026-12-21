@@ -36,7 +36,7 @@ const studentRowBaseSchema = z.object({
             "Enter a valid Bangladesh mobile number."
         ),
 
-    selected: z.boolean(),
+    selected: z.boolean().default(false).optional(),
 
     // =========================
     // Additional Student Information (Optional)

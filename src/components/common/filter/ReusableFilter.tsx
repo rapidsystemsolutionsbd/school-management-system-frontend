@@ -12,8 +12,6 @@ import { Button } from "@/components/common/buttons";
 import GroupCheckboxDropdown from "@/components/form/GroupCheckboxDropdown";
 
 import {
-    feeHeadOptions,
-    feeSubHeadOptions,
     monthsOptions,
     statusOptions,
     studentOptions,
@@ -23,6 +21,7 @@ import { useSetupOptions } from "@/hooks/useSetupOptions";
 
 export interface IStudentFilter {
     year: string | string[];
+    version: string | string[];
     class: string | string[];
     section: string | string[];
     group: string | string[];
@@ -49,6 +48,7 @@ interface ReusableFilterProps {
 
 const requiredMessages: Record<StudentFilterField, string> = {
     year: "Please select an academic year.",
+    version: "Please select a Version",
     class: "Please select a class.",
     section: "Please select a section.",
     group: "Please select a group.",
@@ -83,6 +83,7 @@ const createFilterSchema = (
 
     return z.object({
         year: createFieldSchema("year"),
+        version: createFieldSchema("version"),
         class: createFieldSchema("class"),
         section: createFieldSchema("section"),
         group: createFieldSchema("group"),
@@ -101,6 +102,10 @@ const filterLabels: Record<
     year: {
         label: "Academic Year",
         placeholder: "Select Year",
+    },
+    version: {
+        label: "Version",
+        placeholder: "Select Version",
     },
     class: {
         label: "Class",
@@ -142,20 +147,22 @@ export function ReusableFilter({
     onSearch,
     isSearching = false,
 }: ReusableFilterProps) {
-    const { academicYears } = useSetupOptions();
+    const { academicYears, feeHeadOptions,
+        feeSubHeadOptions, } = useSetupOptions();
 
     const dynamicFilterSchema = React.useMemo(
         () => createFilterSchema(fields, multiple),
         [fields, multiple]
     );
 
-    const { classes, sections, groups } = useSetupOptions()
+    const { classes, sections, groups, versions } = useSetupOptions()
 
 
     type FilterFormValues = z.infer<typeof dynamicFilterSchema>;
 
     const optionsMap: Record<StudentFilterField, IFilterOption[]> = {
         year: academicYears,
+        version: versions,
         class: classes,
         section: sections,
         group: groups,
@@ -169,6 +176,7 @@ export function ReusableFilter({
     const defaultValues = React.useMemo<FilterFormValues>(
         () => ({
             year: multiple.includes("year") ? [] : "",
+            version: multiple.includes("version") ? [] : "",
             class: multiple.includes("class") ? [] : "",
             section: multiple.includes("section") ? [] : "",
             group: multiple.includes("group") ? [] : "",

@@ -1,18 +1,23 @@
 
 import type { ITenant, ITenantForm } from "@/app/(dashboard)/tenants/tenant.types";
 import { baseApi } from "@/lib/api/baseApi";
+import { IApiPaginationRequest, IApiResponse } from "../api.types";
+import { buildPaginationQuery } from "../apiQueryBuilder";
 
 export const tenantApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
 
-        // Get All Tenants
-        getAllTenants: builder.query<ITenant[], void>({
-            query: () => ({
-                url: "/admin/Tenants",
+        getAllTenants: builder.query<
+            IApiResponse<ITenant[]>,
+            IApiPaginationRequest | void
+        >({
+            query: (params) => ({
+                url: `/admin/Tenants${buildPaginationQuery(params)}`,
                 method: "GET",
             }),
-            providesTags: ["Tenant"],
+            providesTags: ["Period"],
         }),
+
 
         // Create Tenant
         createTenant: builder.mutation<ITenant, ITenantForm>({

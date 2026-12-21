@@ -1,15 +1,9 @@
-
-import type {
-    IStudentForm,
-    IStudentRowForm,
-    IAutoStudentForm,
-    IAutoStudentRowForm,
-} from "./student.types";
+import { ICreateBulkStudentRequest, IStudentPayload } from "./student.types";
 
 // Default values for an individual student row.
 export const getStudentRowDefaultValues = (
     roll = ""
-): IStudentRowForm => ({
+): IStudentPayload => ({
     roll,
     studentId: "",
     name: "",
@@ -18,28 +12,14 @@ export const getStudentRowDefaultValues = (
     fatherName: "",
     motherName: "",
     mobile: "",
-    selected: true,
-});
-
-// Default values for Auto Student ID mode.
-// The backend generates the student ID.
-export const getAutoStudentRowDefaultValues = (
-    roll = ""
-): IAutoStudentRowForm => ({
-    roll,
-    studentId: "",
-    name: "",
-    gender: "",
-    religion: "",
-    fatherName: "",
-    motherName: "",
-    mobile: "",
-    selected: true,
+    selected: false
 });
 
 // Default values for Custom Student ID mode.
-export const getStudentDefaultValues = (): IStudentForm => ({
+export const getStudentDefaultValues = (): ICreateBulkStudentRequest => ({
     year: "",
+    version: "",
+    shift: "",
     section: "",
     class: "",
     group: "",
@@ -47,12 +27,3 @@ export const getStudentDefaultValues = (): IStudentForm => ({
     sendSms: false,
 });
 
-// Default values for Auto Student ID mode.
-export const getAutoStudentDefaultValues = (): IAutoStudentForm => ({
-    year: "",
-    section: "",
-    group: "",
-    class: "",
-    students: [getAutoStudentRowDefaultValues()],
-    sendSms: false,
-});

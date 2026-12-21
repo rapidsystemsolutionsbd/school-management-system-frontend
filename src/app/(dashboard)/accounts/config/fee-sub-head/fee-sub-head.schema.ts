@@ -8,10 +8,11 @@ export const feeSubHeadConfigSchema = z.object({
         .min(1, "Fee Head is required."),
 
     feeSubHead: z
-        .array(z.string())
-        .min(1, "Select at least one Fee Sub Head ID."),
+        .string()
+        .trim()
+        .min(1, "Fee Sub Head is required."),
 });
 
-export type IFeeSubHeadConfigSchemaForm = z.infer<
+export type IFeeSubHeadConfigForm = z.infer<
     typeof feeSubHeadConfigSchema
 >;

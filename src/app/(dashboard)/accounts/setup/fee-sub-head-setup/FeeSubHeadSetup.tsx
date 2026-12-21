@@ -1,7 +1,9 @@
+
 "use client";
 
-import { useMemo, useState } from "react";
-import { ReceiptText, } from "lucide-react";
+import { useState } from "react";
+import { toast } from "react-toastify";
+import { ReceiptText } from "lucide-react";
 
 import { Button } from "@/components/common/buttons";
 import {
@@ -9,73 +11,95 @@ import {
     type TableColumn,
 } from "@/components/common/tables";
 
+import { getApiErrorMessage } from "@/lib/ApiErrorHandle";
+
+import {
+    useGetAllFeeSubHeadsQuery,
+    useCreateFeeSubHeadMutation,
+    useUpdateFeeSubHeadMutation,
+    useDeleteFeeSubHeadMutation,
+} from "@/lib/api/feeSubHeadApi";
+
 import AddFeeSubHeadSetup from "./AddFeeSubHeadSetup";
-import { IFeeSubHeadSetupSchema } from "./fee-sub-head-setup.types";
-import { IFeeSubHeadSetupSchemaForm } from "./fee-sub-head-setup.schema";
 
+import type { IFeeSubHeadSetup } from "./fee-sub-head-setup.types";
 
-
-const initialFeeSubHeads: IFeeSubHeadSetupSchema[] = [
-    {
-        id: "fee-head-001",
-        feeSubHeadName: "Admission Fee",
-        sl: 1,
-        isActive: true,
-        createdAt: "2026-01-01T00:00:00Z",
-    },
-    {
-        id: "fee-head-002",
-        feeSubHeadName: "Monthly Tuition Fee",
-        sl: 2,
-        isActive: true,
-        createdAt: "2026-01-02T00:00:00Z",
-    },
-    {
-        id: "fee-head-003",
-        feeSubHeadName: "Examination Fee",
-        sl: 3,
-        isActive: false,
-        createdAt: "2026-01-03T00:00:00Z",
-    },
-];
+import { defaultPagination } from "@/app/(dashboard)/configuration/year-setup/year-setup.constants";
+import { IFeeSubHeadSetupForm } from "./fee-sub-head-setup.schema";
 
 export default function FeeSubHeadSetup() {
-    const [feeSubHeads, setFeeSubHeads] =
-        useState<IFeeSubHeadSetupSchema[]>(initialFeeSubHeads);
+    // Pagination & Query
+    const [page, setPage] = useState(defaultPagination.page);
+    const [pageSize, setPageSize] = useState(defaultPagination.pageSize);
 
+    const { data: feeSubHeadsData } = useGetAllFeeSubHeadsQuery({
+        page,
+        pageSize,
+    });
+
+    const pagination = {
+        ...(feeSubHeadsData?.pagination || defaultPagination),
+        page,
+        pageSize,
+        onPageChange: setPage,
+        onPageSizeChange: (size: number) => {
+            setPageSize(size);
+            setPage(1);
+        },
+    };
+
+    // Mutations
+    const [createFeeSubHead, { isLoading: isCreating }] =
+        useCreateFeeSubHeadMutation();
+
+    const [updateFeeSubHead, { isLoading: isUpdating }] =
+        useUpdateFeeSubHeadMutation();
+
+    const [deleteFeeSubHead] = useDeleteFeeSubHeadMutation();
+
+    // States
     const [openModal, setOpenModal] = useState(false);
 
     const [selectedFeeSubHead, setSelectedFeeSubHead] =
-        useState<IFeeSubHeadSetupSchema | null>(null);
+        useState<IFeeSubHeadSetup | null>(null);
 
+    // Create Fee Sub Head
     const handleCreate = () => {
         setSelectedFeeSubHead(null);
         setOpenModal(true);
     };
 
-    const handleEdit = (item: IFeeSubHeadSetupSchema) => {
+    // Edit Fee Sub Head
+    const handleEdit = (item: IFeeSubHeadSetup) => {
         setSelectedFeeSubHead(item);
         setOpenModal(true);
     };
 
-    const handleView = (item: IFeeSubHeadSetupSchema) => {
+    // View Fee Sub Head
+    const handleView = (item: IFeeSubHeadSetup) => {
         console.log("View fee sub head:", item);
     };
 
-    const handleDelete = (item: IFeeSubHeadSetupSchema) => {
+    // Delete Fee Sub Head
+    const handleDelete = async (item: IFeeSubHeadSetup) => {
         const confirmed = window.confirm(
             `Are you sure you want to delete fee sub head "${item.feeSubHeadName}"?`
         );
 
         if (!confirmed) return;
 
-        setFeeSubHeads((previous) =>
-            previous.filter((feeSubHead) => feeSubHead.id !== item.id)
-        );
+        try {
+            await deleteFeeSubHead(item.id).unwrap();
+
+            toast.success("Fee sub head deleted successfully.");
+        } catch (error) {
+            getApiErrorMessage(error);
+        }
     };
 
-    const handleSaveFeeSubHead = (
-        values: IFeeSubHeadSetupSchemaForm,
+    // Create / Update Fee Sub Head
+    const handleSaveFeeSubHead = async (
+        values: IFeeSubHeadSetupForm,
         id?: string
     ) => {
         const payload = {
@@ -84,34 +108,29 @@ export default function FeeSubHeadSetup() {
             isActive: values.isActive,
         };
 
-        if (id) {
-            // TODO: Replace with RTK Query update mutation.
-            setFeeSubHeads((previous) =>
-                previous.map((item) =>
-                    item.id === id
-                        ? { ...item, ...payload }
-                        : item
-                )
-            );
-        } else {
-            // TODO: Replace with RTK Query create mutation.
-            const newFeeSubHead: IFeeSubHeadSetupSchema = {
-                id: crypto.randomUUID(),
-                ...payload,
-                createdAt: new Date().toISOString(),
-            };
+        try {
+            if (id) {
+                await updateFeeSubHead({
+                    id,
+                    body: payload,
+                }).unwrap();
 
-            setFeeSubHeads((previous) => [
-                ...previous,
-                newFeeSubHead,
-            ]);
+                toast.success("Fee sub head updated successfully.");
+            } else {
+                await createFeeSubHead(payload).unwrap();
+
+                toast.success("Fee sub head created successfully.");
+            }
+
+            setOpenModal(false);
+            setSelectedFeeSubHead(null);
+        } catch (error) {
+            getApiErrorMessage(error);
         }
-
-        setOpenModal(false);
-        setSelectedFeeSubHead(null);
     };
 
-    const columns: TableColumn<IFeeSubHeadSetupSchema>[] = [
+    // Table Columns
+    const columns: TableColumn<IFeeSubHeadSetup>[] = [
         {
             key: "sl",
             header: "SL",
@@ -160,7 +179,7 @@ export default function FeeSubHeadSetup() {
 
     return (
         <div className="space-y-6">
-            {/* Page Sub Header */}
+            {/* Page Header */}
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h1 className="text-foreground text-2xl font-bold tracking-tight">
@@ -181,17 +200,12 @@ export default function FeeSubHeadSetup() {
             </div>
 
             {/* Fee Sub Head Table */}
-            <DataTable<IFeeSubHeadSetupSchema>
-                data={[...feeSubHeads].sort(
-                    (a, b) => a.sl - b.sl
-                )}
+            <DataTable<IFeeSubHeadSetup>
+                data={feeSubHeadsData?.items ?? []}
                 columns={columns}
                 rowKey="id"
                 emptyMessage="No fee sub heads found."
-                pagination={{
-                    mode: "client",
-                    pageSize: 10,
-                }}
+                pagination={pagination}
                 actions={{
                     view: handleView,
                     edit: handleEdit,
@@ -208,6 +222,7 @@ export default function FeeSubHeadSetup() {
                 }}
                 onSubmit={handleSaveFeeSubHead}
                 feeSubHeadItem={selectedFeeSubHead}
+                isLoading={isCreating || isUpdating}
             />
         </div>
     );

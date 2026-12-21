@@ -729,6 +729,7 @@ import { cn } from "@/lib/utils";
 import AddRole from "./AddRole";
 
 import type { IRole, IRoleForm } from "./role.types";
+import { defaultPagination } from "../../configuration/year-setup/year-setup.constants";
 
 const roles: IRole[] = [
     {
@@ -791,6 +792,25 @@ const roles: IRole[] = [
 
 export default function RolesPage() {
     const [openModal, setOpenModal] = useState(false);
+
+    const [page, setPage] = useState(defaultPagination.page);
+    const [pageSize, setPageSize] = useState(defaultPagination.pageSize);
+
+    // const { data: feeHeadsData } = useGetAllFeeHeadsQuery({
+    //     page,
+    //     pageSize,
+    // });
+
+    const pagination = {
+        ...(defaultPagination),
+        page,
+        pageSize,
+        onPageChange: setPage,
+        onPageSizeChange: (size: number) => {
+            setPageSize(size);
+            setPage(1);
+        },
+    };
 
     const [selectedRole, setSelectedRole] = useState<IRole | null>(null);
 
@@ -931,10 +951,7 @@ export default function RolesPage() {
                 columns={columns}
                 rowKey="id"
                 emptyMessage="No roles found."
-                pagination={{
-                    mode: "client",
-                    pageSize: 10,
-                }}
+                pagination={pagination}
                 actions={{
                     view: handleView,
                     edit: handleEdit,

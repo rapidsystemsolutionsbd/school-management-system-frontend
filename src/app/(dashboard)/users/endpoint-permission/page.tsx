@@ -9,6 +9,7 @@ import { DataTable, type TableColumn } from "@/components/common/tables";
 import AddEndpointPermission from "./AddEndpointPermission";
 
 import type { IEndpointPermission, IEndpointPermissionForm } from "./endpoint-permission.types";
+import { defaultPagination } from "../../configuration/year-setup/year-setup.constants";
 
 const initialData: IEndpointPermission[] = [
     {
@@ -56,6 +57,25 @@ export default function EndpointPermissionPage() {
     const [loading, setLoading] = useState(false);
 
     const uniqueEndpoints = useMemo(() => new Set(items.map((item) => item.endpoint)).size, [items]);
+
+    const [page, setPage] = useState(defaultPagination.page);
+    const [pageSize, setPageSize] = useState(defaultPagination.pageSize);
+
+    // const { data: feeHeadsData } = useGetAllFeeHeadsQuery({
+    //     page,
+    //     pageSize,
+    // });
+
+    const pagination = {
+        ...(defaultPagination),
+        page,
+        pageSize,
+        onPageChange: setPage,
+        onPageSizeChange: (size: number) => {
+            setPageSize(size);
+            setPage(1);
+        },
+    };
 
     const handleCreate = () => {
         setSelectedItem(null);
@@ -238,10 +258,7 @@ export default function EndpointPermissionPage() {
                 columns={columns}
                 rowKey="id"
                 emptyMessage="No endpoint permission mappings found."
-                pagination={{
-                    mode: "client",
-                    pageSize: 10,
-                }}
+                pagination={pagination}
                 actions={{
                     edit: handleEdit,
                     delete: handleDelete,

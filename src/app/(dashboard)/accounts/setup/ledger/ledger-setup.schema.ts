@@ -18,6 +18,6 @@ export const ledgerSetupSchema = z.object({
     isActive: z.boolean(),
 });
 
-export type ILedgerSetupSchemaForm = z.infer<
+export type ILedgerSetupForm = z.infer<
     typeof ledgerSetupSchema
 >;

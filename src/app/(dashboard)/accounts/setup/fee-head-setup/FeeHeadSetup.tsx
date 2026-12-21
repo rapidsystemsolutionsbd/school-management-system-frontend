@@ -1,82 +1,99 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "react-toastify";
 import { ReceiptText } from "lucide-react";
-
 import { Button } from "@/components/common/buttons";
 import {
     DataTable,
     type TableColumn,
 } from "@/components/common/tables";
-
+import { getApiErrorMessage } from "@/lib/ApiErrorHandle";
+import {
+    useGetAllFeeHeadsQuery,
+    useCreateFeeHeadMutation,
+    useUpdateFeeHeadMutation,
+    useDeleteFeeHeadMutation,
+} from "@/lib/api/feeHeadApi";
 import AddFeeHeadSetup from "./AddFeeHeadSetup";
+import { defaultPagination } from "@/app/(dashboard)/configuration/year-setup/year-setup.constants";
+import { IFeeHeadSetup } from "./fee-head-setup.types";
+import { IFeeHeadSetupForm } from "./fee-head-setup.schema";
 
-import type {
-    IFeeHeadSetupSchema,
-} from "./fee-head-setup.types";
-import { IFeeHeadSetupSchemaForm } from "./fee-head-setup.schema";
-
-const initialFeeHeads: IFeeHeadSetupSchema[] = [
-    {
-        id: "fee-head-001",
-        feeHeadName: "Admission Fee",
-        sl: 1,
-        isActive: true,
-        createdAt: "2026-01-01T00:00:00Z",
-    },
-    {
-        id: "fee-head-002",
-        feeHeadName: "Monthly Tuition Fee",
-        sl: 2,
-        isActive: true,
-        createdAt: "2026-01-02T00:00:00Z",
-    },
-    {
-        id: "fee-head-003",
-        feeHeadName: "Examination Fee",
-        sl: 3,
-        isActive: false,
-        createdAt: "2026-01-03T00:00:00Z",
-    },
-];
 
 export default function FeeHeadSetup() {
-    const [feeHeads, setFeeHeads] =
-        useState<IFeeHeadSetupSchema[]>(initialFeeHeads);
+    // Pagination & Query
+    const [page, setPage] = useState(defaultPagination.page);
+    const [pageSize, setPageSize] = useState(defaultPagination.pageSize);
 
+    const { data: feeHeadsData } = useGetAllFeeHeadsQuery({
+        page,
+        pageSize,
+    });
+
+    const pagination = {
+        ...(feeHeadsData?.pagination || defaultPagination),
+        page,
+        pageSize,
+        onPageChange: setPage,
+        onPageSizeChange: (size: number) => {
+            setPageSize(size);
+            setPage(1);
+        },
+    };
+
+    // Mutations
+    const [createFeeHead, { isLoading: isCreating }] =
+        useCreateFeeHeadMutation();
+
+    const [updateFeeHead, { isLoading: isUpdating }] =
+        useUpdateFeeHeadMutation();
+
+    const [deleteFeeHead] = useDeleteFeeHeadMutation();
+
+    // States
     const [openModal, setOpenModal] = useState(false);
 
     const [selectedFeeHead, setSelectedFeeHead] =
-        useState<IFeeHeadSetupSchema | null>(null);
+        useState<IFeeHeadSetup | null>(null);
 
+    // Create Fee Head
     const handleCreate = () => {
         setSelectedFeeHead(null);
         setOpenModal(true);
     };
 
-    const handleEdit = (item: IFeeHeadSetupSchema) => {
+    // Edit Fee Head
+    const handleEdit = (item: IFeeHeadSetup) => {
         setSelectedFeeHead(item);
         setOpenModal(true);
     };
 
-    const handleView = (item: IFeeHeadSetupSchema) => {
+    // View Fee Head
+    const handleView = (item: IFeeHeadSetup) => {
         console.log("View fee head:", item);
     };
 
-    const handleDelete = (item: IFeeHeadSetupSchema) => {
+    // Delete Fee Head
+    const handleDelete = async (item: IFeeHeadSetup) => {
         const confirmed = window.confirm(
             `Are you sure you want to delete fee head "${item.feeHeadName}"?`
         );
 
         if (!confirmed) return;
 
-        setFeeHeads((previous) =>
-            previous.filter((feeHead) => feeHead.id !== item.id)
-        );
+        try {
+            await deleteFeeHead(item.id).unwrap();
+
+            toast.success("Fee head deleted successfully.");
+        } catch (error) {
+            getApiErrorMessage(error);
+        }
     };
 
-    const handleSaveFeeHead = (
-        values: IFeeHeadSetupSchemaForm,
+    // Create / Update Fee Head
+    const handleSaveFeeHead = async (
+        values: IFeeHeadSetupForm,
         id?: string
     ) => {
         const payload = {
@@ -85,34 +102,29 @@ export default function FeeHeadSetup() {
             isActive: values.isActive,
         };
 
-        if (id) {
-            // TODO: Replace with RTK Query update mutation.
-            setFeeHeads((previous) =>
-                previous.map((item) =>
-                    item.id === id
-                        ? { ...item, ...payload }
-                        : item
-                )
-            );
-        } else {
-            // TODO: Replace with RTK Query create mutation.
-            const newFeeHead: IFeeHeadSetupSchema = {
-                id: crypto.randomUUID(),
-                ...payload,
-                createdAt: new Date().toISOString(),
-            };
+        try {
+            if (id) {
+                await updateFeeHead({
+                    id,
+                    body: payload,
+                }).unwrap();
 
-            setFeeHeads((previous) => [
-                ...previous,
-                newFeeHead,
-            ]);
+                toast.success("Fee head updated successfully.");
+            } else {
+                await createFeeHead(payload).unwrap();
+
+                toast.success("Fee head created successfully.");
+            }
+
+            setOpenModal(false);
+            setSelectedFeeHead(null);
+        } catch (error) {
+            getApiErrorMessage(error);
         }
-
-        setOpenModal(false);
-        setSelectedFeeHead(null);
     };
 
-    const columns: TableColumn<IFeeHeadSetupSchema>[] = [
+    // Table Columns
+    const columns: TableColumn<IFeeHeadSetup>[] = [
         {
             key: "sl",
             header: "SL",
@@ -182,17 +194,12 @@ export default function FeeHeadSetup() {
             </div>
 
             {/* Fee Head Table */}
-            <DataTable<IFeeHeadSetupSchema>
-                data={[...feeHeads].sort(
-                    (a, b) => a.sl - b.sl
-                )}
+            <DataTable<IFeeHeadSetup>
+                data={feeHeadsData?.items ?? []}
                 columns={columns}
                 rowKey="id"
                 emptyMessage="No fee heads found."
-                pagination={{
-                    mode: "client",
-                    pageSize: 10,
-                }}
+                pagination={pagination}
                 actions={{
                     view: handleView,
                     edit: handleEdit,
@@ -200,7 +207,7 @@ export default function FeeHeadSetup() {
                 }}
             />
 
-            {/* Add / Edit Fee Head Modal */}
+            {/* Add / Edit Modal */}
             <AddFeeHeadSetup
                 open={openModal}
                 onClose={() => {
@@ -209,6 +216,7 @@ export default function FeeHeadSetup() {
                 }}
                 onSubmit={handleSaveFeeHead}
                 feeHeadItem={selectedFeeHead}
+                isLoading={isCreating || isUpdating}
             />
         </div>
     );

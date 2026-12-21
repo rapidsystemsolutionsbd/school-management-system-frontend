@@ -1,81 +1,103 @@
+
 "use client";
 
 import { useState } from "react";
-import { ReceiptText, } from "lucide-react";
+import { toast } from "react-toastify";
+import { ReceiptText } from "lucide-react";
 
 import { Button } from "@/components/common/buttons";
-import { DataTable, type TableColumn, } from "@/components/common/tables";
+import {
+    DataTable,
+    type TableColumn,
+} from "@/components/common/tables";
+
+import { getApiErrorMessage } from "@/lib/ApiErrorHandle";
+import {
+    useGetAllLedgersQuery,
+    useCreateLedgerMutation,
+    useUpdateLedgerMutation,
+    useDeleteLedgerMutation,
+} from "@/lib/api/ledgerApi";
+
+import { defaultPagination } from "@/app/(dashboard)/configuration/year-setup/year-setup.constants";
 
 import AddLedgerSetup from "./AddLedger";
-import { ILedgerSetupSchemaForm } from "./ledger-setup.schema";
-import { ILedgerSetupSchema } from "./ledger-setup.types";
-
-
-
-const initialLedgers: ILedgerSetupSchema[] = [
-    {
-        id: "fee-head-001",
-        ledgerName: "Admission Fee",
-        sl: 1,
-        ledgerType: "cash",
-        isActive: true,
-        createdAt: "2026-01-01T00:00:00Z",
-    },
-    {
-        id: "fee-head-002",
-        ledgerName: "Monthly Tuition Fee",
-        sl: 2,
-        isActive: true,
-        ledgerType: "income",
-        createdAt: "2026-01-02T00:00:00Z",
-    },
-    {
-        id: "fee-head-003",
-        ledgerName: "Examination Fee",
-        sl: 3,
-        isActive: false,
-        ledgerType: "expense",
-        createdAt: "2026-01-03T00:00:00Z",
-    },
-];
+import { ILedgerSetupForm } from "./ledger-setup.schema";
+import { ILedgerSetup } from "./ledger-setup.types";
 
 export default function LedgerSetup() {
-    const [ledgers, setLedgers] =
-        useState<ILedgerSetupSchema[]>(initialLedgers);
+    // Pagination & Query
+    const [page, setPage] = useState(defaultPagination.page);
+    const [pageSize, setPageSize] = useState(defaultPagination.pageSize);
 
+    const { data: ledgersData } = useGetAllLedgersQuery({
+        page,
+        pageSize,
+    });
+
+    const pagination = {
+        ...(ledgersData?.pagination || defaultPagination),
+        page,
+        pageSize,
+        onPageChange: setPage,
+        onPageSizeChange: (size: number) => {
+            setPageSize(size);
+            setPage(1);
+        },
+    };
+
+    // Mutations
+    const [createLedger, { isLoading: isCreating }] =
+        useCreateLedgerMutation();
+
+    const [updateLedger, { isLoading: isUpdating }] =
+        useUpdateLedgerMutation();
+
+    const [deleteLedger] = useDeleteLedgerMutation();
+
+    // States
     const [openModal, setOpenModal] = useState(false);
 
     const [selectedLedger, setSelectedLedger] =
-        useState<ILedgerSetupSchema | null>(null);
+        useState<ILedgerSetup | null>(null);
 
+    // Create Ledger
     const handleCreate = () => {
         setSelectedLedger(null);
         setOpenModal(true);
     };
 
-    const handleEdit = (item: ILedgerSetupSchema) => {
+    // Edit Ledger
+    const handleEdit = (item: ILedgerSetup) => {
         setSelectedLedger(item);
         setOpenModal(true);
     };
 
-    const handleView = (item: ILedgerSetupSchema) => {
+    // View Ledger
+    const handleView = (item: ILedgerSetup) => {
         console.log("View ledger:", item);
     };
 
-    const handleDelete = (item: ILedgerSetupSchema) => {
+    // Delete Ledger
+    const handleDelete = async (item: ILedgerSetup) => {
         const confirmed = window.confirm(
             `Are you sure you want to delete ledger "${item.ledgerName}"?`
         );
 
         if (!confirmed) return;
 
-        setLedgers((previous) =>
-            previous.filter((ledger) => ledger.id !== item.id)
-        );
+        try {
+            await deleteLedger(item.id).unwrap();
+
+            toast.success("Ledger deleted successfully.");
+        } catch (error) {
+            getApiErrorMessage(error);
+        }
     };
 
-    const handleSaveLedger = (
-        values: ILedgerSetupSchemaForm,
+    // Create / Update Ledger
+    const handleSaveLedger = async (
+        values: ILedgerSetupForm,
         id?: string
     ) => {
         const payload = {
@@ -85,34 +107,29 @@ export default function LedgerSetup() {
             isActive: values.isActive,
         };
 
-        if (id) {
-            // TODO: Replace with RTK Query update mutation.
-            setLedgers((previous) =>
-                previous.map((item) =>
-                    item.id === id
-                        ? { ...item, ...payload }
-                        : item
-                )
-            );
-        } else {
-            // TODO: Replace with RTK Query create mutation.
-            const newLedger: ILedgerSetupSchema = {
-                id: crypto.randomUUID(),
-                ...payload,
-                createdAt: new Date().toISOString(),
-            };
+        try {
+            if (id) {
+                await updateLedger({
+                    id,
+                    body: payload,
+                }).unwrap();
 
-            setLedgers((previous) => [
-                ...previous,
-                newLedger,
-            ]);
+                toast.success("Ledger updated successfully.");
+            } else {
+                await createLedger(payload).unwrap();
+
+                toast.success("Ledger created successfully.");
+            }
+
+            setOpenModal(false);
+            setSelectedLedger(null);
+        } catch (error) {
+            getApiErrorMessage(error);
         }
-
-        setOpenModal(false);
-        setSelectedLedger(null);
     };
 
-    const columns: TableColumn<ILedgerSetupSchema>[] = [
+    // Table Columns
+    const columns: TableColumn<ILedgerSetup>[] = [
         {
             key: "sl",
             header: "SL",
@@ -176,7 +193,7 @@ export default function LedgerSetup() {
 
     return (
         <div className="space-y-6">
-            {/* Page Sub Header */}
+            {/* Page Header */}
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h1 className="text-foreground text-2xl font-bold tracking-tight">
@@ -197,17 +214,12 @@ export default function LedgerSetup() {
             </div>
 
             {/* Ledger Table */}
-            <DataTable<ILedgerSetupSchema>
-                data={[...ledgers].sort(
-                    (a, b) => a.sl - b.sl
-                )}
+            <DataTable<ILedgerSetup>
+                data={ledgersData?.items ?? []}
                 columns={columns}
                 rowKey="id"
                 emptyMessage="No ledgers found."
-                pagination={{
-                    mode: "client",
-                    pageSize: 10,
-                }}
+                pagination={pagination}
                 actions={{
                     view: handleView,
                     edit: handleEdit,
@@ -224,6 +236,7 @@ export default function LedgerSetup() {
                 }}
                 onSubmit={handleSaveLedger}
                 ledgerItem={selectedLedger}
+                isLoading={isCreating || isUpdating}
             />
         </div>
     );

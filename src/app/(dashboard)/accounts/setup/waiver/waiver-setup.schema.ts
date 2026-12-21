@@ -15,6 +15,6 @@ export const waiverSetupSchema = z.object({
     isActive: z.boolean(),
 });
 
-export type IWaiverSetupSchemaForm = z.infer<
+export type IWaiverSetupForm = z.infer<
     typeof waiverSetupSchema
 >;

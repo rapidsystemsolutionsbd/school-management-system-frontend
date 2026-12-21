@@ -13,76 +13,29 @@ import {
 
 import type { ReportConfig, ReportColumn } from "./report.types";
 
-import type { IStudentForm } from "../registration/student.types";
 import { getStudentDefaultValues } from "../registration/student.constants";
 import { studentSchema } from "../registration/student.schema";
 import { ReportActions } from "@/components/common/export/ReportActions";
+import { ICreateBulkStudentRequest } from "../registration/student.types";
+import { defaultPagination } from "../../configuration/year-setup/year-setup.constants";
+import { useLazyGetFilterStudentsQuery } from "@/lib/api/studentApi";
+import { IStudent } from "../excelInput/student.types";
 
-interface IStudentReport {
-    sl: string;
-    studentId: string;
-    name: string;
-    roll: string;
-    group: string;
-    fatherName: string;
-    motherName: string;
-    mobile: string;
-    gender: string;
-    religion: string;
-}
+// interface IStudentReport {
+//     sl: string;
+//     studentId: string;
+//     name: string;
+//     roll: string;
+//     group: string;
+//     fatherName: string;
+//     motherName: string;
+//     mobile: string;
+//     gender: string;
+//     religion: string;
+// }
 
-const demoStudents: IStudentReport[] = [
-    {
-        sl: "student-001",
-        studentId: "2026-001",
-        name: "Rahim Ahmed",
-        roll: "1",
-        group: "science",
-        fatherName: "Karim Ahmed",
-        motherName: "Fatema Begum",
-        mobile: "01700000001",
-        gender: "male",
-        religion: "islam",
-    },
-    {
-        sl: "student-002",
-        studentId: "2026-002",
-        name: "Nusrat Jahan",
-        roll: "2",
-        group: "science",
-        fatherName: "Abdul Hakim",
-        motherName: "Salma Begum",
-        mobile: "01700000002",
-        gender: "female",
-        religion: "islam",
-    },
-    {
-        sl: "student-003",
-        studentId: "2026-003",
-        name: "Sabbir Hossain",
-        roll: "3",
-        group: "science",
-        fatherName: "Jamal Hossain",
-        motherName: "Rokeya Begum",
-        mobile: "01700000003",
-        gender: "male",
-        religion: "islam",
-    },
-    {
-        sl: "student-004",
-        studentId: "2026-004",
-        name: "Priya Akter",
-        roll: "4",
-        group: "science",
-        fatherName: "Bimal Chandra",
-        motherName: "Mita Rani",
-        mobile: "01700000004",
-        gender: "female",
-        religion: "hinduism",
-    },
-];
 
-const studentColumns: ReportColumn<IStudentReport>[] = [
+const studentColumns: ReportColumn<IStudent>[] = [
     {
         key: "sl",
         header: "Sl",
@@ -131,45 +84,76 @@ interface StudentReportProps {
 export default function StudentReport({
     type,
 }: StudentReportProps) {
-    const [students, setStudents] = useState<IStudentReport[]>([]);
+    const [page, setPage] = useState(defaultPagination.page);
+    const [pageSize, setPageSize] = useState(defaultPagination.pageSize);
+
+    const [getFilterStudents, { data: studentData, isFetching }] =
+        useLazyGetFilterStudentsQuery();
+
     const [hasSearched, setHasSearched] = useState(false);
-    const [isSearching, setIsSearching] = useState(false);
 
     const [selectedFilters, setSelectedFilters] = useState({
         year: "",
         type: "",
     });
 
-    const form = useForm<IStudentForm>({
-        resolver: zodResolver(studentSchema) as Resolver<IStudentForm>,
+    const form = useForm<ICreateBulkStudentRequest>({
+        resolver: zodResolver(studentSchema) as Resolver<ICreateBulkStudentRequest>,
         defaultValues: getStudentDefaultValues(),
         mode: "onBlur",
     });
 
     const handleSearch = async (values: IStudentFilter) => {
-        setIsSearching(true);
-        setHasSearched(false);
+
+        setPage(1);
+        setHasSearched(true);
 
         try {
-            const selectedValue = values[type];
-
-            setSelectedFilters({
-                year: values.year as string,
-                type: selectedValue as string,
-            });
-            // Replace with API results when the endpoint is ready.
-            setStudents(demoStudents);
-            setHasSearched(true);
+            await getFilterStudents({
+                ...values,
+                page: 1,
+                pageSize,
+            }).unwrap();
         } catch (error) {
             console.error("Failed to load students:", error);
-            setStudents([]);
             setHasSearched(false);
-        } finally {
-            setIsSearching(false);
         }
     };
 
-    const reportConfig: ReportConfig<IStudentReport> = {
+    const handlePageChange = (newPage: number) => {
+        setPage(newPage);
+
+        if (hasSearched) {
+            getFilterStudents({
+                ...selectedFilters,
+                page: newPage,
+                pageSize,
+            });
+        }
+    };
+
+    const handlePageSizeChange = (size: number) => {
+        setPageSize(size);
+        setPage(1);
+
+        if (hasSearched) {
+            getFilterStudents({
+                ...selectedFilters,
+                page: 1,
+                pageSize: size,
+            });
+        }
+    };
+
+    const pagination = {
+        ...(studentData?.pagination || defaultPagination),
+        page,
+        pageSize,
+        onPageChange: handlePageChange,
+        onPageSizeChange: handlePageSizeChange,
+    };
+
+    const reportConfig: ReportConfig<IStudent> = {
         title: `${capitalize(type)}-wise Student Report`,
         fileName: `${capitalize(type)}-wise-students-${selectedFilters.year || "year"}-${selectedFilters.type || type}`,
 
@@ -188,7 +172,7 @@ export default function StudentReport({
             },
             {
                 label: "Total Students",
-                value: students.length,
+                value: studentData?.items.length || 0,
             },
             {
                 label: "Date",
@@ -196,11 +180,11 @@ export default function StudentReport({
             },
         ],
         columns: studentColumns,
-        data: students,
+        data: studentData?.items || [],
     };
 
     // DataTable uses its own column type, so adapt the shared report columns.
-    const tableColumns: TableColumn<IStudentReport>[] =
+    const tableColumns: TableColumn<IStudent>[] =
         studentColumns.map((column) => ({
             key: column.key,
             header: column.header,
@@ -224,7 +208,7 @@ export default function StudentReport({
                 <ReusableFilter
                     fields={["year", type]}
                     onSearch={handleSearch}
-                    isSearching={isSearching}
+                    isSearching={isFetching}
                 />
 
                 {hasSearched && (
@@ -240,7 +224,7 @@ export default function StudentReport({
                                     {" · "}
                                     {type}: {selectedFilters.type || "-"}
                                     {" · "}
-                                    Total Students: {students.length}
+                                    Total Students: {studentData?.items.length}
                                 </p>
                             </div>
 
@@ -248,15 +232,12 @@ export default function StudentReport({
                         </div>
 
                         <DataTable
-                            data={students}
+                            data={studentData?.items || []}
                             columns={tableColumns}
-                            rowKey="sl"
-                            loading={isSearching}
+                            rowKey="id"
+                            loading={isFetching}
                             emptyMessage="No students found for the selected filters."
-                            pagination={{
-                                mode: "client",
-                                pageSize: 10,
-                            }}
+                            pagination={pagination}
                         />
                     </div>
                 )}

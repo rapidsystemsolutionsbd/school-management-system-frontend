@@ -7,18 +7,20 @@ import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/common/buttons";
 import { FormField, FormCheckbox } from "@/components/form";
-import { IWaiverSetupSchemaForm, waiverSetupSchema } from "./waiver-setup.schema";
-import { IWaiverSetupSchema } from "./waiver-setup.types";
+import { IWaiverSetupForm, waiverSetupSchema } from "./waiver-setup.schema";
+import { IWaiverSetup } from "./waiver-setup.types";
 import { getWaiverDefaultValues } from "./waiver-setup.constants";
 
 interface AddWaiverProps {
     open: boolean;
     onClose: () => void;
     onSubmit: (
-        data: IWaiverSetupSchemaForm,
+        data: IWaiverSetupForm,
         id?: string
     ) => void;
-    waiverItem?: IWaiverSetupSchema | null;
+    waiverItem?: IWaiverSetup | null;
+    isLoading?: boolean;
+
 }
 
 export default function AddWaiver({
@@ -26,8 +28,10 @@ export default function AddWaiver({
     onClose,
     onSubmit,
     waiverItem = null,
+    isLoading = false,
+
 }: AddWaiverProps) {
-    const form = useForm<IWaiverSetupSchemaForm>({
+    const form = useForm<IWaiverSetupForm>({
         resolver: zodResolver(waiverSetupSchema),
         defaultValues: getWaiverDefaultValues(),
         mode: "onBlur",
@@ -49,7 +53,7 @@ export default function AddWaiver({
     };
 
     const handleFormSubmit = (
-        values: IWaiverSetupSchemaForm
+        values: IWaiverSetupForm
     ) => {
         onSubmit(values, waiverItem?.id);
     };
@@ -110,14 +114,14 @@ export default function AddWaiver({
                         className="flex min-h-0 flex-1 flex-col"
                     >
                         <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-5 sm:p-6">
-                            <FormField<IWaiverSetupSchemaForm>
+                            <FormField<IWaiverSetupForm>
                                 name="sl"
                                 label="Serial Number"
                                 type="number"
                                 required
                             />
 
-                            <FormField<IWaiverSetupSchemaForm>
+                            <FormField<IWaiverSetupForm>
                                 name="waiverName"
                                 label="Fee Sub Head Name"
                                 placeholder="Enter waiver name"
@@ -125,7 +129,7 @@ export default function AddWaiver({
                                 autoComplete="off"
                             />
 
-                            <FormCheckbox<IWaiverSetupSchemaForm>
+                            <FormCheckbox<IWaiverSetupForm>
                                 name="isActive"
                                 label="Active Fee Sub Head"
                             />
@@ -141,10 +145,13 @@ export default function AddWaiver({
                                 Cancel
                             </Button>
 
-                            <Button type="submit" size="md">
-                                {isEdit
-                                    ? "Update Fee Sub Head"
-                                    : "Create Fee Sub Head"}
+
+                            <Button type="submit" size="md" disabled={isLoading}>
+                                {isLoading
+                                    ? isEdit
+                                        ? "Updating..."
+                                        : "Creating..."
+                                    : isEdit ? "Update Waiver" : "Create Waiver"}
                             </Button>
                         </div>
                     </form>

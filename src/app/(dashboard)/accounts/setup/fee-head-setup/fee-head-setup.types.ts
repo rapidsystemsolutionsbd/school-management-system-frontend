@@ -1,7 +1,8 @@
-import type { IFeeHeadSetupSchemaForm } from "./fee-head-setup.schema";
+import type { IFeeHeadSetupForm } from "./fee-head-setup.schema";
 
-export interface IFeeHeadSetupSchema
-    extends Omit<IFeeHeadSetupSchemaForm, "sl"> {
+
+export interface IFeeHeadSetup
+    extends Omit<IFeeHeadSetupForm, "sl"> {
     id: string;
     sl: number;
     createdAt?: string;

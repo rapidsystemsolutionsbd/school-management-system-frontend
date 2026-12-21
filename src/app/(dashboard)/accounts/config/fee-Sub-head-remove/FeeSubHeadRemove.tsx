@@ -14,7 +14,7 @@ import { ReusableFilter, type IStudentFilter } from "@/components/common/filter/
 
 import type { IFeeSubHeadRemoveResponse } from "./fee-sub-head.types";
 import GroupCheckboxDropdown from "@/components/form/GroupCheckboxDropdown";
-import { feeSubHeadOptions } from "@/features/students/student.constants";
+import { useSetupOptions } from "@/hooks/useSetupOptions";
 
 /* =========================
    Types
@@ -122,6 +122,8 @@ function StudentFeeSubHeadRow({
             feeSubHead: student.feeSubHead,
         },
     });
+
+    const { feeSubHeadOptions } = useSetupOptions()
 
     const selectedFeeSubHeads = useWatch({
         control: form.control,

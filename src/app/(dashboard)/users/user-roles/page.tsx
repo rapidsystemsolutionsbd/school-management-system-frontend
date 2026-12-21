@@ -11,6 +11,7 @@ import { DataTable, TableColumn } from "@/components/common/tables";
 
 import type { IUserRole, IUserRoleForm } from "./user-role.types";
 import AddUserRole from "./AddUserRole";
+import { defaultPagination } from "../../configuration/year-setup/year-setup.constants";
 
 const userRoles: IUserRole[] = [
     {
@@ -46,6 +47,25 @@ const roleNames: Record<string, string> = {
 };
 
 export default function UserRolesPage() {
+
+    const [page, setPage] = useState(defaultPagination.page);
+    const [pageSize, setPageSize] = useState(defaultPagination.pageSize);
+
+    // const { data: feeHeadsData } = useGetAllFeeHeadsQuery({
+    //     page,
+    //     pageSize,
+    // });
+
+    const pagination = {
+        ...(defaultPagination),
+        page,
+        pageSize,
+        onPageChange: setPage,
+        onPageSizeChange: (size: number) => {
+            setPageSize(size);
+            setPage(1);
+        },
+    };
     const users = [
         { name: "Rahim Ahmed", id: "user-001" },
         { name: "Karim Hasan", id: "user-002" },
@@ -201,10 +221,7 @@ export default function UserRolesPage() {
                 columns={columns}
                 rowKey="id"
                 emptyMessage="No user role assignments found."
-                pagination={{
-                    mode: "client",
-                    pageSize: 10,
-                }}
+                pagination={pagination}
                 actions={{
                     delete: handleDelete,
                 }}

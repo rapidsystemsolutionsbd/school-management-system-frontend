@@ -38,21 +38,21 @@ export const getAutoStudentRowDefaultValues = (
 });
 
 // Default values for Custom Student ID mode.
-export const getStudentDefaultValues = (): IStudentForm => ({
-    year: "",
-    section: "",
-    class: "",
-    group: "",
-    students: [getStudentRowDefaultValues()],
-    sendSms: false,
-});
+// export const getStudentDefaultValues = (): IStudentForm => ({
+//     year: "",
+//     section: "",
+//     class: "",
+//     group: "",
+//     students: [getStudentRowDefaultValues()],
+//     sendSms: false,
+// });
 
-// Default values for Auto Student ID mode.
-export const getAutoStudentDefaultValues = (): IAutoStudentForm => ({
-    year: "",
-    section: "",
-    group: "",
-    class: "",
-    students: [getAutoStudentRowDefaultValues()],
-    sendSms: false,
-});
+// // Default values for Auto Student ID mode.
+// export const getAutoStudentDefaultValues = (): IAutoStudentForm => ({
+//     year: "",
+//     section: "",
+//     group: "",
+//     class: "",
+//     students: [getAutoStudentRowDefaultValues()],
+//     sendSms: false,
+// });

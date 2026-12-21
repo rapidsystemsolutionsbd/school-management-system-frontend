@@ -55,6 +55,15 @@ export const baseApi = createApi({
         "StudentAdmission",
         "GroupConfig",
         "Tenant",
+        "FeeAmount",
+        "FeeHead",
+        "FeeSubHeadConfiguration",
+        "FeeSubHeadRemoval",
+        "FeeSubHead",
+        "Ledger",
+        "Waiver",
+        "Period",
+        "SmsTemplate",
     ],
 
 });

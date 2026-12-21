@@ -171,7 +171,7 @@ export default function FeeAmountConfig() {
     return (
         <div className="w-full space-y-5">
             <ReusableFilter
-                fields={["year", "class", "group"]}
+                fields={["year", "version", "class", "group"]}
                 onSearch={handleSearch}
                 isSearching={isSearching}
             />

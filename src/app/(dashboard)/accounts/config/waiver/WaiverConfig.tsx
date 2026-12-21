@@ -16,7 +16,7 @@ import {
 
 import type { IFeeSubHeadRemoveResponse } from "./weaiver";
 import GroupCheckboxDropdown from "@/components/form/GroupCheckboxDropdown";
-import { feeSubHeadOptions } from "@/features/students/student.constants";
+import { useSetupOptions } from "@/hooks/useSetupOptions";
 
 /* =========================
    Types
@@ -167,6 +167,9 @@ function StudentFeeSubHeadRow({
             reference: student.reference ?? "",
         },
     });
+
+    const { feeSubHeadOptions } = useSetupOptions()
+
 
     const selectedFeeSubHeads = useWatch({
         control: form.control,

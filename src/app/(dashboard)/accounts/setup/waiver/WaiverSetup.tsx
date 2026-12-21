@@ -1,78 +1,99 @@
+
 "use client";
 
 import { useState } from "react";
-import { ReceiptText, } from "lucide-react";
-
+import { toast } from "react-toastify";
+import { ReceiptText } from "lucide-react";
 import { Button } from "@/components/common/buttons";
-import { DataTable, type TableColumn, } from "@/components/common/tables";
-
+import {
+    DataTable,
+    type TableColumn,
+} from "@/components/common/tables";
+import { getApiErrorMessage } from "@/lib/ApiErrorHandle";
+import {
+    useGetAllWaiversQuery,
+    useCreateWaiverMutation,
+    useUpdateWaiverMutation,
+    useDeleteWaiverMutation,
+} from "@/lib/api/waiverApi";
 import AddWaiverSetup from "./AddWaiver";
-import { IWaiverSetupSchemaForm } from "./waiver-setup.schema";
-import { IWaiverSetupSchema } from "./waiver-setup.types";
-
-
-
-const initialWaivers: IWaiverSetupSchema[] = [
-    {
-        id: "fee-head-001",
-        waiverName: "Admission Fee",
-        sl: 1,
-        isActive: true,
-        createdAt: "2026-01-01T00:00:00Z",
-    },
-    {
-        id: "fee-head-002",
-        waiverName: "Monthly Tuition Fee",
-        sl: 2,
-        isActive: true,
-        createdAt: "2026-01-02T00:00:00Z",
-    },
-    {
-        id: "fee-head-003",
-        waiverName: "Examination Fee",
-        sl: 3,
-        isActive: false,
-        createdAt: "2026-01-03T00:00:00Z",
-    },
-];
+import { defaultPagination } from "@/app/(dashboard)/configuration/year-setup/year-setup.constants";
+import type { IWaiverSetup } from "./waiver-setup.types";
+import type { IWaiverSetupForm } from "./waiver-setup.schema";
 
 export default function WaiverSetup() {
-    const [waivers, setWaivers] =
-        useState<IWaiverSetupSchema[]>(initialWaivers);
+    // Pagination & Query
+    const [page, setPage] = useState(defaultPagination.page);
+    const [pageSize, setPageSize] = useState(defaultPagination.pageSize);
 
+    const { data: waiversData } = useGetAllWaiversQuery({
+        page,
+        pageSize,
+    });
+
+    const pagination = {
+        ...(waiversData?.pagination || defaultPagination),
+        page,
+        pageSize,
+        onPageChange: setPage,
+        onPageSizeChange: (size: number) => {
+            setPageSize(size);
+            setPage(1);
+        },
+    };
+
+    // Mutations
+    const [createWaiver, { isLoading: isCreating }] =
+        useCreateWaiverMutation();
+
+    const [updateWaiver, { isLoading: isUpdating }] =
+        useUpdateWaiverMutation();
+
+    const [deleteWaiver] = useDeleteWaiverMutation();
+
+    // States
     const [openModal, setOpenModal] = useState(false);
 
     const [selectedWaiver, setSelectedWaiver] =
-        useState<IWaiverSetupSchema | null>(null);
+        useState<IWaiverSetup | null>(null);
 
+    // Create Waiver
     const handleCreate = () => {
         setSelectedWaiver(null);
         setOpenModal(true);
     };
 
-    const handleEdit = (item: IWaiverSetupSchema) => {
+    // Edit Waiver
+    const handleEdit = (item: IWaiverSetup) => {
         setSelectedWaiver(item);
         setOpenModal(true);
     };
 
-    const handleView = (item: IWaiverSetupSchema) => {
+    // View Waiver
+    const handleView = (item: IWaiverSetup) => {
         console.log("View waiver:", item);
     };
 
-    const handleDelete = (item: IWaiverSetupSchema) => {
+    // Delete Waiver
+    const handleDelete = async (item: IWaiverSetup) => {
         const confirmed = window.confirm(
             `Are you sure you want to delete waiver "${item.waiverName}"?`
         );
 
         if (!confirmed) return;
 
-        setWaivers((previous) =>
-            previous.filter((waiver) => waiver.id !== item.id)
-        );
+        try {
+            await deleteWaiver(item.id).unwrap();
+
+            toast.success("Waiver deleted successfully.");
+        } catch (error) {
+            getApiErrorMessage(error);
+        }
     };
 
-    const handleSaveWaiver = (
-        values: IWaiverSetupSchemaForm,
+    // Create / Update Waiver
+    const handleSaveWaiver = async (
+        values: IWaiverSetupForm,
         id?: string
     ) => {
         const payload = {
@@ -81,34 +102,29 @@ export default function WaiverSetup() {
             isActive: values.isActive,
         };
 
-        if (id) {
-            // TODO: Replace with RTK Query update mutation.
-            setWaivers((previous) =>
-                previous.map((item) =>
-                    item.id === id
-                        ? { ...item, ...payload }
-                        : item
-                )
-            );
-        } else {
-            // TODO: Replace with RTK Query create mutation.
-            const newWaiver: IWaiverSetupSchema = {
-                id: crypto.randomUUID(),
-                ...payload,
-                createdAt: new Date().toISOString(),
-            };
+        try {
+            if (id) {
+                await updateWaiver({
+                    id,
+                    body: payload,
+                }).unwrap();
 
-            setWaivers((previous) => [
-                ...previous,
-                newWaiver,
-            ]);
+                toast.success("Waiver updated successfully.");
+            } else {
+                await createWaiver(payload).unwrap();
+
+                toast.success("Waiver created successfully.");
+            }
+
+            setOpenModal(false);
+            setSelectedWaiver(null);
+        } catch (error) {
+            getApiErrorMessage(error);
         }
-
-        setOpenModal(false);
-        setSelectedWaiver(null);
     };
 
-    const columns: TableColumn<IWaiverSetupSchema>[] = [
+    // Table Columns
+    const columns: TableColumn<IWaiverSetup>[] = [
         {
             key: "sl",
             header: "SL",
@@ -157,7 +173,7 @@ export default function WaiverSetup() {
 
     return (
         <div className="space-y-6">
-            {/* Page Sub Header */}
+            {/* Page Header */}
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h1 className="text-foreground text-2xl font-bold tracking-tight">
@@ -178,17 +194,12 @@ export default function WaiverSetup() {
             </div>
 
             {/* Waiver Table */}
-            <DataTable<IWaiverSetupSchema>
-                data={[...waivers].sort(
-                    (a, b) => a.sl - b.sl
-                )}
+            <DataTable<IWaiverSetup>
+                data={waiversData?.items ?? []}
                 columns={columns}
                 rowKey="id"
                 emptyMessage="No waivers found."
-                pagination={{
-                    mode: "client",
-                    pageSize: 10,
-                }}
+                pagination={pagination}
                 actions={{
                     view: handleView,
                     edit: handleEdit,
@@ -205,6 +216,7 @@ export default function WaiverSetup() {
                 }}
                 onSubmit={handleSaveWaiver}
                 waiverItem={selectedWaiver}
+                isLoading={isCreating || isUpdating}
             />
         </div>
     );

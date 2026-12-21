@@ -1,7 +1,7 @@
-import { IWaiverSetupSchemaForm } from "./waiver-setup.schema";
+import { IWaiverSetupForm } from "./waiver-setup.schema";
 
-export interface IWaiverSetupSchema
-    extends Omit<IWaiverSetupSchemaForm, "sl"> {
+export interface IWaiverSetup
+    extends Omit<IWaiverSetupForm, "sl"> {
     id: string;
     sl: number;
     createdAt?: string;

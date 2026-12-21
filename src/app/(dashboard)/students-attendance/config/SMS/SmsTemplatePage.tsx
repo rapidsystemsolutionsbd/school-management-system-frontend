@@ -1,37 +1,76 @@
+
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import {
     MessageSquareText,
     PlusCircle,
-    UserCheck,
-    UserX,
 } from "lucide-react";
+import { toast } from "react-toastify";
 
 import { Button } from "@/components/common/buttons";
 import {
     DataTable,
     type TableColumn,
 } from "@/components/common/tables";
+
 import AddSmsTemplate from "./AddSmsTemplate";
-import { ISmsTemplate, ISmsTemplateForm } from "./smsTemplate.types";
+import type {
+    ISmsTemplate,
+    ISmsTemplateForm,
+} from "./smsTemplate.types";
+
+// import {
+//     useGetAllSmsTemplatesQuery,
+//     useCreateSmsTemplateMutation,
+//     useUpdateSmsTemplateMutation,
+//     useDeleteSmsTemplateMutation,
+// } from "@/lib/api/smsTemplateApi";
+
+import { getApiErrorMessage } from "@/lib/ApiErrorHandle";
+import { defaultPagination } from "@/app/(dashboard)/configuration/year-setup/year-setup.constants";
+import { useCreateSmsTemplateMutation, useDeleteSmsTemplateMutation, useGetAllSmsTemplatesQuery, useUpdateSmsTemplateMutation } from "@/lib/api/smsTemplateApi";
 
 export default function SmsTemplatePage() {
-    const [templates, setTemplates] = useState<ISmsTemplate[]>([]);
+    const [page, setPage] = useState(defaultPagination.page);
+    const [pageSize, setPageSize] = useState(defaultPagination.pageSize);
+
     const [openModal, setOpenModal] = useState(false);
     const [selectedTemplate, setSelectedTemplate] =
         useState<ISmsTemplate | null>(null);
 
-    const absentCount = useMemo(
-        () => templates.filter((item) => item.type === "absent").length,
-        [templates]
-    );
+    // Queries
+    const { data: templatesData } = useGetAllSmsTemplatesQuery({
+        page,
+        pageSize,
+    });
 
-    const presentCount = useMemo(
-        () => templates.filter((item) => item.type === "present").length,
-        [templates]
-    );
+    // Mutations
+    const [createSmsTemplate, { isLoading: isCreating }] =
+        useCreateSmsTemplateMutation();
 
+    const [updateSmsTemplate, { isLoading: isUpdating }] =
+        useUpdateSmsTemplateMutation();
+
+    const [deleteSmsTemplate, { isLoading: isDeleting }] =
+        useDeleteSmsTemplateMutation();
+
+
+    // Pagination
+    const pagination = {
+        ...(templatesData?.pagination || defaultPagination),
+        page,
+        pageSize,
+        onPageChange: setPage,
+        onPageSizeChange: (size: number) => {
+            setPageSize(size);
+            setPage(1);
+        },
+    };
+
+
+
+    // Modal handlers
     const handleCreate = () => {
         setSelectedTemplate(null);
         setOpenModal(true);
@@ -47,40 +86,55 @@ export default function SmsTemplatePage() {
         setSelectedTemplate(null);
     };
 
-    const handleSubmit = (values: ISmsTemplateForm) => {
-        if (selectedTemplate) {
-            setTemplates((previous) =>
-                previous.map((item) =>
-                    item.id === selectedTemplate.id
-                        ? { ...item, ...values }
-                        : item
-                )
-            );
-        } else {
-            const newTemplate: ISmsTemplate = {
-                ...values,
-                id: crypto.randomUUID(),
-                createdAt: new Date().toISOString(),
-            };
+    // Create / Update
+    const handleSaveTemplate = async (
+        values: ISmsTemplateForm,
+        id?: string
+    ) => {
+        const payload = {
+            title: values.title.trim(),
+            type: values.type,
+            body: values.body.trim(),
+        };
 
-            setTemplates((previous) => [...previous, newTemplate]);
+        try {
+            if (id) {
+                await updateSmsTemplate({
+                    id,
+                    body: payload,
+                }).unwrap();
+
+                toast.success("SMS template updated successfully.");
+            } else {
+                await createSmsTemplate(payload).unwrap();
+
+                toast.success("SMS template created successfully.");
+            }
+
+            handleClose();
+        } catch (error) {
+            getApiErrorMessage(error);
         }
-
-        handleClose();
     };
 
-    const handleDelete = (item: ISmsTemplate) => {
+    // Delete
+    const handleDelete = async (item: ISmsTemplate) => {
         const confirmed = window.confirm(
             `Are you sure you want to delete "${item.title}"?`
         );
 
         if (!confirmed) return;
 
-        setTemplates((previous) =>
-            previous.filter((template) => template.id !== item.id)
-        );
+        try {
+            await deleteSmsTemplate(item.id).unwrap();
+
+            toast.success("SMS template deleted successfully.");
+        } catch (error) {
+            getApiErrorMessage(error);
+        }
     };
 
+    // Table columns
     const columns: TableColumn<ISmsTemplate>[] = [
         {
             key: "title",
@@ -122,7 +176,7 @@ export default function SmsTemplatePage() {
             className: "min-w-[280px] max-w-[420px]",
             render: (value) => (
                 <p
-                    className="max-w-[420px] truncate text-sm text-muted"
+                    className="max-w-105 truncate text-sm text-muted"
                     title={String(value)}
                 >
                     {String(value)}
@@ -145,46 +199,24 @@ export default function SmsTemplatePage() {
                     </p>
                 </div>
 
-                <Button type="submit" size="md" onClick={handleCreate}>
+                <Button
+                    type="submit"
+                    onClick={handleCreate}
+                >
                     <PlusCircle className="mr-2 size-4" />
                     Add SMS Template
                 </Button>
             </div>
 
-            {/* Summary Cards */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <SummaryCard
-                    title="Total Templates"
-                    value={templates.length}
-                    icon={<MessageSquareText className="size-5" />}
-                    color="primary"
-                />
 
-                <SummaryCard
-                    title="Absent Templates"
-                    value={absentCount}
-                    icon={<UserX className="size-5" />}
-                    color="danger"
-                />
-
-                <SummaryCard
-                    title="Present Templates"
-                    value={presentCount}
-                    icon={<UserCheck className="size-5" />}
-                    color="success"
-                />
-            </div>
 
             {/* Templates Table */}
             <DataTable<ISmsTemplate>
-                data={templates}
+                data={templatesData?.items || []}
                 columns={columns}
                 rowKey="id"
                 emptyMessage="No SMS templates found. Click Add SMS Template to create one."
-                pagination={{
-                    mode: "client",
-                    pageSize: 10,
-                }}
+                pagination={pagination}
                 actions={{
                     edit: handleEdit,
                     delete: handleDelete,
@@ -196,45 +228,9 @@ export default function SmsTemplatePage() {
                 open={openModal}
                 initialData={selectedTemplate}
                 onClose={handleClose}
-                onSubmit={handleSubmit}
+                onSubmit={handleSaveTemplate}
+                isLoading={isCreating || isUpdating || isDeleting}
             />
-        </div>
-    );
-}
-
-function SummaryCard({
-    title,
-    value,
-    icon,
-    color,
-}: {
-    title: string;
-    value: number;
-    icon: React.ReactNode;
-    color: "primary" | "danger" | "success";
-}) {
-    const styles = {
-        primary: "bg-primary/10 text-primary",
-        danger: "bg-danger/10 text-danger",
-        success: "bg-success/10 text-success",
-    };
-
-    return (
-        <div className="rounded-xl border border-border bg-card p-4">
-            <div className="flex items-center gap-3">
-                <div
-                    className={`${styles[color]} flex size-10 items-center justify-center rounded-lg`}
-                >
-                    {icon}
-                </div>
-
-                <div>
-                    <p className="text-sm text-muted">{title}</p>
-                    <p className="mt-1 text-2xl font-bold text-foreground">
-                        {value}
-                    </p>
-                </div>
-            </div>
         </div>
     );
 }

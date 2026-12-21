@@ -2,7 +2,7 @@
 "use client";
 
 import { useState } from "react";
-import { Building2, Globe, Users, Mail } from "lucide-react";
+import { Building2, Globe, Users } from "lucide-react";
 import { toast } from "react-toastify";
 
 import { Button } from "@/components/common/buttons";
@@ -21,6 +21,7 @@ import {
 import AddTenant from "./AddTenant";
 
 import type { ITenant, ITenantForm } from "./tenant.types";
+import { defaultPagination } from "../configuration/year-setup/year-setup.constants";
 
 export default function TenantsPage() {
     const {
@@ -28,6 +29,26 @@ export default function TenantsPage() {
         isLoading,
         isError,
     } = useGetAllTenantsQuery();
+
+    const [page, setPage] = useState(defaultPagination.page);
+    const [pageSize, setPageSize] = useState(defaultPagination.pageSize);
+
+    const { data: tenantData } = useGetAllTenantsQuery({
+        page,
+        pageSize,
+    });
+
+    const pagination = {
+        ...(tenantData?.pagination || defaultPagination),
+        page,
+        pageSize,
+        onPageChange: setPage,
+        onPageSizeChange: (size: number) => {
+            setPageSize(size);
+            setPage(1);
+        },
+    };
+
     console.log({ tenantsData })
     const [createTenant, { isLoading: isCreating }] =
         useCreateTenantMutation();
@@ -37,7 +58,6 @@ export default function TenantsPage() {
     const [selectedTenant, setSelectedTenant] =
         useState<ITenant | null>(null);
 
-    const tenants = tenantsData ?? [];
 
     const handleCreate = () => {
         setSelectedTenant(null);
@@ -167,7 +187,7 @@ export default function TenantsPage() {
                         <div>
                             <p className="text-muted text-sm">Total Tenants</p>
                             <p className="text-foreground mt-1 text-2xl font-bold">
-                                {tenants.length}
+                                {tenantData?.items.length}
                             </p>
                         </div>
                     </div>
@@ -184,7 +204,7 @@ export default function TenantsPage() {
                                 Administrators
                             </p>
                             <p className="text-foreground mt-1 text-2xl font-bold">
-                                {tenants.length}
+                                {tenantsData?.items.length}
                             </p>
                         </div>
                     </div>
@@ -199,7 +219,7 @@ export default function TenantsPage() {
                         <div>
                             <p className="text-muted text-sm">Subdomains</p>
                             <p className="text-foreground mt-1 text-2xl font-bold">
-                                {tenants.length}
+                                {tenantsData?.items.length}
                             </p>
                         </div>
                     </div>
@@ -219,7 +239,7 @@ export default function TenantsPage() {
                 </div>
             ) : (
                 <DataTable<ITenant>
-                    data={tenants}
+                    data={tenantData?.items || []}
                     columns={columns}
                     rowKey="id"
                     emptyMessage={
@@ -227,10 +247,7 @@ export default function TenantsPage() {
                             ? "Loading tenants..."
                             : "No tenants found."
                     }
-                    pagination={{
-                        mode: "client",
-                        pageSize: 10,
-                    }}
+                    pagination={pagination}
                     actions={{
                         view: handleView,
                         edit: handleEdit,

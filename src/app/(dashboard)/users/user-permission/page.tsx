@@ -9,6 +9,7 @@ import { DataTable, type TableColumn } from "@/components/common/tables";
 import AddUserPermission from "./AddUserPermission";
 
 import type { IGrantUserPermissionRequest, IUserPermission, IUserPermissionForm } from "./user-permission.types";
+import { defaultPagination } from "../../configuration/year-setup/year-setup.constants";
 
 const initialUserPermissions: IUserPermission[] = [
     {
@@ -52,6 +53,24 @@ const userNames: Record<string, string> = Object.fromEntries(users.map((user) =>
 const permissionNames: Record<string, string> = Object.fromEntries(permissions.map((permission) => [permission.id, permission.name]));
 
 export default function UserPermissionPage() {
+    const [page, setPage] = useState(defaultPagination.page);
+    const [pageSize, setPageSize] = useState(defaultPagination.pageSize);
+
+    // const { data: feeHeadsData } = useGetAllFeeHeadsQuery({
+    //     page,
+    //     pageSize,
+    // });
+
+    const pagination = {
+        ...(defaultPagination),
+        page,
+        pageSize,
+        onPageChange: setPage,
+        onPageSizeChange: (size: number) => {
+            setPageSize(size);
+            setPage(1);
+        },
+    };
     const [userPermissions, setUserPermissions] = useState<IUserPermission[]>(initialUserPermissions);
 
     const [openModal, setOpenModal] = useState(false);
@@ -197,10 +216,7 @@ export default function UserPermissionPage() {
                 columns={columns}
                 rowKey="id"
                 emptyMessage="No user permissions found."
-                pagination={{
-                    mode: "client",
-                    pageSize: 10,
-                }}
+                pagination={pagination}
                 actions={{
                     delete: handleRevokePermission,
                 }}

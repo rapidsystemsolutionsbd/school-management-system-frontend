@@ -12,13 +12,13 @@ import GroupCheckboxDropdown from "@/components/form/GroupCheckboxDropdown";
 
 import {
     periodConfigurationSchema,
-    type IPeriodConfigurationForm,
+    type IPeriodForm,
 } from "./period.schema";
 
 import { periodOptions } from "./period.constants";
 import { useSetupOptions } from "@/hooks/useSetupOptions";
 
-interface IPeriodConfiguration extends IPeriodConfigurationForm {
+interface IPeriodConfiguration extends IPeriodForm {
     id: string;
     createdAt: string;
 }
@@ -27,10 +27,10 @@ interface AddPeriodProps {
     open: boolean;
     initialData: IPeriodConfiguration | null;
     onClose: () => void;
-    onSubmit: (data: IPeriodConfigurationForm) => void;
+    onSubmit: (data: IPeriodForm) => void;
 }
 
-const EMPTY_VALUES: IPeriodConfigurationForm = {
+const EMPTY_VALUES: IPeriodForm = {
     period: "",
     startTime: "",
     endTime: "",
@@ -43,7 +43,7 @@ export default function AddPeriod({
     onClose,
     onSubmit,
 }: AddPeriodProps) {
-    const form = useForm<IPeriodConfigurationForm>({
+    const form = useForm<IPeriodForm>({
         resolver: zodResolver(periodConfigurationSchema),
         mode: "onBlur",
         defaultValues: EMPTY_VALUES,
@@ -66,7 +66,7 @@ export default function AddPeriod({
 
     if (!open) return null;
 
-    const handleSubmit = (data: IPeriodConfigurationForm) => {
+    const handleSubmit = (data: IPeriodForm) => {
         onSubmit(data);
     };
 
@@ -117,7 +117,7 @@ export default function AddPeriod({
                 <Form form={form} onSubmit={handleSubmit}>
                     <div className="min-h-0 flex-1 overflow-visible p-5 sm:p-6">
                         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                            <FormSelect<IPeriodConfigurationForm>
+                            <FormSelect<IPeriodForm>
                                 name="period"
                                 label="Period"
                                 placeholder="Select period"
@@ -125,20 +125,20 @@ export default function AddPeriod({
                                 required
                             />
 
-                            <GroupCheckboxDropdown<IPeriodConfigurationForm>
+                            <GroupCheckboxDropdown<IPeriodForm>
                                 activeOptions={sections}
                                 title="Section"
                                 name="sectionIds"
                             />
 
-                            <FormField<IPeriodConfigurationForm>
+                            <FormField<IPeriodForm>
                                 name="startTime"
                                 label="Start Time"
                                 type="time"
                                 required
                             />
 
-                            <FormField<IPeriodConfigurationForm>
+                            <FormField<IPeriodForm>
                                 name="endTime"
                                 label="End Time"
                                 type="time"

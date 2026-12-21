@@ -1,61 +1,25 @@
 
 "use client";
 
-import { useRef } from "react";
-import {
-    useFieldArray,
-    useForm,
-    type Resolver,
-} from "react-hook-form";
+import { useFieldArray, useForm, type Resolver, } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { FileSpreadsheet, Plus, Trash2, Upload } from "lucide-react";
-
+import { Plus, Trash2, } from "lucide-react";
 import { Button } from "@/components/common/buttons";
-import {
-    Form,
-    FormCheckbox,
-    FormField,
-    FormSelect,
-} from "@/components/form";
-
-import {
-    getAutoStudentDefaultValues,
-    getAutoStudentRowDefaultValues,
-    getStudentDefaultValues,
-    getStudentRowDefaultValues,
-} from "./student.constants";
-
-import type {
-    IStudentForm,
-    IStudentRowForm,
-    StudentIdMode,
-} from "./student.types";
-
-import {
-    autoStudentSchema,
-    customStudentSchema,
-} from "./student.schema";
-
-import {
-    handleDownloadSample,
-    handleImportExcel,
-} from "./excel";
+import { Form, FormCheckbox, FormField, FormSelect } from "@/components/form";
+import { getStudentDefaultValues, getStudentRowDefaultValues } from "./student.constants";
+import type { ICreateBulkStudentRequest, IStudentPayload, StudentIdMode, } from "./student.types";
+import { autoStudentSchema, customStudentSchema } from "./student.schema";
 import { genderOptions, religionOptions } from "@/features/students/student.constants";
 import { useSetupOptions } from "@/hooks/useSetupOptions";
-import { useCreateStudentMutation } from "@/lib/api/studentApi";
+import { useCreateBulkStudentMutation } from "@/lib/api/studentApi";
 import { toast } from "react-toastify";
 import { getApiErrorMessage } from "@/lib/ApiErrorHandle";
 
-interface StudentSelectionFormProps {
-    mode: StudentIdMode;
-}
+interface StudentSelectionFormProps { mode: StudentIdMode; }
 
-export default function StudentSelectionForm({
-    mode,
-}: StudentSelectionFormProps) {
-
+export default function StudentSelectionForm({ mode, }: StudentSelectionFormProps) {
     const [createStudent, { isLoading: isCreating }] =
-        useCreateStudentMutation();
+        useCreateBulkStudentMutation();
 
     const { academicYears, groups, sections, versions, shifts, classes } = useSetupOptions()
     const isAutoMode = mode === "auto";
@@ -64,11 +28,9 @@ export default function StudentSelectionForm({
         ? autoStudentSchema
         : customStudentSchema;
 
-    const form = useForm<IStudentForm>({
-        resolver: zodResolver(schema) as Resolver<IStudentForm>,
-        defaultValues: isAutoMode
-            ? getAutoStudentDefaultValues()
-            : getStudentDefaultValues(),
+    const form = useForm<ICreateBulkStudentRequest>({
+        resolver: zodResolver(schema) as Resolver<ICreateBulkStudentRequest>,
+        defaultValues: getStudentDefaultValues(),
         mode: "onBlur",
     });
 
@@ -76,14 +38,12 @@ export default function StudentSelectionForm({
         fields,
         append,
         remove,
-        replace,
     } = useFieldArray({
         control: form.control,
         name: "students",
         keyName: "fieldKey",
     });
 
-    const fileInputRef = useRef<HTMLInputElement>(null);
     const errors = form.formState.errors;
 
     const handleAddRow = () => {
@@ -97,16 +57,15 @@ export default function StudentSelectionForm({
 
         const nextRoll = String(maxRoll + 1);
 
-        const newStudent: IStudentRowForm = isAutoMode
-            ? getAutoStudentRowDefaultValues(nextRoll)
-            : getStudentRowDefaultValues(nextRoll);
+        const newStudent: IStudentPayload = getStudentRowDefaultValues(nextRoll);
 
         append(newStudent);
     };
 
 
 
-    const handleSave = async (values: IStudentForm) => {
+
+    const handleSave = async (values: ICreateBulkStudentRequest) => {
         const selectedStudents = values.students.filter(
             (student) => student.selected
         );
@@ -119,35 +78,42 @@ export default function StudentSelectionForm({
             return;
         }
 
-        const payload = {
+        const payload: ICreateBulkStudentRequest = {
             year: values.year,
+            version: values.version,
+            shift: values.shift,
+            class: values.class,
             section: values.section,
             group: values.group,
             sendSms: values.sendSms,
-            students: selectedStudents.map((student) => {
-                const { selected, studentId, ...rest } = student;
-
-                return {
-                    ...rest,
-                    ...(isAutoMode ? {} : { studentId: studentId.trim() }),
-                    roll: student.roll.trim(),
-                    name: student.name.trim(),
-                    fatherName: student.fatherName.trim(),
-                    motherName: student.motherName.trim(),
-                    mobile: student.mobile.trim(),
-                };
-            }),
+            students: selectedStudents.map((student) => ({
+                ...student,
+                ...(isAutoMode
+                    ? {}
+                    : { studentId: student.studentId?.trim() }),
+                roll: student.roll.trim(),
+                name: student.name.trim(),
+                fatherName: student.fatherName.trim(),
+                motherName: student.motherName.trim(),
+                mobile: student.mobile.trim(),
+            })),
         };
 
-        try {
-            // await createStudent(payload).unwrap();
 
-            toast.success("Students created successfully!");
+
+        try {
+            const res = await createStudent(payload).unwrap();
+
+            toast.success(
+                ` students added  SMS sent.`
+            );
+
             form.reset();
         } catch (error) {
             getApiErrorMessage(error);
         }
     };
+
 
     return (
         <Form form={form} onSubmit={handleSave}>
@@ -156,82 +122,44 @@ export default function StudentSelectionForm({
                 {/* Selection Filters */}
                 <div className="rounded-xl border border-border bg-card p-4 shadow-sm">
                     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-                        <FormSelect<IStudentForm>
+                        <FormSelect<ICreateBulkStudentRequest>
                             name="year"
                             label="Academic Year"
                             options={academicYears}
                             required
                         />
-                        <FormSelect<IStudentForm>
+                        <FormSelect<ICreateBulkStudentRequest>
                             name="version"
                             label="Version"
                             options={versions}
                             required
                         />
-                        <FormSelect<IStudentForm>
+                        <FormSelect<ICreateBulkStudentRequest>
                             name="shift"
                             label="Shift"
                             options={shifts}
                             required
                         />
-                        <FormSelect<IStudentForm>
+                        <FormSelect<ICreateBulkStudentRequest>
                             name="class"
                             label="Class"
                             options={classes}
                             required
                         />
 
-                        <FormSelect<IStudentForm>
+                        <FormSelect<ICreateBulkStudentRequest>
                             name="section"
                             label="Section"
                             options={sections}
                             required
                         />
 
-                        <FormSelect<IStudentForm>
+                        <FormSelect<ICreateBulkStudentRequest>
                             name="group"
                             label="Group"
                             options={groups}
                             required
                         />
-
-                        {/* Excel Actions */}
-                        <div className="flex flex-row justify-start gap-3 ">
-                            <input
-                                ref={fileInputRef}
-                                type="file"
-                                accept=".xlsx,.xls"
-                                className="hidden"
-                                onChange={(event) => {
-                                    void handleImportExcel({
-                                        event,
-                                        replace,
-                                        form,
-                                        mode,
-                                    });
-
-                                    event.currentTarget.value = "";
-                                }}
-                            />
-
-                            <Button
-                                type="search"
-                                size="sm"
-                                onClick={() => void handleDownloadSample(mode)}
-                            >
-                                <FileSpreadsheet className="mr-2 size-4" />
-                                Sample Excel
-                            </Button>
-
-                            <Button
-                                type="search"
-                                size="sm"
-                                onClick={() => fileInputRef.current?.click()}
-                            >
-                                <Upload className="mr-2 size-4" />
-                                Import Excel & Auto Fill
-                            </Button>
-                        </div>
                     </div>
                 </div>
                 {/* Student table */}
@@ -288,7 +216,7 @@ export default function StudentSelectionForm({
                                         </td>
 
                                         <td className="px-2 py-2 align-top">
-                                            <FormField<IStudentForm>
+                                            <FormField<ICreateBulkStudentRequest>
                                                 name={`students.${index}.roll`}
                                                 label="Roll"
                                                 required
@@ -309,7 +237,7 @@ export default function StudentSelectionForm({
                                                     />
                                                 </div>
                                             ) : (
-                                                <FormField<IStudentForm>
+                                                <FormField<ICreateBulkStudentRequest>
                                                     name={`students.${index}.studentId`}
                                                     label="Student ID"
                                                     required
@@ -319,7 +247,7 @@ export default function StudentSelectionForm({
                                         </td>
 
                                         <td className="px-2 py-2 align-top">
-                                            <FormField<IStudentForm>
+                                            <FormField<ICreateBulkStudentRequest>
                                                 name={`students.${index}.name`}
                                                 label="Student Name"
                                                 required
@@ -328,7 +256,7 @@ export default function StudentSelectionForm({
                                         </td>
 
                                         <td className="px-2 py-2 align-top">
-                                            <FormSelect<IStudentForm>
+                                            <FormSelect<ICreateBulkStudentRequest>
                                                 name={`students.${index}.gender`}
                                                 label="Gender"
                                                 options={genderOptions}
@@ -338,7 +266,7 @@ export default function StudentSelectionForm({
                                         </td>
 
                                         <td className="px-2 py-2 align-top">
-                                            <FormSelect<IStudentForm>
+                                            <FormSelect<ICreateBulkStudentRequest>
                                                 name={`students.${index}.religion`}
                                                 label="Religion"
                                                 options={religionOptions}
@@ -348,7 +276,7 @@ export default function StudentSelectionForm({
                                         </td>
 
                                         <td className="px-2 py-2 align-top">
-                                            <FormField<IStudentForm>
+                                            <FormField<ICreateBulkStudentRequest>
                                                 name={`students.${index}.fatherName`}
                                                 label="Father Name"
                                                 required
@@ -357,7 +285,7 @@ export default function StudentSelectionForm({
                                         </td>
 
                                         <td className="px-2 py-2 align-top">
-                                            <FormField<IStudentForm>
+                                            <FormField<ICreateBulkStudentRequest>
                                                 name={`students.${index}.motherName`}
                                                 label="Mother Name"
                                                 required
@@ -366,7 +294,7 @@ export default function StudentSelectionForm({
                                         </td>
 
                                         <td className="px-2 py-2 align-top">
-                                            <FormField<IStudentForm>
+                                            <FormField<ICreateBulkStudentRequest>
                                                 name={`students.${index}.mobile`}
                                                 label="Mobile Number"
                                                 type="tel"
@@ -427,16 +355,16 @@ export default function StudentSelectionForm({
 
                 {/* Footer */}
                 <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
-                    <FormCheckbox<IStudentForm>
+                    <FormCheckbox<ICreateBulkStudentRequest>
                         name="sendSms"
                         label="Send SMS"
                     />
 
                     <Button
                         type="submit"
-                        disabled={form.formState.isSubmitting}
+                        disabled={form.formState.isSubmitting || isCreating}
                     >
-                        {form.formState.isSubmitting
+                        {form.formState.isSubmitting || isCreating
                             ? "Saving..."
                             : "Save"}
                     </Button>

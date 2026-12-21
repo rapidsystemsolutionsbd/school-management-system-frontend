@@ -7,7 +7,7 @@ import {
     type TabItem,
 } from "@/components/common/tabs/ReusableTabs";
 
-import StudentUpdateForm from "./StudentUpdateForm";
+// import StudentUpdateForm from "./StudentUpdateForm";
 import PhotoUpdateForm from "./PhotoUpdateForm";
 import StudentDetailsUpdate from "./StudentDetailsUpdate";
 import StudentUpdateStatus from "./StudentUpdateStatus";
@@ -16,11 +16,11 @@ import StudentUpdateClass from "./StudentUpdateClass";
 type RegistrationTab = "basic" | "photo" | "details" | "class" | "status";
 
 const updateTabs: TabItem<RegistrationTab>[] = [
-    {
-        value: "basic",
-        label: "Basic Information",
-        content: <StudentUpdateForm />,
-    },
+    // {
+    //     value: "basic",
+    //     label: "Basic Information",
+    //     content: <StudentUpdateForm />,
+    // },
     {
         value: "photo",
         label: "Photo",

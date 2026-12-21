@@ -15,6 +15,6 @@ export const feeSubHeadSetupSchema = z.object({
     isActive: z.boolean(),
 });
 
-export type IFeeSubHeadSetupSchemaForm = z.infer<
+export type IFeeSubHeadSetupForm = z.infer<
     typeof feeSubHeadSetupSchema
 >;

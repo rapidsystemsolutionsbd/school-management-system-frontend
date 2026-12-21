@@ -18,13 +18,14 @@ import { ReportActions } from "@/components/common/export/ReportActions";
 
 import type { ReportConfig, ReportColumn } from "./report.types";
 
-import type { IStudentForm } from "../registration/student.types";
 import { getStudentDefaultValues } from "../registration/student.constants";
 import { studentSchema } from "../registration/student.schema";
 import {
     demoStudents,
     type IStudentSummary,
 } from "./student-summary.data";
+import { IStudentForm } from "../excelInput/student.types";
+import { defaultPagination } from "../../configuration/year-setup/year-setup.constants";
 
 type SummaryField =
     | "className"
@@ -259,6 +260,24 @@ export default function StudentSummaryReport({
         () => getSummaryRows(students, selectedFields),
         [students, selectedFields],
     );
+    const [page, setPage] = useState(defaultPagination.page);
+    const [pageSize, setPageSize] = useState(defaultPagination.pageSize);
+
+    // const { data: feeHeadsData } = useGetAllFeeHeadsQuery({
+    //     page,
+    //     pageSize,
+    // });
+
+    const pagination = {
+        ...(defaultPagination),
+        page,
+        pageSize,
+        onPageChange: setPage,
+        onPageSizeChange: (size: number) => {
+            setPageSize(size);
+            setPage(1);
+        },
+    };
 
     const visibleFields = fieldOrder.filter((field) =>
         selectedFields.includes(field),
@@ -444,10 +463,7 @@ export default function StudentSummaryReport({
                                         ? "No students found for this academic year."
                                         : "No summary entries available."
                                 }
-                                pagination={{
-                                    mode: "client",
-                                    pageSize: 10,
-                                }}
+                                pagination={pagination}
                             />
                         </div>
                     </div>

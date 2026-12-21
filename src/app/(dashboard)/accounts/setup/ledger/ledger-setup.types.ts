@@ -1,7 +1,7 @@
-import { ILedgerSetupSchemaForm } from "./ledger-setup.schema";
+import { ILedgerSetupForm } from "./ledger-setup.schema";
 
-export interface ILedgerSetupSchema
-    extends Omit<ILedgerSetupSchemaForm, "sl"> {
+export interface ILedgerSetup
+    extends Omit<ILedgerSetupForm, "sl"> {
     id: string;
     sl: number;
     createdAt?: string;

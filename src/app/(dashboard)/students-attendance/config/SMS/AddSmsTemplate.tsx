@@ -15,6 +15,7 @@ interface AddSmsTemplateProps {
     initialData: ISmsTemplate | null;
     onClose: () => void;
     onSubmit: (data: ISmsTemplateForm) => void;
+    isLoading?: boolean
 }
 
 export default function AddSmsTemplate({
@@ -22,6 +23,7 @@ export default function AddSmsTemplate({
     initialData,
     onClose,
     onSubmit,
+    isLoading = false
 }: AddSmsTemplateProps) {
     const form = useForm<ISmsTemplateForm>({
         resolver: zodResolver(smsTemplateSchema),
@@ -123,10 +125,14 @@ export default function AddSmsTemplate({
                             Cancel
                         </Button>
 
-                        <Button type="submit" size="md">
-                            {initialData
-                                ? "Update Template"
-                                : "Save Template"}
+                        <Button type="submit" size="md" disabled={isLoading}>
+                            {isLoading
+                                ? initialData
+                                    ? "Updating..."
+                                    : "Creating..."
+                                : initialData
+                                    ? "Update Template"
+                                    : "Create Template"}
                         </Button>
                     </div>
                 </Form>

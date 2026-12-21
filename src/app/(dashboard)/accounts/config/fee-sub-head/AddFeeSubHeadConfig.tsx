@@ -11,11 +11,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 import { Button } from "@/components/common/buttons";
 import { FormSelect, } from "@/components/form";
-import { feeSubHeadConfigSchema, IFeeSubHeadConfigSchemaForm } from "./fee-sub-head.schema";
+import { feeSubHeadConfigSchema, IFeeSubHeadConfigForm } from "./fee-sub-head.schema";
 import { getFeeSubHeadConfigDefaultValues } from "./fee-sub-head.constants";
-import { feeHeadOptions, feeSubHeadOptions } from "@/features/students/student.constants";
 import GroupCheckboxDropdown from "@/components/form/GroupCheckboxDropdown";
-import { IFeeSubHeadConfigResponse } from "./fee-sub-head.types";
+import { IFeeSubHeadConfig } from "./fee-sub-head.types";
+import { useSetupOptions } from "@/hooks/useSetupOptions";
 
 
 
@@ -23,26 +23,29 @@ interface AddFeeSubHeadConfigProps {
     open: boolean;
     onClose: () => void;
     onSubmit: (
-        data: IFeeSubHeadConfigSchemaForm,
+        data: IFeeSubHeadConfigForm,
         id?: string
     ) => void;
-    feeSubHeadItem?: IFeeSubHeadConfigResponse | null;
+    feeSubHeadItem?: IFeeSubHeadConfig | null;
+    isLoading?: boolean;
+
 }
-
-
 
 export default function AddFeeSubHeadConfig({
     open,
     onClose,
     onSubmit,
     feeSubHeadItem = null,
+    isLoading = false,
+
 }: AddFeeSubHeadConfigProps) {
-    const form = useForm<IFeeSubHeadConfigSchemaForm>({
+    const form = useForm<IFeeSubHeadConfigForm>({
         resolver: zodResolver(feeSubHeadConfigSchema),
         defaultValues: getFeeSubHeadConfigDefaultValues(),
         mode: "onBlur",
     });
 
+    const { feeSubHeadOptions, feeHeadOptions } = useSetupOptions()
     const { handleSubmit, reset, } = form;
 
     const isEdit = Boolean(feeSubHeadItem);
@@ -62,7 +65,7 @@ export default function AddFeeSubHeadConfig({
     };
 
     const handleFormSubmit = (
-        values: IFeeSubHeadConfigSchemaForm
+        values: IFeeSubHeadConfigForm
     ) => {
         onSubmit(values, feeSubHeadItem?.id);
     };
@@ -125,7 +128,7 @@ export default function AddFeeSubHeadConfig({
                     >
                         <div className="min-h-96 flex-1 space-y-5 overflow-y-auto p-5 sm:p-6">
                             {/* Fee Head */}
-                            <FormSelect<IFeeSubHeadConfigSchemaForm>
+                            <FormSelect<IFeeSubHeadConfigForm>
                                 name="feeHead"
                                 label="Fee Head"
                                 placeholder="Select fee head"
@@ -134,12 +137,12 @@ export default function AddFeeSubHeadConfig({
                             />
 
                             {/* Fee Sub Head */}
-                            <GroupCheckboxDropdown<IFeeSubHeadConfigSchemaForm>
-                                activeOptions={feeSubHeadOptions}
-                                title="Fee Sub Head"
+                            <FormSelect<IFeeSubHeadConfigForm>
+                                label="Fee Sub Head"
                                 name="feeSubHead"
                                 placeholder="Select Fee Sub Heads"
                                 required
+                                options={feeSubHeadOptions}
                             />
 
                         </div>
@@ -154,10 +157,13 @@ export default function AddFeeSubHeadConfig({
                                 Cancel
                             </Button>
 
-                            <Button type="submit" size="md">
-                                {isEdit
-                                    ? "Update Configuration"
-                                    : "Create Configuration"}
+
+                            <Button type="submit" size="md" disabled={isLoading}>
+                                {isLoading
+                                    ? isEdit
+                                        ? "Updating..."
+                                        : "Creating..."
+                                    : isEdit ? "Update Configuration" : "Create Configuration"}
                             </Button>
                         </div>
                     </form>

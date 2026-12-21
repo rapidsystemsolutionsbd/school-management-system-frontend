@@ -10,7 +10,7 @@ import { Button } from "@/components/common/buttons";
 import { Form } from "@/components/form";
 import { IStudentFilter, ReusableFilter } from "@/components/common/filter/ReusableFilter";
 
-import type { IStudentForm } from "../registration/student.types";
+import type { ICreateBulkStudentRequest } from "../registration/student.types";
 import { getStudentDefaultValues } from "../registration/student.constants";
 import { studentSchema } from "../registration/student.schema";
 import { ISetupOption } from "../../configuration/class-config/class-configuration.types";
@@ -113,8 +113,8 @@ export default function StudentUpdateClass() {
     const [classUpdateForm, setClassUpdateForm] =
         useState<IClassUpdateForm>(initialClassUpdateValues);
 
-    const form = useForm<IStudentForm>({
-        resolver: zodResolver(studentSchema) as Resolver<IStudentForm>,
+    const form = useForm<ICreateBulkStudentRequest>({
+        resolver: zodResolver(studentSchema) as Resolver<ICreateBulkStudentRequest>,
         defaultValues: getStudentDefaultValues(),
         mode: "onBlur",
     });

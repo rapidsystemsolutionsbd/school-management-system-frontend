@@ -7,8 +7,8 @@ import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/common/buttons";
 import { FormField, FormCheckbox, FormSelect } from "@/components/form";
-import { ILedgerSetupSchemaForm, ledgerSetupSchema } from "./ledger-setup.schema";
-import { ILedgerSetupSchema } from "./ledger-setup.types";
+import { ILedgerSetupForm, ledgerSetupSchema } from "./ledger-setup.schema";
+import { ILedgerSetup } from "./ledger-setup.types";
 import { getLedgerDefaultValues } from "./ledger-setup.constants";
 import { ledgerTypeOptions } from "@/features/students/student.constants";
 
@@ -17,10 +17,12 @@ interface AddLedgerProps {
     open: boolean;
     onClose: () => void;
     onSubmit: (
-        data: ILedgerSetupSchemaForm,
+        data: ILedgerSetupForm,
         id?: string
     ) => void;
-    ledgerItem?: ILedgerSetupSchema | null;
+    ledgerItem?: ILedgerSetup | null;
+    isLoading?: boolean;
+
 }
 
 export default function AddLedger({
@@ -28,8 +30,10 @@ export default function AddLedger({
     onClose,
     onSubmit,
     ledgerItem = null,
+    isLoading = false,
+
 }: AddLedgerProps) {
-    const form = useForm<ILedgerSetupSchemaForm>({
+    const form = useForm<ILedgerSetupForm>({
         resolver: zodResolver(ledgerSetupSchema),
         defaultValues: getLedgerDefaultValues(),
         mode: "onBlur",
@@ -51,7 +55,7 @@ export default function AddLedger({
     };
 
     const handleFormSubmit = (
-        values: ILedgerSetupSchemaForm
+        values: ILedgerSetupForm
     ) => {
         onSubmit(values, ledgerItem?.id);
     };
@@ -112,21 +116,21 @@ export default function AddLedger({
                         className="flex min-h-0 flex-1 flex-col"
                     >
                         <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-5 sm:p-6">
-                            <FormField<ILedgerSetupSchemaForm>
+                            <FormField<ILedgerSetupForm>
                                 name="sl"
                                 label="Serial Number"
                                 type="number"
                                 required
                             />
 
-                            <FormField<ILedgerSetupSchemaForm>
+                            <FormField<ILedgerSetupForm>
                                 name="ledgerName"
                                 label="Fee Sub Head Name"
                                 placeholder="Enter ledger name"
                                 required
                                 autoComplete="off"
                             />
-                            <FormSelect<ILedgerSetupSchemaForm>
+                            <FormSelect<ILedgerSetupForm>
                                 name="ledgerType"
                                 label="Ledger Type"
                                 options={ledgerTypeOptions}
@@ -134,7 +138,7 @@ export default function AddLedger({
                                 required
                             />
 
-                            <FormCheckbox<ILedgerSetupSchemaForm>
+                            <FormCheckbox<ILedgerSetupForm>
                                 name="isActive"
                                 label="Active Fee Sub Head"
                             />
@@ -149,12 +153,14 @@ export default function AddLedger({
                             >
                                 Cancel
                             </Button>
-
-                            <Button type="submit" size="md">
-                                {isEdit
-                                    ? "Update Fee Sub Head"
-                                    : "Create Fee Sub Head"}
+                            <Button type="submit" size="md" disabled={isLoading}>
+                                {isLoading
+                                    ? isEdit
+                                        ? "Updating..."
+                                        : "Creating..."
+                                    : isEdit ? "Update Ledger" : "Create Ledger"}
                             </Button>
+
                         </div>
                     </form>
                 </div>

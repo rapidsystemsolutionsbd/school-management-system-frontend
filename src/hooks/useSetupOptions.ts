@@ -7,6 +7,8 @@ import { useGetAllSectionsQuery } from "@/lib/api/sectionApi";
 import type { ISetupOption } from "@/app/(dashboard)/configuration/class-config/class-configuration.types";
 import { useGetAllGroupsQuery } from "@/lib/api/groupApi";
 import { useGetAllAcademicYearsQuery } from "@/lib/api/academicYearApi";
+import { useGetAllFeeHeadsQuery } from "@/lib/api/feeHeadApi";
+import { useGetAllFeeSubHeadsQuery } from "@/lib/api/feeSubHeadApi";
 
 export function useSetupOptions() {
     const { data: classData, isLoading: isClassesLoading } =
@@ -25,6 +27,9 @@ export function useSetupOptions() {
 
     const { data: academicYearsData, isLoading: isAcademicYearLoading } =
         useGetAllAcademicYearsQuery();
+
+    const { data: feeHeadData, isLoading: feeHeadLoading } = useGetAllFeeHeadsQuery()
+    const { data: feeSubHeadData, isLoading: feeSubHeadLoading } = useGetAllFeeSubHeadsQuery()
 
 
     const classes: ISetupOption[] = (classData?.items ?? []).map(
@@ -68,6 +73,18 @@ export function useSetupOptions() {
             name: yearName,
         })
     );
+    const feeHeadOptions: ISetupOption[] = (feeHeadData?.items ?? []).map(
+        ({ id, feeHeadName }) => ({
+            id,
+            name: feeHeadName,
+        })
+    );
+    const feeSubHeadOptions: ISetupOption[] = (feeSubHeadData?.items ?? []).map(
+        ({ id, feeSubHeadName }) => ({
+            id,
+            name: feeSubHeadName,
+        })
+    );
 
     return {
         classes,
@@ -76,12 +93,16 @@ export function useSetupOptions() {
         sections,
         groups,
         academicYears,
+        feeHeadOptions,
+        feeSubHeadOptions,
         isLoading:
             isClassesLoading ||
             isVersionsLoading ||
             isShiftsLoading ||
             isSectionsLoading ||
             isGroupLoading ||
-            isAcademicYearLoading,
+            isAcademicYearLoading ||
+            feeHeadLoading ||
+            feeSubHeadLoading
     };
 }

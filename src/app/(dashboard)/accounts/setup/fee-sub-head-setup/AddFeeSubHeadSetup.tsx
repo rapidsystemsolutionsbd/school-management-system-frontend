@@ -7,18 +7,20 @@ import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/common/buttons";
 import { FormField, FormCheckbox } from "@/components/form";
-import type { IFeeSubHeadSetupSchema } from "./fee-sub-head-setup.types";
-import { feeSubHeadSetupSchema, IFeeSubHeadSetupSchemaForm } from "./fee-sub-head-setup.schema";
+import type { IFeeSubHeadSetup } from "./fee-sub-head-setup.types";
+import { feeSubHeadSetupSchema, IFeeSubHeadSetupForm } from "./fee-sub-head-setup.schema";
 import { getFeeSubHeadDefaultValues } from "./fee-sub-head-setup.constants";
 
 interface AddFeeSubHeadSetupProps {
     open: boolean;
     onClose: () => void;
     onSubmit: (
-        data: IFeeSubHeadSetupSchemaForm,
+        data: IFeeSubHeadSetupForm,
         id?: string
     ) => void;
-    feeSubHeadItem?: IFeeSubHeadSetupSchema | null;
+    feeSubHeadItem?: IFeeSubHeadSetup | null;
+    isLoading?: boolean;
+
 }
 
 export default function AddFeeSubHeadSetup({
@@ -26,8 +28,9 @@ export default function AddFeeSubHeadSetup({
     onClose,
     onSubmit,
     feeSubHeadItem = null,
+    isLoading = false,
 }: AddFeeSubHeadSetupProps) {
-    const form = useForm<IFeeSubHeadSetupSchemaForm>({
+    const form = useForm<IFeeSubHeadSetupForm>({
         resolver: zodResolver(feeSubHeadSetupSchema),
         defaultValues: getFeeSubHeadDefaultValues(),
         mode: "onBlur",
@@ -49,7 +52,7 @@ export default function AddFeeSubHeadSetup({
     };
 
     const handleFormSubmit = (
-        values: IFeeSubHeadSetupSchemaForm
+        values: IFeeSubHeadSetupForm
     ) => {
         onSubmit(values, feeSubHeadItem?.id);
     };
@@ -110,14 +113,14 @@ export default function AddFeeSubHeadSetup({
                         className="flex min-h-0 flex-1 flex-col"
                     >
                         <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-5 sm:p-6">
-                            <FormField<IFeeSubHeadSetupSchemaForm>
+                            <FormField<IFeeSubHeadSetupForm>
                                 name="sl"
                                 label="Serial Number"
                                 type="number"
                                 required
                             />
 
-                            <FormField<IFeeSubHeadSetupSchemaForm>
+                            <FormField<IFeeSubHeadSetupForm>
                                 name="feeSubHeadName"
                                 label="Fee Sub Head Name"
                                 placeholder="Enter fee sub head name"
@@ -125,7 +128,7 @@ export default function AddFeeSubHeadSetup({
                                 autoComplete="off"
                             />
 
-                            <FormCheckbox<IFeeSubHeadSetupSchemaForm>
+                            <FormCheckbox<IFeeSubHeadSetupForm>
                                 name="isActive"
                                 label="Active Fee Sub Head"
                             />
@@ -141,10 +144,12 @@ export default function AddFeeSubHeadSetup({
                                 Cancel
                             </Button>
 
-                            <Button type="submit" size="md">
-                                {isEdit
-                                    ? "Update Fee Sub Head"
-                                    : "Create Fee Sub Head"}
+                            <Button type="submit" size="md" disabled={isLoading}>
+                                {isLoading
+                                    ? isEdit
+                                        ? "Updating..."
+                                        : "Creating..."
+                                    : isEdit ? "Update Fee Sub Head" : "Create Fee Sub Head"}
                             </Button>
                         </div>
                     </form>

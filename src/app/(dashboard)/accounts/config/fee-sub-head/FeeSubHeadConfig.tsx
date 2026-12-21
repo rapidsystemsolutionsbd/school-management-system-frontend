@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "react-toastify";
 import { ReceiptText } from "lucide-react";
 
 import { Button } from "@/components/common/buttons";
@@ -10,182 +11,136 @@ import {
     type TableColumn,
 } from "@/components/common/tables";
 
+import { getApiErrorMessage } from "@/lib/ApiErrorHandle";
+
+import {
+    useGetAllFeeSubHeadConfigurationsQuery,
+    useCreateFeeSubHeadConfigurationMutation,
+    useUpdateFeeSubHeadConfigurationMutation,
+    useDeleteFeeSubHeadConfigurationMutation,
+} from "@/lib/api/feeSubHeadConfigurationApi";
+
+import { defaultPagination } from "@/app/(dashboard)/configuration/year-setup/year-setup.constants";
+
 import AddFeeSubHeadConfig from "./AddFeeSubHeadConfig";
 
-import type { IFeeSubHeadConfigSchemaForm } from "./fee-sub-head.schema";
-import type { IFeeSubHeadConfigResponse } from "./fee-sub-head.types";
-
-const initialFeeSubHeadConfigs: IFeeSubHeadConfigResponse[] = [
-    {
-        id: "fee-sub-head-config-001",
-        feeHead: "Admission Fees",
-        feeSubHead: "Yearly",
-    },
-    {
-        id: "fee-sub-head-config-002",
-        feeHead: "Tuition Fees",
-        feeSubHead: "January",
-    },
-    {
-        id: "fee-sub-head-config-003",
-        feeHead: "Tuition Fees",
-        feeSubHead: "February",
-    },
-    {
-        id: "fee-sub-head-config-004",
-        feeHead: "Tuition Fees",
-        feeSubHead: "March",
-    },
-    {
-        id: "fee-sub-head-config-005",
-        feeHead: "Tuition Fees",
-        feeSubHead: "April",
-    },
-    {
-        id: "fee-sub-head-config-006",
-        feeHead: "Tuition Fees",
-        feeSubHead: "May",
-    },
-    {
-        id: "fee-sub-head-config-007",
-        feeHead: "Tuition Fees",
-        feeSubHead: "June",
-    },
-    {
-        id: "fee-sub-head-config-008",
-        feeHead: "Tuition Fees",
-        feeSubHead: "July",
-    },
-    {
-        id: "fee-sub-head-config-009",
-        feeHead: "Tuition Fees",
-        feeSubHead: "August",
-    },
-    {
-        id: "fee-sub-head-config-010",
-        feeHead: "Tuition Fees",
-        feeSubHead: "September",
-    },
-    {
-        id: "fee-sub-head-config-011",
-        feeHead: "Tuition Fees",
-        feeSubHead: "October",
-    },
-    {
-        id: "fee-sub-head-config-012",
-        feeHead: "Tuition Fees",
-        feeSubHead: "November",
-    },
-    {
-        id: "fee-sub-head-config-013",
-        feeHead: "Tuition Fees",
-        feeSubHead: "December",
-    },
-    {
-        id: "fee-sub-head-config-014",
-        feeHead: "Exam Fees",
-        feeSubHead: "Half Yearly Exam",
-    },
-    {
-        id: "fee-sub-head-config-015",
-        feeHead: "Exam Fees",
-        feeSubHead: "Annual Exam",
-    },
-    {
-        id: "fee-sub-head-config-016",
-        feeHead: "Exam Fees",
-        feeSubHead: "Pre Test Exam",
-    },
-    {
-        id: "fee-sub-head-config-017",
-        feeHead: "Exam Fees",
-        feeSubHead: "Test Exam",
-    },
-    {
-        id: "fee-sub-head-config-018",
-        feeHead: "Registration Fee",
-        feeSubHead: "Yearly",
-    },
-    {
-        id: "fee-sub-head-config-019",
-        feeHead: "Absent Fine",
-        feeSubHead: "Yearly",
-    },
-];
+import type { IFeeSubHeadConfigForm } from "./fee-sub-head.schema";
+import type { IFeeSubHeadConfig } from "./fee-sub-head.types";
+import { IFeeSubHeadSetup } from "../../setup/fee-sub-head-setup/fee-sub-head-setup.types";
 
 export default function FeeSubHeadConfig() {
-    const [feeSubHeadConfigs, setFeeSubHeadConfigs] =
-        useState<IFeeSubHeadConfigResponse[]>(initialFeeSubHeadConfigs);
+    // Pagination & Query
+    const [page, setPage] = useState(defaultPagination.page);
+    const [pageSize, setPageSize] = useState(defaultPagination.pageSize);
 
+    const { data: feeSubHeadConfigsData } =
+        useGetAllFeeSubHeadConfigurationsQuery({
+            page,
+            pageSize,
+        });
+    console.log({ feeSubHeadConfigsData })
+    const pagination = {
+        ...(feeSubHeadConfigsData?.pagination || defaultPagination),
+        page,
+        pageSize,
+        onPageChange: setPage,
+        onPageSizeChange: (size: number) => {
+            setPageSize(size);
+            setPage(1);
+        },
+    };
+
+    // Mutations
+    const [createFeeSubHeadConfig, { isLoading: isCreating }] =
+        useCreateFeeSubHeadConfigurationMutation();
+
+    const [updateFeeSubHeadConfig, { isLoading: isUpdating }] =
+        useUpdateFeeSubHeadConfigurationMutation();
+
+    const [deleteFeeSubHeadConfig] =
+        useDeleteFeeSubHeadConfigurationMutation();
+
+    // States
     const [openModal, setOpenModal] = useState(false);
 
     const [selectedFeeSubHeadConfig, setSelectedFeeSubHeadConfig] =
-        useState<IFeeSubHeadConfigResponse | null>(null);
+        useState<IFeeSubHeadConfig | null>(null);
 
+    // Create Fee Sub Head Configuration
     const handleCreate = () => {
         setSelectedFeeSubHeadConfig(null);
         setOpenModal(true);
     };
 
-    const handleEdit = (item: IFeeSubHeadConfigResponse) => {
+    // Edit Fee Sub Head Configuration
+    const handleEdit = (item: IFeeSubHeadConfig) => {
         setSelectedFeeSubHeadConfig(item);
         setOpenModal(true);
     };
 
-    const handleView = (item: IFeeSubHeadConfigResponse) => {
+    // View Fee Sub Head Configuration
+    const handleView = (item: IFeeSubHeadConfig) => {
         console.log("View fee sub head config:", item);
     };
 
-    const handleDelete = (item: IFeeSubHeadConfigResponse) => {
+    // Delete Fee Sub Head Configuration
+    const handleDelete = async (item: IFeeSubHeadConfig) => {
         const confirmed = window.confirm(
-            `Are you sure you want to delete "${item.feeSubHead}" from "${item.feeHead}" ? `
+            `Are you sure you want to delete "${item.feeSubHead}" from "${item.feeHead}"?`
         );
 
         if (!confirmed) return;
 
-        setFeeSubHeadConfigs((previous) =>
-            previous.filter((config) => config.id !== item.id)
-        );
+        try {
+            await deleteFeeSubHeadConfig(item.id).unwrap();
+
+            toast.success(
+                "Fee sub head configuration deleted successfully."
+            );
+        } catch (error) {
+            getApiErrorMessage(error);
+        }
     };
 
-    const handleSaveFeeSubHeadConfig = (
-        values: IFeeSubHeadConfigSchemaForm,
+    // Create / Update Fee Sub Head Configuration
+    const handleSaveFeeSubHeadConfig = async (
+        values: IFeeSubHeadConfigForm,
         id?: string
     ) => {
         const payload = {
             feeHead: values.feeHead.trim(),
-            feeSubHead: values.feeSubHead.join(", "),
+            feeSubHead: values.feeSubHead,
         };
 
-        if (id) {
-            // TODO: Replace with RTK Query update mutation.
-            setFeeSubHeadConfigs((previous) =>
-                previous.map((item) =>
-                    item.id === id
-                        ? { ...item, ...payload }
-                        : item
-                )
-            );
-        } else {
-            // TODO: Replace with RTK Query create mutation.
-            const newConfig: IFeeSubHeadConfigResponse = {
-                id: crypto.randomUUID(),
-                ...payload,
-            };
+        try {
+            if (id) {
+                await updateFeeSubHeadConfig({
+                    id,
+                    body: payload,
+                }).unwrap();
 
-            setFeeSubHeadConfigs((previous) => [
-                ...previous,
-                newConfig,
-            ]);
+                toast.success(
+                    "Fee sub head configuration updated successfully."
+                );
+            } else {
+                await createFeeSubHeadConfig(payload).unwrap();
+
+                toast.success(
+                    "Fee sub head configuration created successfully."
+                );
+            }
+
+            setOpenModal(false);
+            setSelectedFeeSubHeadConfig(null);
+        } catch (error) {
+            getApiErrorMessage(error);
         }
-
-        setOpenModal(false);
-        setSelectedFeeSubHeadConfig(null);
     };
 
-    const columns: TableColumn<IFeeSubHeadConfigResponse>[] = [
+    // Table Columns
+    const columns: TableColumn<IFeeSubHeadConfig>[] = [
         {
-            key: "feeHead",
+            key: "feeHeadName",
             header: "Fee Head Name",
             className: "min-w-[200px]",
             render: (value) => (
@@ -201,14 +156,25 @@ export default function FeeSubHeadConfig() {
             ),
         },
         {
-            key: "feeSubHead",
+            key: "feeSubHeads",
             header: "Fee Sub Head Name",
             className: "min-w-[220px]",
-            render: (value) => (
-                <span className="text-foreground font-medium">
-                    {String(value)}
-                </span>
-            ),
+            render: (value) => {
+                const subHeads = value as IFeeSubHeadSetup[];
+
+                return (
+                    <div className="flex flex-wrap gap-2">
+                        {subHeads?.map((item) => (
+                            <span
+                                key={item.id}
+                                className="rounded-md bg-primary/10 px-3 py-1 text-sm font-medium text-primary"
+                            >
+                                {item.feeSubHeadName}
+                            </span>
+                        ))}
+                    </div>
+                );
+            },
         },
     ];
 
@@ -216,9 +182,15 @@ export default function FeeSubHeadConfig() {
         <div className="space-y-6">
             {/* Page Header */}
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <h1 className="text-foreground text-2xl font-bold tracking-tight">
-                    Fee Sub Head Configuration
-                </h1>
+                <div>
+                    <h1 className="text-foreground text-2xl font-bold tracking-tight">
+                        Fee Sub Head Configuration
+                    </h1>
+
+                    <p className="text-muted mt-1 text-sm">
+                        Manage fee sub heads under each fee head.
+                    </p>
+                </div>
 
                 <Button
                     type="submit"
@@ -229,15 +201,12 @@ export default function FeeSubHeadConfig() {
             </div>
 
             {/* Configuration Table */}
-            <DataTable<IFeeSubHeadConfigResponse>
-                data={feeSubHeadConfigs}
+            <DataTable<IFeeSubHeadConfig>
+                data={feeSubHeadConfigsData?.items ?? []}
                 columns={columns}
                 rowKey="id"
                 emptyMessage="No fee sub head configurations found."
-                pagination={{
-                    mode: "client",
-                    pageSize: 10,
-                }}
+                pagination={pagination}
                 actions={{
                     view: handleView,
                     edit: handleEdit,
@@ -254,6 +223,7 @@ export default function FeeSubHeadConfig() {
                 }}
                 onSubmit={handleSaveFeeSubHeadConfig}
                 feeSubHeadItem={selectedFeeSubHeadConfig}
+                isLoading={isCreating || isUpdating}
             />
         </div>
     );

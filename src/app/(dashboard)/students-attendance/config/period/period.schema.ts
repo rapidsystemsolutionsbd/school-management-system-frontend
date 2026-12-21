@@ -17,6 +17,6 @@ export const periodConfigurationSchema = z
         }
     );
 
-export type IPeriodConfigurationForm = z.infer<
+export type IPeriodForm = z.infer<
     typeof periodConfigurationSchema
 >;

@@ -1,52 +1,38 @@
-
-import type {
-    StudentFormValues,
-    IAutoStudentFormValues,
-    ICustomStudentFormValues,
-} from "./student.schema";
-
-// Form types
-export type IStudentForm = StudentFormValues;
-export type IAutoStudentForm = IAutoStudentFormValues;
-export type ICustomStudentForm = ICustomStudentFormValues;
-
-export type IStudentRowForm = IStudentForm["students"][number];
-export type IAutoStudentRowForm = IAutoStudentForm["students"][number];
-export type ICustomStudentRowForm = ICustomStudentForm["students"][number];
-
-// Student ID mode
 export type StudentIdMode = "auto" | "custom";
 
-// Student entity returned by the backend
-export interface IStudent extends IStudentRowForm {
+export interface IStudentPayload {
+    roll: string;
+    studentId?: string;
+    name: string;
+    gender: "Male" | "Female" | string;
+    religion: "Islam" | "Hinduism" | "Christianity" | "Buddhism" | string;
+    fatherName: string;
+    motherName: string;
+    mobile: string;
+    selected: boolean;
+}
+
+export interface ICreateBulkStudentRequest {
+    year: string;
+    version: string;
+    shift: string;
+    class: string;
+    section: string;
+    group: string;
+    sendSms: boolean;
+    students: IStudentPayload[];
+}
+
+export interface ICreatedStudent {
     id: string;
-    createdAt?: string;
-    updatedAt?: string;
+    admissionId: string;
+    admissionNo: string;
+    studentId: string;
+    roll: string;
+    name: string;
 }
 
-// Student selection entity
-export interface IStudentSelection extends Omit<IStudentForm, "students"> {
-    id: string;
-    students: IStudent[];
-    createdAt?: string;
-    updatedAt?: string;
-}
-
-// Auto-generated Student ID payload
-// Student ID is omitted because the backend generates it.
-export type IAutoStudentRowPayload = Omit<
-    IAutoStudentRowForm,
-    "studentId"
->;
-
-export interface IAutoStudentSelectionPayload
-    extends Omit<IAutoStudentForm, "students"> {
-    students: IAutoStudentRowPayload[];
-}
-
-// Custom Student ID payload
-// Student ID is required and included.
-export interface ICustomStudentSelectionPayload
-    extends Omit<ICustomStudentForm, "students"> {
-    students: ICustomStudentRowForm[];
+export interface ICreateStudentResponse {
+    count: number;
+    smsSent: number;
 }

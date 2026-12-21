@@ -1,8 +1,8 @@
 
 "use client";
 
-import { useMemo, useState } from "react";
-import { CheckCircle2, Clock3, Layers3 } from "lucide-react";
+import { useState } from "react";
+import { Clock3 } from "lucide-react";
 
 import { Button } from "@/components/common/buttons";
 import {
@@ -11,25 +11,43 @@ import {
 } from "@/components/common/tables";
 
 import AddPeriod from "./AddPeriod";
-import type { IPeriodConfigurationForm } from "./period.schema";
 import { periodOptions } from "./period.constants";
 import { useSetupOptions } from "@/hooks/useSetupOptions";
+import { defaultPagination } from "@/app/(dashboard)/configuration/year-setup/year-setup.constants";
+import { IPeriodForm } from "./period.schema";
+import { useGetAllPeriodsQuery } from "@/lib/api/periodApi";
 
-interface IPeriodConfiguration extends IPeriodConfigurationForm {
+interface IPeriodConfiguration extends IPeriodForm {
     id: string;
     createdAt: string;
 }
 
 export default function PeriodConfigurationPage() {
+    const [page, setPage] = useState(defaultPagination.page);
+    const [pageSize, setPageSize] = useState(defaultPagination.pageSize);
+
+    const { data: feeHeadsData } = useGetAllPeriodsQuery({
+        page,
+        pageSize,
+    });
+
+    const pagination = {
+        ...(feeHeadsData?.pagination || defaultPagination),
+        page,
+        pageSize,
+        onPageChange: setPage,
+        onPageSizeChange: (size: number) => {
+            setPageSize(size);
+            setPage(1);
+        },
+    };
+
     const [periods, setPeriods] = useState<IPeriodConfiguration[]>([]);
     const [openModal, setOpenModal] = useState(false);
     const [selectedPeriod, setSelectedPeriod] =
         useState<IPeriodConfiguration | null>(null);
     const { sections } = useSetupOptions()
-    const assignedSections = useMemo(
-        () => new Set(periods.flatMap((item) => item.sectionIds)).size,
-        [periods]
-    );
+
 
     const handleCreate = () => {
         setSelectedPeriod(null);
@@ -46,7 +64,7 @@ export default function PeriodConfigurationPage() {
         setSelectedPeriod(null);
     };
 
-    const handleSubmit = (values: IPeriodConfigurationForm) => {
+    const handleSubmit = (values: IPeriodForm) => {
         if (selectedPeriod) {
             setPeriods((previous) =>
                 previous.map((item) =>
@@ -160,10 +178,7 @@ export default function PeriodConfigurationPage() {
                 columns={columns}
                 rowKey="id"
                 emptyMessage="No periods configured yet. Click Add Period to create one."
-                pagination={{
-                    mode: "client",
-                    pageSize: 10,
-                }}
+                pagination={pagination}
                 actions={{
                     edit: handleEdit,
                     delete: handleDelete,

@@ -11,6 +11,7 @@ import { DataTable, TableColumn } from "@/components/common/tables";
 
 import type { IPermission, IPermissionForm } from "./permission.types";
 import AddPermission from "./AddPermission";
+import { defaultPagination } from "../../configuration/year-setup/year-setup.constants";
 
 const permissions: IPermission[] = [
     {
@@ -65,6 +66,24 @@ const permissions: IPermission[] = [
 
 export default function PermissionsPage() {
     const [openModal, setOpenModal] = useState(false);
+    const [page, setPage] = useState(defaultPagination.page);
+    const [pageSize, setPageSize] = useState(defaultPagination.pageSize);
+
+    // const { data: feeHeadsData } = useGetAllFeeHeadsQuery({
+    //     page,
+    //     pageSize,
+    // });
+
+    const pagination = {
+        ...(defaultPagination),
+        page,
+        pageSize,
+        onPageChange: setPage,
+        onPageSizeChange: (size: number) => {
+            setPageSize(size);
+            setPage(1);
+        },
+    };
 
     const [selectedPermission, setSelectedPermission] = useState<IPermission | null>(null);
 
@@ -201,10 +220,7 @@ export default function PermissionsPage() {
                 columns={columns}
                 rowKey="id"
                 emptyMessage="No permissions found."
-                pagination={{
-                    mode: "client",
-                    pageSize: 10,
-                }}
+                pagination={pagination}
                 actions={{
                     view: handleView,
                     edit: handleEdit,
@@ -223,9 +239,9 @@ export default function PermissionsPage() {
                 permission={
                     selectedPermission
                         ? {
-                              name: selectedPermission.name,
-                              description: selectedPermission.description,
-                          }
+                            name: selectedPermission.name,
+                            description: selectedPermission.description,
+                        }
                         : null
                 }
             />
