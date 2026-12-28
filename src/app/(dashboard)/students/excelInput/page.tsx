@@ -6,19 +6,19 @@ import {
     type TabItem,
 } from "@/components/common/tabs/ReusableTabs";
 
-import StudentSelectionForm from "./StudentSelectionForm";
-import type { StudentIdMode } from "./student.types";
+import StudentSelectionExcelForm from "./StudentSelectionExcelForm";
+import { StudentIdMode } from "../registration/student.types";
 
 const registrationTabs: TabItem<StudentIdMode>[] = [
     {
         value: "auto",
         label: "Auto ID",
-        content: <StudentSelectionForm mode="auto" />,
+        content: <StudentSelectionExcelForm mode="auto" />,
     },
     {
         value: "custom",
         label: "Custom ID",
-        content: <StudentSelectionForm mode="custom" />,
+        content: <StudentSelectionExcelForm mode="custom" />,
     },
 ];
 

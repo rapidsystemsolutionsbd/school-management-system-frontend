@@ -181,6 +181,7 @@ const studentFormBaseSchema = {
     section: z.string().min(1, "Please select a section."),
     group: z.string().min(1, "Please select a group."),
     sendSms: z.boolean(),
+    autoId: z.boolean(),
 };
 
 // Custom Student ID form schema

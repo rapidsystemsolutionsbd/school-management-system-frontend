@@ -7,7 +7,7 @@ export const genderOptions: ISetupOption[] = [
     { name: "Other", id: "other" },
 ];
 
-export const bloodgroups: ISetupOption[] = [
+export const bloodGroups: ISetupOption[] = [
     { name: "A+", id: "A+" },
     { name: "A-", id: "A-" },
     { name: "B+", id: "B+" },

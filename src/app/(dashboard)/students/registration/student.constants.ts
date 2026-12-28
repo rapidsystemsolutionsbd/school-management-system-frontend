@@ -25,5 +25,6 @@ export const getStudentDefaultValues = (): ICreateBulkStudentRequest => ({
     group: "",
     students: [getStudentRowDefaultValues()],
     sendSms: false,
+    autoId: false,
 });
 

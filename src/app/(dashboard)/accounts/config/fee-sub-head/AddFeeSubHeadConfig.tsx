@@ -13,7 +13,6 @@ import { Button } from "@/components/common/buttons";
 import { FormSelect, } from "@/components/form";
 import { feeSubHeadConfigSchema, IFeeSubHeadConfigForm } from "./fee-sub-head.schema";
 import { getFeeSubHeadConfigDefaultValues } from "./fee-sub-head.constants";
-import GroupCheckboxDropdown from "@/components/form/GroupCheckboxDropdown";
 import { IFeeSubHeadConfig } from "./fee-sub-head.types";
 import { useSetupOptions } from "@/hooks/useSetupOptions";
 

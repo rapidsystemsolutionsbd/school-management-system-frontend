@@ -3,7 +3,7 @@ import { toast } from "react-toastify";
 
 export const getApiErrorMessage = (error: unknown): void => {
     let message = "Something went wrong!";
-
+    console.log(error)
     if (
         typeof error === "object" &&
         error !== null &&

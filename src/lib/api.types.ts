@@ -15,6 +15,7 @@ export interface IPagination {
 };
 
 export interface IApiPaginationRequest {
+    filters?: { key: string, value: string }[];
     page?: number;
     pageSize?: number;
 }
