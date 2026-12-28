@@ -2,14 +2,14 @@
 
 import { baseApi } from "@/lib/api/baseApi";
 import { IApiResponse } from "../api.types";
-import { IFeeSubHeadConfigResponse } from "@/app/(dashboard)/accounts/config/fee-amount/fee-sub-head.types";
+import { IFeeSubHeadConfig } from "@/app/(dashboard)/accounts/config/fee-sub-head/fee-sub-head.types";
 
 export const feeSubHeadRemovalApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
 
         // Get Students With Fee Sub Head Removals
         getFeeSubHeadRemovalStudents: builder.query<
-            IApiResponse<IFeeSubHeadConfigResponse[]>,
+            IApiResponse<IFeeSubHeadConfig[]>,
             void
         >({
             query: () => ({
@@ -21,8 +21,8 @@ export const feeSubHeadRemovalApi = baseApi.injectEndpoints({
 
         // Create Fee Sub Head Removal
         createFeeSubHeadRemoval: builder.mutation<
-            IFeeSubHeadConfigResponse,
-            IFeeSubHeadConfigResponse
+            IFeeSubHeadConfig,
+            IFeeSubHeadConfig
         >({
             query: (body) => ({
                 url: "/finance/fee-sub-head-removals",
@@ -34,8 +34,8 @@ export const feeSubHeadRemovalApi = baseApi.injectEndpoints({
 
         // Update Fee Sub Head Removal
         updateFeeSubHeadRemoval: builder.mutation<
-            IFeeSubHeadConfigResponse,
-            IFeeSubHeadConfigResponse
+            IFeeSubHeadConfig,
+            IFeeSubHeadConfig
         >({
             query: (body) => ({
                 url: "/finance/fee-sub-head-removals",
@@ -48,7 +48,7 @@ export const feeSubHeadRemovalApi = baseApi.injectEndpoints({
         // Delete Fee Sub Head Removal
         deleteFeeSubHeadRemoval: builder.mutation<
             void,
-            IFeeSubHeadConfigResponse
+            IFeeSubHeadConfig
         >({
             query: (body) => ({
                 url: "/finance/fee-sub-head-removals",

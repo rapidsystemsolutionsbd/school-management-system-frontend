@@ -1,7 +1,8 @@
-export interface IFeeSubHeadConfigResponse {
-    id: string;
-    feeHead: string;
+export interface IFeeAmountConfig {
+    feeHeadId: string;
+    feeHeadName: string;
     feeSubHead: string;
+    feeSubHeadName: string;
     feeAmount: number;
     fineAmount: number;
     payableDate: string;
