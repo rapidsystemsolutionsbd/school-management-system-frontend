@@ -19,9 +19,8 @@ export default async function RootLayout({
 }: Readonly<{
     children: React.ReactNode;
 }>) {
-    const { subdomain, siteType } = await getSiteContext();
+    const { siteType } = await getSiteContext();
 
-    console.log({ subdomain, siteType });
 
     return (
         <html lang="en">

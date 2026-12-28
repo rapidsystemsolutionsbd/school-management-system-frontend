@@ -86,6 +86,7 @@ export default function StudentSelectionForm({ mode, }: StudentSelectionFormProp
             section: values.section,
             group: values.group,
             sendSms: values.sendSms,
+            autoId: true,
             students: selectedStudents.map((student) => ({
                 ...student,
                 ...(isAutoMode
@@ -102,7 +103,7 @@ export default function StudentSelectionForm({ mode, }: StudentSelectionFormProp
 
 
         try {
-            const res = await createStudent(payload).unwrap();
+            await createStudent(payload).unwrap();
 
             toast.success(
                 ` students added  SMS sent.`
@@ -110,6 +111,7 @@ export default function StudentSelectionForm({ mode, }: StudentSelectionFormProp
 
             form.reset();
         } catch (error) {
+            console.log(error)
             getApiErrorMessage(error);
         }
     };

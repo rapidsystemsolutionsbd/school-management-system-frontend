@@ -19,7 +19,7 @@ import { ReportActions } from "@/components/common/export/ReportActions";
 import { ICreateBulkStudentRequest } from "../registration/student.types";
 import { defaultPagination } from "../../configuration/year-setup/year-setup.constants";
 import { useLazyGetFilterStudentsQuery } from "@/lib/api/studentApi";
-import { IStudent } from "../excelInput/student.types";
+import { IStudent } from "../update/student.type";
 
 // interface IStudentReport {
 //     sl: string;
