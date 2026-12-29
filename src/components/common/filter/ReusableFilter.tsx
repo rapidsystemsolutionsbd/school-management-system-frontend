@@ -22,6 +22,7 @@ import { useSetupOptions } from "@/hooks/useSetupOptions";
 export interface IStudentFilter {
     year: string | string[];
     version: string | string[];
+    shift: string | string[];
     class: string | string[];
     section: string | string[];
     group: string | string[];
@@ -41,6 +42,7 @@ interface IFilterOption {
 
 interface ReusableFilterProps {
     fields: StudentFilterField[];
+    optional?: StudentFilterField[];
     multiple?: StudentFilterField[];
     onSearch: (values: IStudentFilter) => void | Promise<void>;
     isSearching?: boolean;
@@ -49,6 +51,7 @@ interface ReusableFilterProps {
 const requiredMessages: Record<StudentFilterField, string> = {
     year: "Please select an academic year.",
     version: "Please select a Version",
+    shift: "Please select a Shift",
     class: "Please select a class.",
     section: "Please select a section.",
     group: "Please select a group.",
@@ -61,10 +64,11 @@ const requiredMessages: Record<StudentFilterField, string> = {
 
 const createFilterSchema = (
     fields: StudentFilterField[],
-    multiple: StudentFilterField[]
+    multiple: StudentFilterField[],
+    optional: StudentFilterField[],
 ) => {
     const createFieldSchema = (field: StudentFilterField) => {
-        const isRequired = fields.includes(field);
+        const isRequired = fields.includes(field) && !optional.includes(field);
 
         if (multiple.includes(field)) {
             const schema = z.array(z.string());
@@ -84,6 +88,7 @@ const createFilterSchema = (
     return z.object({
         year: createFieldSchema("year"),
         version: createFieldSchema("version"),
+        shift: createFieldSchema("shift"),
         class: createFieldSchema("class"),
         section: createFieldSchema("section"),
         group: createFieldSchema("group"),
@@ -106,6 +111,10 @@ const filterLabels: Record<
     version: {
         label: "Version",
         placeholder: "Select Version",
+    },
+    shift: {
+        label: "Shift",
+        placeholder: "Select Shift",
     },
     class: {
         label: "Class",
@@ -144,6 +153,7 @@ const filterLabels: Record<
 export function ReusableFilter({
     fields,
     multiple = [],
+    optional = [],
     onSearch,
     isSearching = false,
 }: ReusableFilterProps) {
@@ -151,11 +161,11 @@ export function ReusableFilter({
         feeSubHeadOptions, } = useSetupOptions();
 
     const dynamicFilterSchema = React.useMemo(
-        () => createFilterSchema(fields, multiple),
-        [fields, multiple]
+        () => createFilterSchema(fields, multiple, optional),
+        [fields, multiple, optional]
     );
 
-    const { classes, sections, groups, versions } = useSetupOptions()
+    const { classes, sections, groups, versions, shifts } = useSetupOptions()
 
 
     type FilterFormValues = z.infer<typeof dynamicFilterSchema>;
@@ -163,6 +173,7 @@ export function ReusableFilter({
     const optionsMap: Record<StudentFilterField, IFilterOption[]> = {
         year: academicYears,
         version: versions,
+        shift: shifts,
         class: classes,
         section: sections,
         group: groups,
@@ -177,6 +188,7 @@ export function ReusableFilter({
         () => ({
             year: multiple.includes("year") ? [] : "",
             version: multiple.includes("version") ? [] : "",
+            shift: multiple.includes("shift") ? [] : "",
             class: multiple.includes("class") ? [] : "",
             section: multiple.includes("section") ? [] : "",
             group: multiple.includes("group") ? [] : "",

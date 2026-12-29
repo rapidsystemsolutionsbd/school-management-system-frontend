@@ -1,17 +1,11 @@
-
-
 import { baseApi } from "@/lib/api/baseApi";
 import type {
     IApiPaginationRequest,
     IApiResponse,
 } from "../api.types";
-
 import { buildPaginationQuery } from "../apiQueryBuilder";
-
 import { ICreateBulkStudentRequest, ICreateStudentResponse } from "@/app/(dashboard)/students/registration/student.types";
-import { StudentExcelFormValues } from "@/app/(dashboard)/students/excelInput/student.schema";
 import { IStudent } from "@/app/(dashboard)/students/update/student.type";
-
 
 export const studentApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
@@ -30,13 +24,14 @@ export const studentApi = baseApi.injectEndpoints({
 
         getFilterStudents: builder.query<
             IApiResponse<IStudent[]>,
-            IApiPaginationRequest | void>({
-                query: (params) => ({
-                    url: `/student/students/filter${buildPaginationQuery(params)}`,
-                    method: "GET",
-                }),
-                providesTags: ["Student"],
+            IApiPaginationRequest | void
+        >({
+            query: (params) => ({
+                url: `/student/students/filter${buildPaginationQuery(params)}`,
+                method: "GET",
             }),
+            providesTags: ["Student"],
+        }),
 
         // Get Student By ID
         getStudentById: builder.query<IStudent, string>({
@@ -112,6 +107,7 @@ export const studentApi = baseApi.injectEndpoints({
 
 export const {
     useGetAllStudentsQuery,
+    useLazyGetAllStudentsQuery,
     useLazyGetFilterStudentsQuery,
     useGetStudentByIdQuery,
     useCreateStudentMutation,

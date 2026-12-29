@@ -87,12 +87,12 @@ export function useSetupOptions() {
     );
 
     return {
-        classes,
+        academicYears,
         versions,
         shifts,
+        classes,
         sections,
         groups,
-        academicYears,
         feeHeadOptions,
         feeSubHeadOptions,
         isLoading:

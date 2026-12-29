@@ -33,7 +33,7 @@ export const handleDownloadSample = async (
     const optionalColumns = [
         // Additional Student Information
         { header: "Date of Birth", key: "dob", width: 16 },
-        { header: "Blood Group", key: "bloodGroup", width: 15 },
+        { header: "Blood Group", key: "bloodGroups", width: 15 },
         { header: "Birth Registration Number", key: "brn", width: 25 },
         { header: "Disability or Special Needs", key: "disabilityOrSpecialNeeds", width: 30 },
 
