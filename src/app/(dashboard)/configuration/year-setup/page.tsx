@@ -67,11 +67,9 @@ export default function YearSetupPage() {
     };
 
     const handleDelete = async (item: IYearSetup) => {
-        console.log("first")
         const confirmed = window.confirm(
             `Are you sure you want to delete academic year "${item.yearName}"?`
         );
-        console.log({ confirmed })
         if (!confirmed) return;
 
         try {
@@ -79,7 +77,6 @@ export default function YearSetupPage() {
 
             toast.success("Academic year deleted successfully.");
         } catch (error) {
-            console.log(error)
             getApiErrorMessage(error);
         }
     };

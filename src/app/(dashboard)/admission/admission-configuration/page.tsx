@@ -38,7 +38,6 @@ type AdmissionFormValues = z.infer<typeof admissionSchema>;
 
 export default function AdmissionConfigurationPage() {
     const { academicYears, isLoading } = useSetupOptions();
-    console.log(academicYears)
     const form = useForm<AdmissionFormValues>({
         resolver: zodResolver(admissionSchema),
         defaultValues: {
