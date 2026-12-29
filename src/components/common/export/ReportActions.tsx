@@ -30,7 +30,6 @@ export function ReportActions({
     studentColumns
 }: ReportActionsProps) {
 
-    console.log("first")
     const [isExportingPdf, setIsExportingPdf] = useState(false);
 
     const filters = Object.entries(selectedFilterId || []).map(([key, value]) => ({
@@ -47,7 +46,6 @@ export function ReportActions({
         pageSize: 20000,
     });
 
-    console.log({ studentData, error })
     const reportConfig: ReportConfig<IStudent> = {
         title: `Student Report-${selectedFilterValue.academicYear}`,
         fileName: `student-report-${selectedFilterValue.academicYear || "year"}-${selectedFilterValue.class}-${selectedFilterValue.section}`,

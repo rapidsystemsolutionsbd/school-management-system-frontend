@@ -48,7 +48,6 @@ export default function StudentSelectionForm({ mode, }: StudentSelectionFormProp
 
     const handleAddRow = () => {
         const students = form.getValues("students");
-        console.log({ students })
         const maxRoll = students.reduce(
             (max, student) =>
                 Math.max(max, Number(student.roll) || 0),
@@ -111,7 +110,6 @@ export default function StudentSelectionForm({ mode, }: StudentSelectionFormProp
 
             form.reset();
         } catch (error) {
-            console.log(error)
             getApiErrorMessage(error);
         }
     };

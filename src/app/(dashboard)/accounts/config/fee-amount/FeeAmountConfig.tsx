@@ -17,7 +17,6 @@ export default function FeeAmountConfig() {
     const [getAllFeeAmount, { data: feeSubHeadConfigsData, isFetching }] =
         useLazyGetAllFeeAmountsQuery();
 
-    console.log({ feeSubHeadConfigsData })
     const [updateFeeAmountConfig, { isLoading: isSaving },] = useUpdateFeeAmountMutation();
 
     // States

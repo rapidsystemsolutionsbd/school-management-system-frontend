@@ -111,7 +111,6 @@ export default function StudentReport() {
         sectionId: "",
         groupId: "",
     })
-    console.log({ selectedFilters })
 
 
     const filters = Object.entries(selectedFilterId).map(([key, value]) => ({
