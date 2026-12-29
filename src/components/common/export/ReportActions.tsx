@@ -12,27 +12,93 @@ import { Button } from "@/components/common/buttons";
 import { printReport } from "./reportPrint";
 import { downloadReportPdf } from "./reportPdf";
 import { downloadReportExcel } from "./reportExcel";
-import { ReportConfig } from "@/app/(dashboard)/students/reports/report.types";
+import { ReportColumn, ReportConfig } from "@/app/(dashboard)/students/reports/report.types";
+import { IFilter, ISearchItemId } from "@/app/(dashboard)/students/reports/StudentReport";
+import { useGetAllStudentsQuery } from "@/lib/api/studentApi";
+import { IStudent } from "@/app/(dashboard)/students/update/student.type";
 
 
-interface ReportActionsProps<T extends object> {
-    config: ReportConfig<T>;
+interface ReportActionsProps {
+    selectedFilterId: ISearchItemId;
+    selectedFilterValue: IFilter;
+    studentColumns: ReportColumn<IStudent>[]
 }
 
-export function ReportActions<T extends object>({
-    config,
-}: ReportActionsProps<T>) {
+export function ReportActions({
+    selectedFilterId,
+    selectedFilterValue,
+    studentColumns
+}: ReportActionsProps) {
+
+    console.log("first")
     const [isExportingPdf, setIsExportingPdf] = useState(false);
 
-    const hasData = config.data.length > 0;
+    const filters = Object.entries(selectedFilterId || []).map(([key, value]) => ({
+        key,
+        value,
+    }));
+
+    const {
+        data: studentData,
+        isFetching, error
+    } = useGetAllStudentsQuery({
+        filters,
+        page: 1,
+        pageSize: 20000,
+    });
+
+    console.log({ studentData, error })
+    const reportConfig: ReportConfig<IStudent> = {
+        title: `Student Report-${selectedFilterValue.academicYear}`,
+        fileName: `student-report-${selectedFilterValue.academicYear || "year"}-${selectedFilterValue.class}-${selectedFilterValue.section}`,
+
+        schoolName: "Central Coronation High School",
+        schoolAddress: "Duptara, Araihazar, Narayanganj",
+        logoUrl: "/logo.jpg",
+        footerText: "School Management System",
+        metadata: [
+            {
+                label: "Version",
+                value: selectedFilterValue.version as string || "-",
+            },
+            {
+                label: "Shift",
+                value: selectedFilterValue.shift as string || "-",
+            },
+            {
+                label: "Class",
+                value: selectedFilterValue.class as string || "-",
+            },
+            {
+                label: "Section",
+                value: selectedFilterValue.section as string || "-",
+            },
+            {
+                label: "Total",
+                value: studentData?.items.length || 0,
+            },
+            {
+                label: "Date",
+                value: new Date().toLocaleDateString(),
+            },
+        ],
+        columns: studentColumns,
+        data: studentData?.items || []
+    };
+
+    const hasData = (studentData?.items?.length ?? 0) > 0;
+
+
 
     const handlePdf = async () => {
-        if (!hasData || isExportingPdf) return;
+
+
+        if (isExportingPdf) return;
 
         setIsExportingPdf(true);
 
         try {
-            await downloadReportPdf(config);
+            await downloadReportPdf(reportConfig);
         } catch (error) {
             console.error("PDF export failed:", error);
             window.alert("Failed to generate PDF.");
@@ -45,8 +111,8 @@ export function ReportActions<T extends object>({
         <div className="flex flex-wrap items-center gap-2">
             <Button
                 type="reset"
-                onClick={() => printReport(config)}
-                disabled={!hasData}
+                onClick={() => printReport(reportConfig)}
+            // disabled={!hasData}
             >
                 <Printer className="mr-2 size-4" />
                 Print Result
@@ -55,7 +121,7 @@ export function ReportActions<T extends object>({
             <Button
                 type="search"
                 onClick={handlePdf}
-                disabled={!hasData || isExportingPdf}
+                disabled={isExportingPdf}
             >
                 <FileDown className="mr-2 size-4" />
                 {isExportingPdf ? "Generating PDF..." : "Download PDF"}
@@ -63,8 +129,8 @@ export function ReportActions<T extends object>({
 
             <Button
                 type="submit"
-                onClick={() => downloadReportExcel(config)}
-                disabled={!hasData}
+                onClick={() => downloadReportExcel(reportConfig)}
+            // disabled={!hasData}
             >
                 <FileSpreadsheet className="mr-2 size-4" />
                 Download Excel

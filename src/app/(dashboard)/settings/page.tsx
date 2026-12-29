@@ -4,9 +4,6 @@
 import * as React from "react";
 import {
     Building2,
-    Upload,
-    Image as ImageIcon,
-    X,
     Save,
 } from "lucide-react";
 import { FormProvider, useForm } from "react-hook-form";
@@ -16,7 +13,7 @@ import { toast } from "react-toastify";
 
 import { Button } from "@/components/common/buttons";
 import { FormField } from "@/components/form";
-import Image from "next/image";
+import ImageUpload from "@/components/common/upload/ImageUpload";
 
 const instituteSchema = z.object({
     instituteName: z.string().trim().max(150, "Maximum 150 characters allowed."),
@@ -33,7 +30,9 @@ const instituteSchema = z.object({
             z.string().url().safeParse(value).success,
         "Enter a valid website URL."
     ),
+    instituteHeadName: z.string().trim().max(150, "Maximum 150 characters allowed."),
     logo: z.instanceof(File).nullable(),
+    instituteHeadSignature: z.instanceof(File).nullable(),
 });
 
 type InstituteFormValues = z.infer<typeof instituteSchema>;
@@ -45,7 +44,9 @@ const defaultValues: InstituteFormValues = {
     email: "",
     phone: "",
     website: "",
+    instituteHeadName: "",
     logo: null,
+    instituteHeadSignature: null,
 };
 
 export default function InstituteSettingsPage() {
@@ -111,6 +112,60 @@ export default function InstituteSettingsPage() {
         }
     };
 
+    const [signaturePreview, setSignaturePreview] = React.useState<string | null>(null);
+
+    const signatureInputRef = React.useRef<HTMLInputElement>(null);
+
+    const signature = watch("instituteHeadSignature");
+
+    React.useEffect(() => {
+        if (!signature) {
+            setSignaturePreview(null);
+            return;
+        }
+
+        const preview = URL.createObjectURL(signature);
+        setSignaturePreview(preview);
+
+        return () => URL.revokeObjectURL(preview);
+    }, [signature]);
+
+    const handleSignatureChange = (
+        event: React.ChangeEvent<HTMLInputElement>
+    ) => {
+        const file = event.target.files?.[0];
+
+        if (!file) return;
+
+        if (!file.type.startsWith("image/")) {
+            toast.error("Please select a valid signature image.");
+            event.target.value = "";
+            return;
+        }
+
+        if (file.size > 2 * 1024 * 1024) {
+            toast.error("Signature image cannot exceed 2 MB.");
+            event.target.value = "";
+            return;
+        }
+
+        setValue("instituteHeadSignature", file, {
+            shouldValidate: true,
+            shouldDirty: true,
+        });
+    };
+
+    const handleRemoveSignature = () => {
+        setValue("instituteHeadSignature", null, {
+            shouldValidate: true,
+            shouldDirty: true,
+        });
+
+        if (signatureInputRef.current) {
+            signatureInputRef.current.value = "";
+        }
+    };
+
     const handleFormSubmit = async (values: InstituteFormValues) => {
         try {
             const formData = new FormData();
@@ -164,68 +219,6 @@ export default function InstituteSettingsPage() {
 
                         <div className="space-y-7 p-5 sm:p-6">
 
-                            {/* Logo Upload */}
-                            <div className="space-y-3">
-                                <div>
-                                    <h3 className="text-foreground text-sm font-semibold">
-                                        Institute Logo
-                                    </h3>
-
-                                    <p className="text-muted mt-1 text-xs">
-                                        Upload your institution logo. PNG, JPG or SVG, maximum 2 MB.
-                                    </p>
-                                </div>
-
-                                <div className="border-border bg-muted-background/20 flex flex-col gap-4 rounded-xl border border-dashed p-5 sm:flex-row sm:items-center">
-                                    <div className="bg-card border-border flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-xl border">
-                                        {logoPreview ? (
-                                            <Image
-                                                src={logoPreview}
-                                                alt="Institute logo preview"
-                                                width={96}
-                                                height={96}
-                                                unoptimized
-                                                className="size-full object-contain p-2"
-                                            />
-                                        ) : (
-                                            <ImageIcon className="text-muted size-9" />
-                                        )}
-                                    </div>
-
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        <input
-                                            ref={fileInputRef}
-                                            type="file"
-                                            accept="image/png,image/jpeg,image/jpg,image/svg+xml,image/webp"
-                                            className="hidden"
-                                            onChange={handleLogoChange}
-                                        />
-
-                                        <Button
-                                            type="submit"
-                                            size="sm"
-                                            onClick={() => fileInputRef.current?.click()}
-                                        >
-                                            <Upload className="mr-2 size-4" />
-                                            Upload Logo
-                                        </Button>
-
-                                        {logoPreview && (
-                                            <Button
-                                                type="reset"
-                                                size="sm"
-                                                onClick={handleRemoveLogo}
-                                            >
-                                                <X className="mr-2 size-4" />
-                                                Remove
-                                            </Button>
-                                        )}
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div className="border-border border-t" />
-
                             {/* Institute Details */}
                             <div className="space-y-4">
                                 <div>
@@ -253,14 +246,19 @@ export default function InstituteSettingsPage() {
                                         placeholder="Enter EIIN number"
                                     />
 
-                                    <div className="sm:col-span-2">
-                                        <FormField<InstituteFormValues>
-                                            name="location"
-                                            label="Location / Address"
-                                            autoComplete="street-address"
-                                            placeholder="Enter institute address"
-                                        />
-                                    </div>
+
+                                    <FormField<InstituteFormValues>
+                                        name="location"
+                                        label="Location / Address"
+                                        autoComplete="street-address"
+                                        placeholder="Enter institute address"
+                                    />
+                                    <FormField<InstituteFormValues>
+                                        name="instituteHeadName"
+                                        label="Institute Head Name"
+                                        placeholder="Enter institute head name"
+                                        autoComplete="name"
+                                    />
                                 </div>
                             </div>
 
@@ -303,6 +301,43 @@ export default function InstituteSettingsPage() {
                                     </div>
                                 </div>
                             </div>
+                            <div className="border-border border-t" />
+
+                            {/* Branding & Authorization */}
+                            <section className="space-y-4">
+                                <div>
+                                    <h3 className="text-foreground text-sm font-semibold">
+                                        Branding & Authorization
+                                    </h3>
+                                    <p className="text-muted mt-1 text-xs">
+                                        Manage your institute logo and authorized signature.
+                                    </p>
+                                </div>
+
+                                <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+                                    <ImageUpload
+                                        label="Institute Logo"
+                                        description="PNG, JPG or WEBP. Maximum 2 MB."
+                                        preview={logoPreview}
+                                        inputRef={fileInputRef}
+                                        onChange={handleLogoChange}
+                                        onRemove={handleRemoveLogo}
+                                        accept="image/png,image/jpeg,image/webp"
+                                        aspect="square"
+                                    />
+
+                                    <ImageUpload
+                                        label="Institute Head Signature"
+                                        description="Upload a clear scanned signature. Maximum 2 MB."
+                                        preview={signaturePreview}
+                                        inputRef={signatureInputRef}
+                                        onChange={handleSignatureChange}
+                                        onRemove={handleRemoveSignature}
+                                        accept="image/png,image/jpeg,image/webp"
+                                        aspect="landscape"
+                                    />
+                                </div>
+                            </section>
                         </div>
 
                         {/* Footer */}

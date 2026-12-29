@@ -115,6 +115,8 @@ export function DataTable<T extends object>({ data, columns, actions, loading = 
                             </tr>
                         ) : (
                             data.map((row, index) => {
+                                const serialNumber =
+                                    (pagination.page - 1) * pagination.pageSize + index + 1;
                                 const rowId = rowKey ? String(row[rowKey]) : index;
 
                                 return (
@@ -122,13 +124,24 @@ export function DataTable<T extends object>({ data, columns, actions, loading = 
                                         {/* =========================
                                                 Columns
                                             ========================= */}
-
                                         {columns.map((column) => {
                                             const value = row[column.key as keyof T];
 
                                             return (
-                                                <td key={String(column.key)} className={cn("px-4 py-3", "text-sm", "text-foreground", column.className)}>
-                                                    {column.render ? column.render(value, row, index) : String(value ?? "-")}
+                                                <td
+                                                    key={String(column.key)}
+                                                    className={cn(
+                                                        "px-4 py-3",
+                                                        "text-sm",
+                                                        "text-foreground",
+                                                        column.className
+                                                    )}
+                                                >
+                                                    {column.key === "sl"
+                                                        ? serialNumber
+                                                        : column.render
+                                                            ? column.render(value, row, index)
+                                                            : String(value ?? "-")}
                                                 </td>
                                             );
                                         })}
