@@ -6,6 +6,7 @@ import * as React from "react";
 
 import { ChevronDown, GraduationCap, X } from "lucide-react";
 
+import { useAccess } from "@/features/access/useAccess";
 import { cn } from "@/lib/utils";
 import { mainMenuItems, MenuItem, systemMenuItems } from "./menu-items";
 
@@ -16,6 +17,12 @@ interface SidebarProps {
 
 export function Sidebar({ open, onClose }: SidebarProps) {
     const pathname = usePathname();
+    const { can, isSuperAdmin } = useAccess();
+
+    const isAllowed = ({ access }: MenuItem) => !access || (access.superAdmin ? isSuperAdmin : !access.code || can(access.code));
+
+    // A group with nothing left to show is hidden.
+    const menuItems = mainMenuItems.map((item) => (item.children ? { ...item, children: item.children.filter(isAllowed) } : item)).filter((item) => isAllowed(item) && item.children?.length !== 0);
 
     /*
      * Only one dropdown can be open at a time.
@@ -119,7 +126,7 @@ export function Sidebar({ open, onClose }: SidebarProps) {
                     <p className="text-primary-foreground mb-3 px-3 text-[10px] font-semibold tracking-[0.14em] uppercase">Overview</p>
 
                     <nav className="space-y-1">
-                        {mainMenuItems.map((item) => {
+                        {menuItems.map((item) => {
                             const Icon = item.icon;
 
                             const active = isActive(item.href);

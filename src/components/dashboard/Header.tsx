@@ -9,6 +9,7 @@ import {
     ChevronDown,
     UserRound,
     LogOut,
+    KeyRound,
 } from "lucide-react";
 import { useSelector } from "react-redux";
 import { useRouter } from "next/navigation";
@@ -17,6 +18,7 @@ import { RootState } from "@/lib/redux/store";
 import { useAppDispatch } from "@/lib/redux/hooks";
 import { useLogoutMutation, authApi } from "@/lib/api/authApi";
 import { clearCredentials } from "@/lib/redux/slices/authSlice";
+import { MyPasswordModal } from "@/features/access/components/account/MyPasswordModal";
 
 interface HeaderProps {
     onMenuClick: () => void;
@@ -26,6 +28,8 @@ export function Header({ onMenuClick }: HeaderProps) {
     const user = useSelector((state: RootState) => state.auth.user);
 
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+
+    const [isPasswordOpen, setIsPasswordOpen] = useState(false);
 
     const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -180,6 +184,18 @@ export function Header({ onMenuClick }: HeaderProps) {
                                         My Profile
                                     </button>
 
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setIsDropdownOpen(false);
+                                            setIsPasswordOpen(true);
+                                        }}
+                                        className="text-foreground hover:bg-muted-background flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors"
+                                    >
+                                        <KeyRound className="text-muted size-4" />
+                                        My password
+                                    </button>
+
                                     <div className="bg-border my-2 h-px" />
 
                                     <button
@@ -198,6 +214,8 @@ export function Header({ onMenuClick }: HeaderProps) {
                     </div>
                 </div>
             </div>
+
+            {isPasswordOpen && <MyPasswordModal onClose={() => setIsPasswordOpen(false)} />}
         </header>
     );
 }
