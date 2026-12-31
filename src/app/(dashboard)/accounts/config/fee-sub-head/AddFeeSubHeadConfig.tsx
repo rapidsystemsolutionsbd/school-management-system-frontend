@@ -10,11 +10,12 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { Button } from "@/components/common/buttons";
-import { FormSelect, } from "@/components/form";
+import { FormCheckbox, FormSelect, } from "@/components/form";
 import { feeSubHeadConfigSchema, IFeeSubHeadConfigForm } from "./fee-sub-head.schema";
 import { getFeeSubHeadConfigDefaultValues } from "./fee-sub-head.constants";
 import { IFeeSubHeadConfig } from "./fee-sub-head.types";
 import { useSetupOptions } from "@/hooks/useSetupOptions";
+import GroupCheckboxDropdown from "@/components/form/GroupCheckboxDropdown";
 
 
 
@@ -136,13 +137,19 @@ export default function AddFeeSubHeadConfig({
                             />
 
                             {/* Fee Sub Head */}
-                            <FormSelect<IFeeSubHeadConfigForm>
-                                label="Fee Sub Head"
+                            <GroupCheckboxDropdown<IFeeSubHeadConfigForm>
+                                title="Fee Sub Head"
                                 name="feeSubHead"
                                 placeholder="Select Fee Sub Heads"
-                                required
-                                options={feeSubHeadOptions}
+                                activeOptions={feeSubHeadOptions}
                             />
+                            {/* 
+                                   <GroupCheckboxDropdown<IFeeSubHeadRemoveForm>
+                                                    name="feeSubHead"
+                                                    title="Fee Sub Head"
+                                                    activeOptions={feeSubHeadOptions}
+                                                    placeholder="Select Fee Sub Heads"
+                                                /> */}
 
                         </div>
 

@@ -1,4 +1,3 @@
-
 import { z } from "zod";
 
 export const feeSubHeadConfigSchema = z.object({
@@ -8,9 +7,12 @@ export const feeSubHeadConfigSchema = z.object({
         .min(1, "Fee Head is required."),
 
     feeSubHead: z
-        .string()
-        .trim()
-        .min(1, "Fee Sub Head is required."),
+        .array(
+            z.string()
+                .trim()
+                .min(1, "Fee Sub Head cannot be empty.")
+        )
+        .min(1, "At least one Fee Sub Head is required."),
 });
 
 export type IFeeSubHeadConfigForm = z.infer<

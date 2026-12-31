@@ -121,6 +121,7 @@ export default function FeeSubHeadConfig() {
                     "Fee sub head configuration updated successfully."
                 );
             } else {
+                console.log(payload)
                 await createFeeSubHeadConfig(payload).unwrap();
 
                 toast.success(

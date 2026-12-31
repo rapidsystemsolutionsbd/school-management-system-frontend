@@ -6,14 +6,13 @@ import { toast } from "react-toastify";
 import { CalendarDays, ReceiptText, } from "lucide-react";
 import { IStudentFilter, ReusableFilter, } from "@/components/common/filter/ReusableFilter";
 import { getApiErrorMessage } from "@/lib/ApiErrorHandle";
-import { useCreateFeeAmountsMutation, useUpdateFeeAmountMutation } from "@/lib/api/feeAmountApi";
+import { useCreateFeeAmountsMutation, useLazyGetAllFeeAmountsQuery, useUpdateFeeAmountMutation } from "@/lib/api/feeAmountApi";
 import { IFeeAmountConfig, IFilterFeeAmount } from "./fee-sub-head.types";
 
 
 
 export default function FeeAmountConfig() {
     const [selectedFilter, setSelectedFilter] = useState<IStudentFilter | null>(null);
-    const [createFAmount] = useCreateFeeAmountsMutation()
 
     const [updateFeeAmountConfig, { isLoading: isSaving },] = useUpdateFeeAmountMutation();
 
@@ -24,24 +23,34 @@ export default function FeeAmountConfig() {
     const [hasSearched, setHasSearched] = useState(false);
 
 
+    const [getFeeAmount, { isFetching }] = useLazyGetAllFeeAmountsQuery();
 
     const handleSearch = async (values: IStudentFilter) => {
         try {
-            const filters: IFilterFeeAmount = {
-                classId: values.class as string,
-                yearId: values.year as string,
-                versionId: values.version as string,
-                groupId: values.group as string,
-            };
+            const filters = Object.entries({
+                classId: values.class,
+                yearId: values.year,
+                versionId: values.version,
+                groupId: values.group,
+            })
+                .filter(([, value]) => value !== undefined && value !== "")
+                .map(([key, value]) => ({
+                    key,
+                    value: String(value),
+                }));
 
-            const response = await createFAmount(filters).unwrap();
-
+            const response = await getFeeAmount({
+                page: 1,
+                pageSize: 100,
+                filters,
+            }).unwrap();
+            setFeeSubHeadConfigs(response.items)
             console.log("Generated fee amounts:", response);
 
             setSelectedFilter(values);
             setHasSearched(true);
         } catch (error) {
-            console.error("Failed to generate fee amounts:", error);
+            console.error("Failed to fetch fee amounts:", error);
             setHasSearched(false);
         }
     };
