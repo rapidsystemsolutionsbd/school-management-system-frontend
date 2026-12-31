@@ -32,7 +32,7 @@ export default function LoginPage() {
         try {
             const response = await login(values).unwrap();
             console.log({ response })
-            dispatch(setCredentials(response.data.user));
+            dispatch(setCredentials(response.items.user));
             router.replace("/");
         } catch (error) {
             console.error("Login failed:", error);
