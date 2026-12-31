@@ -6,16 +6,14 @@ import { toast } from "react-toastify";
 import { CalendarDays, ReceiptText, } from "lucide-react";
 import { IStudentFilter, ReusableFilter, } from "@/components/common/filter/ReusableFilter";
 import { getApiErrorMessage } from "@/lib/ApiErrorHandle";
-import { useLazyGetAllFeeAmountsQuery, useUpdateFeeAmountMutation } from "@/lib/api/feeAmountApi";
-import { IFeeAmountConfig } from "./fee-sub-head.types";
+import { useCreateFeeAmountsMutation, useUpdateFeeAmountMutation } from "@/lib/api/feeAmountApi";
+import { IFeeAmountConfig, IFilterFeeAmount } from "./fee-sub-head.types";
 
 
 
 export default function FeeAmountConfig() {
     const [selectedFilter, setSelectedFilter] = useState<IStudentFilter | null>(null);
-
-    const [getAllFeeAmount, { data: feeSubHeadConfigsData, isFetching }] =
-        useLazyGetAllFeeAmountsQuery();
+    const [createFAmount] = useCreateFeeAmountsMutation()
 
     const [updateFeeAmountConfig, { isLoading: isSaving },] = useUpdateFeeAmountMutation();
 
@@ -29,21 +27,21 @@ export default function FeeAmountConfig() {
 
     const handleSearch = async (values: IStudentFilter) => {
         try {
-            const filters = Object.entries(values).map(([key, value]) => ({
-                key,
-                value,
-            }));
+            const filters: IFilterFeeAmount = {
+                classId: values.class as string,
+                yearId: values.year as string,
+                versionId: values.version as string,
+                groupId: values.group as string,
+            };
 
-            await getAllFeeAmount({
-                filters,
-                page: 1,
-                pageSize: 20,
-            }).unwrap();
+            const response = await createFAmount(filters).unwrap();
+
+            console.log("Generated fee amounts:", response);
 
             setSelectedFilter(values);
             setHasSearched(true);
         } catch (error) {
-            console.error("Failed to load fee amounts:", error);
+            console.error("Failed to generate fee amounts:", error);
             setHasSearched(false);
         }
     };
@@ -159,7 +157,7 @@ export default function FeeAmountConfig() {
             <ReusableFilter
                 fields={["year", "version", "class", "group"]}
                 onSearch={handleSearch}
-                isSearching={isFetching}
+            // isSearching={isFetching}
             />
 
             {/* Configuration Table */}

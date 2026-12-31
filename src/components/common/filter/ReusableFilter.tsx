@@ -2,7 +2,7 @@
 "use client";
 
 import * as React from "react";
-import { FormProvider, useForm } from "react-hook-form";
+import { FormProvider, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Search } from "lucide-react";
@@ -157,32 +157,17 @@ export function ReusableFilter({
     onSearch,
     isSearching = false,
 }: ReusableFilterProps) {
-    const { academicYears, feeHeadOptions,
-        feeSubHeadOptions, } = useSetupOptions();
 
     const dynamicFilterSchema = React.useMemo(
         () => createFilterSchema(fields, multiple, optional),
         [fields, multiple, optional]
     );
 
-    const { classes, sections, groups, versions, shifts } = useSetupOptions()
-
+    const { academicYears, feeHeadOptions, feeSubHeadOptions, classes, sections, groups, versions, shifts, sectionConfig, groupConfig } = useSetupOptions()
 
     type FilterFormValues = z.infer<typeof dynamicFilterSchema>;
 
-    const optionsMap: Record<StudentFilterField, IFilterOption[]> = {
-        year: academicYears,
-        version: versions,
-        shift: shifts,
-        class: classes,
-        section: sections,
-        group: groups,
-        status: statusOptions,
-        months: monthsOptions,
-        feeHead: feeHeadOptions,
-        feeSubHead: feeSubHeadOptions,
-        students: studentOptions,
-    };
+
 
     const defaultValues = React.useMemo<FilterFormValues>(
         () => ({
@@ -207,6 +192,41 @@ export function ReusableFilter({
         mode: "onSubmit",
     });
 
+    const selectedClass = useWatch({
+        control: form.control,
+        name: "class",
+    });
+
+    const classId = typeof selectedClass === "string" ? selectedClass : "";
+
+    // Sections belonging to selected class
+    const sectionOptions: IFilterOption[] = sectionConfig
+        .filter((item) => item.class === classId)
+        .map(({ id, name }) => ({
+            id,
+            name,
+        }));
+
+    // Groups belonging to selected class
+    const groupOptions: IFilterOption[] = groupConfig
+        .filter((item) => item.class === classId)
+        .map(({ id, name }) => ({
+            id,
+            name,
+        }));
+    const optionsMap: Record<StudentFilterField, IFilterOption[]> = {
+        year: academicYears,
+        version: versions,
+        shift: shifts,
+        class: classes,
+        section: sectionOptions,
+        group: groupOptions,
+        status: statusOptions,
+        months: monthsOptions,
+        feeHead: feeHeadOptions,
+        feeSubHead: feeSubHeadOptions,
+        students: studentOptions,
+    };
     const handleSearch = async () => {
         const isValid = await form.trigger(fields);
 

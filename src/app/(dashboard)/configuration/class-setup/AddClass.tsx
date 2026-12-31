@@ -120,18 +120,19 @@ export default function AddClass({
                         className="flex min-h-0 flex-1 flex-col"
                     >
                         <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-5 sm:p-6">
-                            <FormField<IClassSetupForm>
-                                name="className"
-                                label="Class Name"
-                                required
-                                autoComplete="off"
-                            />
 
                             <FormField<IClassSetupForm>
                                 name="sl"
                                 label="Serial Number"
                                 type="number"
                                 required
+                            />
+
+                            <FormField<IClassSetupForm>
+                                name="className"
+                                label="Class Name"
+                                required
+                                autoComplete="off"
                             />
 
                             <FormCheckbox<IClassSetupForm>

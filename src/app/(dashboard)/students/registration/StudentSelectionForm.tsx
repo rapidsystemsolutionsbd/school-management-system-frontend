@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useFieldArray, useForm, type Resolver, } from "react-hook-form";
+import { useFieldArray, useForm, useWatch, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus, Trash2, } from "lucide-react";
 import { Button } from "@/components/common/buttons";
@@ -21,7 +21,6 @@ export default function StudentSelectionForm({ mode, }: StudentSelectionFormProp
     const [createStudent, { isLoading: isCreating }] =
         useCreateBulkStudentMutation();
 
-    const { academicYears, groups, sections, versions, shifts, classes } = useSetupOptions()
     const isAutoMode = mode === "auto";
 
     const schema = isAutoMode
@@ -33,6 +32,22 @@ export default function StudentSelectionForm({ mode, }: StudentSelectionFormProp
         defaultValues: getStudentDefaultValues(),
         mode: "onBlur",
     });
+
+    const { academicYears, versions, shifts, classes, groupConfig, sectionConfig, } = useSetupOptions()
+
+    const selectedClass = useWatch({
+        control: form.control,
+        name: "class",
+    });
+
+
+    const sectionOptions = sectionConfig.filter(
+        (section) => section.class === selectedClass
+    );
+
+    const groupOptions = groupConfig.filter(
+        (group) => group.class === selectedClass
+    );
 
     const {
         fields,
@@ -150,14 +165,14 @@ export default function StudentSelectionForm({ mode, }: StudentSelectionFormProp
                         <FormSelect<ICreateBulkStudentRequest>
                             name="section"
                             label="Section"
-                            options={sections}
+                            options={sectionOptions}
                             required
                         />
 
                         <FormSelect<ICreateBulkStudentRequest>
                             name="group"
                             label="Group"
-                            options={groups}
+                            options={groupOptions}
                             required
                         />
                     </div>

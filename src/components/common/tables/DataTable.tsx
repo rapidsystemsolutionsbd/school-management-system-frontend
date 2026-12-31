@@ -120,7 +120,7 @@ export function DataTable<T extends object>({ data, columns, actions, loading = 
                                 const rowId = rowKey ? String(row[rowKey]) : index;
 
                                 return (
-                                    <tr key={rowId} className="border-border hover:bg-muted-background/50 border-b transition-colors last:border-b-0">
+                                    <tr key={index} className="border-border hover:bg-muted-background/50 border-b transition-colors last:border-b-0">
                                         {/* =========================
                                                 Columns
                                             ========================= */}

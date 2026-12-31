@@ -11,6 +11,14 @@ export interface IUser {
     fullName: string;
     email: string;
     role: UserRole;
+    instituteName: string;
+    isSuperAdmin: boolean;
+    location: string;
+    logo: string;
+    name: string;
+    plan: string;
+    subdomain: string;
+    tenantId: string
 }
 
 export interface ILoginRequest {
@@ -21,7 +29,10 @@ export interface ILoginRequest {
 
 export interface IAuthResponse {
     accessToken?: string;
-    user: IUser;
+    message: string;
+    data: {
+        user: IUser;
+    }
 }
 
 export interface IAuthState {

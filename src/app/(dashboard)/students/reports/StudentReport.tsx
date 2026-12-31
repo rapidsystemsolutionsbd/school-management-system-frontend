@@ -44,9 +44,9 @@ const studentColumns: ReportColumn<IStudent>[] = [
         key: "sl",
         header: "Sl",
         width: 8,
-        format: () => {
-            return "";
-        },
+        // format: () => {
+        //     return "";
+        // },
     },
     { key: "studentId", header: "Student ID", width: 18 },
     { key: "name", header: "Student Name", width: 25 },
@@ -69,6 +69,18 @@ const studentColumns: ReportColumn<IStudent>[] = [
     {
         key: "religion",
         header: "Religion",
+        width: 14,
+        format: (value) => capitalize(value),
+    },
+    {
+        key: "bloodGroup",
+        header: "Blood Group",
+        width: 14,
+        format: (value) => capitalize(value),
+    },
+    {
+        key: "dateOfBirth",
+        header: "DOB",
         width: 14,
         format: (value) => capitalize(value),
     },
@@ -131,6 +143,8 @@ export default function StudentReport() {
             skip: !hasSearched,
         }
     );
+
+    console.log({ studentData })
     const form = useForm<ICreateBulkStudentRequest>({
         resolver: zodResolver(studentSchema) as Resolver<ICreateBulkStudentRequest>,
         defaultValues: getStudentDefaultValues(),

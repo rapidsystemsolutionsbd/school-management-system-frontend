@@ -9,6 +9,8 @@ import { useGetAllGroupsQuery } from "@/lib/api/groupApi";
 import { useGetAllAcademicYearsQuery } from "@/lib/api/academicYearApi";
 import { useGetAllFeeHeadsQuery } from "@/lib/api/feeHeadApi";
 import { useGetAllFeeSubHeadsQuery } from "@/lib/api/feeSubHeadApi";
+import { useGetAllClassConfigurationsQuery } from "@/lib/api/classConfigurationApi";
+import { useGetAllGroupConfigurationsQuery } from "@/lib/api/groupConfigApi";
 
 export function useSetupOptions() {
     const { data: classData, isLoading: isClassesLoading } =
@@ -30,6 +32,29 @@ export function useSetupOptions() {
 
     const { data: feeHeadData, isLoading: feeHeadLoading } = useGetAllFeeHeadsQuery()
     const { data: feeSubHeadData, isLoading: feeSubHeadLoading } = useGetAllFeeSubHeadsQuery()
+
+    const { data: sectionConfigData } = useGetAllClassConfigurationsQuery();
+
+    const { data: groupConfigData } = useGetAllGroupConfigurationsQuery();
+
+    const sectionConfig = (sectionConfigData?.items ?? []).map((item) => ({
+        id: item.sectionId,
+        name: item.sectionName,
+        class: item.classId,
+    }));
+
+
+    // sections
+    const groupConfig = (groupConfigData?.items ?? []).flatMap((item) =>
+        (item.groups ?? []).map((group) => (
+            {
+                id: group.id,
+                name: group.groupName,
+                class: item.classId,
+            }
+        ))
+    )
+
 
 
     const classes: ISetupOption[] = (classData?.items ?? []).map(
@@ -93,6 +118,8 @@ export function useSetupOptions() {
         classes,
         sections,
         groups,
+        groupConfig,
+        sectionConfig,
         feeHeadOptions,
         feeSubHeadOptions,
         isLoading:
