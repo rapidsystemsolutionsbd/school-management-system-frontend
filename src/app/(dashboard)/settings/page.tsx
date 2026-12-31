@@ -67,7 +67,7 @@ export default function InstituteSettingsPage() {
     const subdomain = "0d8d0102-b49e-4ff5-956e-7f6225510b2e"
     const { data: tenantData } = useGetTenantByIdQuery(subdomain)
 
-    const tenant = tenantData?.data as ITenant;
+    const tenant = tenantData?.items as ITenant;
 
     const { handleSubmit, setValue, watch, formState: { isSubmitting }, reset } = form;
 
