@@ -38,7 +38,7 @@ export function AuthProvider({
     } = useGetMeQuery();
     useEffect(() => {
         if (isSuccess && data) {
-            dispatch(setCredentials(data.data.user));
+            dispatch(setCredentials(data.items.user));
 
             if (isLoginPage) {
                 router.replace("/");

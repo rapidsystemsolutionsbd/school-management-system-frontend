@@ -30,7 +30,7 @@ export interface ILoginRequest {
 export interface IAuthResponse {
     accessToken?: string;
     message: string;
-    data: {
+    items: {
         user: IUser;
     }
 }
