@@ -18,9 +18,11 @@ export interface FormSelectProps<T extends FieldValues> extends Omit<React.Selec
     required?: boolean;
     helperText?: string;
     placeholder?: string;
+    /** Pick the only option by itself. Turn off for filters. */
+    autoSelectSingle?: boolean;
 }
 
-export function FormSelect<T extends FieldValues>({ name, label, options, required = false, helperText, placeholder = "Select an option", className, ...props }: FormSelectProps<T>) {
+export function FormSelect<T extends FieldValues>({ name, label, options, required = false, helperText, placeholder = "Select an option", autoSelectSingle = true, className, ...props }: FormSelectProps<T>) {
     const {
         register,
         setValue,
@@ -32,13 +34,13 @@ export function FormSelect<T extends FieldValues>({ name, label, options, requir
 
 
     React.useEffect(() => {
-        if (options.length === 1 && !currentValue) {
+        if (autoSelectSingle && options.length === 1 && !currentValue) {
             setValue(name, options[0].id as never, {
                 shouldValidate: true,
                 shouldDirty: false,
             });
         }
-    }, [options, name, currentValue, setValue]);
+    }, [autoSelectSingle, options, name, currentValue, setValue]);
 
     const error = errors[name];
     const errorMessage = error?.message?.toString();

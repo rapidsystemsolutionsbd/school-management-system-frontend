@@ -54,19 +54,23 @@ export interface DataTableProps<T extends object> {
     rowKey?: keyof T;
     className?: string;
     pagination: TablePaginationConfig;
+    /** Own buttons for the Actions column, instead of `actions`. */
+    rowActions?: (row: T) => React.ReactNode;
+    /** When given, rows are shown as these cards on small screens. */
+    mobileCard?: (row: T) => React.ReactNode;
 }
 
 /* =========================
    DataTable
 ========================= */
 
-export function DataTable<T extends object>({ data, columns, actions, loading = false, emptyMessage = "No data found.", rowKey, className, pagination }: DataTableProps<T>) {
+export function DataTable<T extends object>({ data, columns, actions, loading = false, emptyMessage = "No data found.", rowKey, className, pagination, rowActions, mobileCard }: DataTableProps<T>) {
 
     /* =========================
        Actions
     ========================= */
 
-    const hasActions = !!actions && (!!actions.view || !!actions.edit || !!actions.delete || !!actions.print);
+    const hasActions = !!rowActions || (!!actions && (!!actions.view || !!actions.edit || !!actions.delete || !!actions.print));
 
 
     return (
@@ -75,7 +79,17 @@ export function DataTable<T extends object>({ data, columns, actions, loading = 
                 Table Wrapper
             ========================= */}
 
-            <div className="w-full overflow-x-auto">
+            {mobileCard && !loading && data.length > 0 && (
+                <ul className="divide-border divide-y md:hidden">
+                    {data.map((row, index) => (
+                        <li key={rowKey ? String(row[rowKey]) : index} className="p-4">
+                            {mobileCard(row)}
+                        </li>
+                    ))}
+                </ul>
+            )}
+
+            <div className={cn("w-full overflow-x-auto", mobileCard && !loading && data.length > 0 && "hidden md:block")}>
                 <table className="w-full min-w-max border-collapse">
                     {/* =========================
                         Header
@@ -153,6 +167,8 @@ export function DataTable<T extends object>({ data, columns, actions, loading = 
                                         {hasActions && (
                                             <td className="px-4 py-3">
                                                 <div className="flex items-center justify-end gap-1">
+                                                    {rowActions?.(row)}
+
                                                     {/* View */}
 
                                                     {actions?.view && (

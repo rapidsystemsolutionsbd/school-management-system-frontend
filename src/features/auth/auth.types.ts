@@ -10,7 +10,7 @@ export interface IUser {
     id: string;
     fullName: string;
     email: string;
-    role: UserRole;
+    role?: UserRole;
     instituteName: string;
     isSuperAdmin: boolean;
     location: string;
@@ -28,7 +28,6 @@ export interface ILoginRequest {
 }
 
 export interface IAuthResponse {
-    accessToken?: string;
     message: string;
     items: {
         user: IUser;
