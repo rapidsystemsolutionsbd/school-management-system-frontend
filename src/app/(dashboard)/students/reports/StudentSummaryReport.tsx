@@ -24,8 +24,8 @@ import {
     demoStudents,
     type IStudentSummary,
 } from "./student-summary.data";
-import { IStudentForm } from "../excelInput/student.types";
 import { defaultPagination } from "../../configuration/year-setup/year-setup.constants";
+import { ICreateBulkStudentRequest } from "../registration/student.types";
 
 type SummaryField =
     | "className"
@@ -220,8 +220,8 @@ export default function StudentSummaryReport({
     const [hasSearched, setHasSearched] = useState(false);
     const [isSearching, setIsSearching] = useState(false);
 
-    const form = useForm<IStudentForm>({
-        resolver: zodResolver(studentSchema) as Resolver<IStudentForm>,
+    const form = useForm<ICreateBulkStudentRequest>({
+        resolver: zodResolver(studentSchema) as Resolver<ICreateBulkStudentRequest>,
         defaultValues: getStudentDefaultValues(),
         mode: "onBlur",
     });
@@ -260,6 +260,7 @@ export default function StudentSummaryReport({
         () => getSummaryRows(students, selectedFields),
         [students, selectedFields],
     );
+    console.log({ summaryRows })
     const [page, setPage] = useState(defaultPagination.page);
     const [pageSize, setPageSize] = useState(defaultPagination.pageSize);
 
@@ -450,7 +451,7 @@ export default function StudentSummaryReport({
                                     </p>
                                 </div>
 
-                                <ReportActions config={reportConfig} />
+                                {/* <ReportActions config={reportConfig} /> */}
                             </div>
 
                             <DataTable

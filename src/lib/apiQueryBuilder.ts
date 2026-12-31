@@ -19,15 +19,30 @@ export function buildQueryString(
     });
 
     const queryString = searchParams.toString();
-
     return queryString ? `?${queryString}` : "";
 }
 
 export function buildPaginationQuery(
-    params: IApiPaginationRequest | void
+    params?: IApiPaginationRequest | void
 ): string {
-    return buildQueryString({
-        Page: params?.page,
-        PageSize: params?.pageSize,
+    if (!params) return "";
+
+    const searchParams = new URLSearchParams();
+
+    if (params.page !== undefined) {
+        searchParams.append("Page", String(params.page));
+    }
+
+    if (params.pageSize !== undefined) {
+        searchParams.append("PageSize", String(params.pageSize));
+    }
+
+    params.filters?.forEach(({ key, value }) => {
+        if (value !== undefined && value !== null && value !== "") {
+            searchParams.append(key, String(value));
+        }
     });
+
+    const queryString = searchParams.toString();
+    return queryString ? `?${queryString}` : "";
 }

@@ -114,12 +114,6 @@ export default function AddShift({
                         className="flex min-h-0 flex-1 flex-col"
                     >
                         <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-5 sm:p-6">
-                            <FormField<IShiftSetupForm>
-                                name="shiftName"
-                                label="Shift Name"
-                                required
-                                autoComplete="off"
-                            />
 
                             <FormField<IShiftSetupForm>
                                 name="sl"
@@ -128,6 +122,12 @@ export default function AddShift({
                                 required
                             />
 
+                            <FormField<IShiftSetupForm>
+                                name="shiftName"
+                                label="Shift Name"
+                                required
+                                autoComplete="off"
+                            />
                             <FormCheckbox<IShiftSetupForm>
                                 name="isActive"
                                 label="Active Shift"

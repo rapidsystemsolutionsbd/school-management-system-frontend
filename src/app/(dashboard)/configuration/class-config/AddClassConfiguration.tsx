@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Layers3, X } from "lucide-react";
-import { FormProvider, useForm } from "react-hook-form";
+import { FormProvider, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { Button } from "@/components/common/buttons";
@@ -52,6 +52,15 @@ export default function AddClassConfiguration({
         shifts,
         sections
     } = useSetupOptions();
+
+    // const selectedClass = useWatch({
+    //     control: form.control,
+    //     name: "classId",
+    // });
+
+    // const sectionOptions = sectionConfig.filter(
+    //     (section) => section.class === selectedClass
+    // );
 
     const { handleSubmit, reset } = form;
     const isEdit = Boolean(classItem);

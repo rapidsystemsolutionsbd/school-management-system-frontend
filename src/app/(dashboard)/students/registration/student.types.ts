@@ -20,6 +20,7 @@ export interface ICreateBulkStudentRequest {
     section: string;
     group: string;
     sendSms: boolean;
+    autoId: boolean;
     students: IStudentPayload[];
 }
 

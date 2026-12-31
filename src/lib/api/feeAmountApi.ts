@@ -4,13 +4,28 @@
 import { baseApi } from "@/lib/api/baseApi";
 import { IApiPaginationRequest, IApiResponse } from "../api.types";
 import { buildPaginationQuery } from "../apiQueryBuilder";
-import { IFeeSubHeadConfigResponse } from "@/app/(dashboard)/accounts/config/fee-amount/fee-sub-head.types";
+import { IFeeAmountConfig, IFilterFeeAmount } from "@/app/(dashboard)/accounts/config/fee-amount/fee-sub-head.types";
+import { IFeeHeadSetup } from "@/app/(dashboard)/accounts/setup/fee-head-setup/fee-head-setup.types";
 
 // API payload
-type IFeeAmountPayload = IFeeSubHeadConfigResponse;
+type IFeeAmountPayload = IFeeAmountConfig;
 
 export const feeAmountApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
+
+        // Create Fee Head
+        createFeeAmounts: builder.mutation<
+            IFeeHeadSetup,
+            IFilterFeeAmount
+        >({
+            query: (body) => ({
+                url: "/finance/fee-amounts/generate-missing",
+                method: "POST",
+                body,
+            }),
+            invalidatesTags: ["FeeAmount"],
+        }),
+
 
         // Get All Fee Amounts
         getAllFeeAmounts: builder.query<
@@ -22,19 +37,6 @@ export const feeAmountApi = baseApi.injectEndpoints({
                 method: "GET",
             }),
             providesTags: ["FeeAmount"],
-        }),
-
-        // Create Fee Amount
-        createFeeAmount: builder.mutation<
-            IFeeAmountPayload,
-            IFeeAmountPayload
-        >({
-            query: (body) => ({
-                url: "/finance/fee-amounts",
-                method: "POST",
-                body,
-            }),
-            invalidatesTags: ["FeeAmount"],
         }),
 
         // Update Fee Amount
@@ -50,24 +52,13 @@ export const feeAmountApi = baseApi.injectEndpoints({
             invalidatesTags: ["FeeAmount"],
         }),
 
-        // Delete Fee Amount
-        deleteFeeAmount: builder.mutation<
-            void,
-            string
-        >({
-            query: (id) => ({
-                url: `/finance/fee-amounts/${id}`,
-                method: "DELETE",
-            }),
-            invalidatesTags: ["FeeAmount"],
-        }),
 
     }),
 });
 
 export const {
+    useCreateFeeAmountsMutation,
     useGetAllFeeAmountsQuery,
-    useCreateFeeAmountMutation,
+    useLazyGetAllFeeAmountsQuery,
     useUpdateFeeAmountMutation,
-    useDeleteFeeAmountMutation,
 } = feeAmountApi;

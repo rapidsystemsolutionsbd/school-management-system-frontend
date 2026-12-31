@@ -26,7 +26,6 @@ import AddFeeSubHeadConfig from "./AddFeeSubHeadConfig";
 
 import type { IFeeSubHeadConfigForm } from "./fee-sub-head.schema";
 import type { IFeeSubHeadConfig } from "./fee-sub-head.types";
-import { IFeeSubHeadSetup } from "../../setup/fee-sub-head-setup/fee-sub-head-setup.types";
 
 export default function FeeSubHeadConfig() {
     // Pagination & Query
@@ -38,7 +37,6 @@ export default function FeeSubHeadConfig() {
             page,
             pageSize,
         });
-    console.log({ feeSubHeadConfigsData })
     const pagination = {
         ...(feeSubHeadConfigsData?.pagination || defaultPagination),
         page,
@@ -156,25 +154,18 @@ export default function FeeSubHeadConfig() {
             ),
         },
         {
-            key: "feeSubHeads",
+            key: "feeSubHeadName",
             header: "Fee Sub Head Name",
             className: "min-w-[220px]",
-            render: (value) => {
-                const subHeads = value as IFeeSubHeadSetup[];
+            render: (value) => (
+                <div className="flex flex-wrap gap-2">
+                    <span className="rounded-md bg-primary/10 px-3 py-1 text-sm font-medium text-primary"                    >
+                        {String(value)}
+                    </span>
 
-                return (
-                    <div className="flex flex-wrap gap-2">
-                        {subHeads?.map((item) => (
-                            <span
-                                key={item.id}
-                                className="rounded-md bg-primary/10 px-3 py-1 text-sm font-medium text-primary"
-                            >
-                                {item.feeSubHeadName}
-                            </span>
-                        ))}
-                    </div>
-                );
-            },
+                </div>
+
+            ),
         },
     ];
 

@@ -1,16 +1,11 @@
-
-
 import { baseApi } from "@/lib/api/baseApi";
 import type {
     IApiPaginationRequest,
     IApiResponse,
 } from "../api.types";
-
 import { buildPaginationQuery } from "../apiQueryBuilder";
-
-import { IStudent, IStudentForm } from "@/app/(dashboard)/students/excelInput/student.types";
 import { ICreateBulkStudentRequest, ICreateStudentResponse } from "@/app/(dashboard)/students/registration/student.types";
-
+import { IStudent } from "@/app/(dashboard)/students/update/student.type";
 
 export const studentApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
@@ -27,15 +22,25 @@ export const studentApi = baseApi.injectEndpoints({
             providesTags: ["Student"],
         }),
 
-        getFilterStudents: builder.query<
+        getStudentsReport: builder.query<
             IApiResponse<IStudent[]>,
-            IApiPaginationRequest | void>({
-                query: (params) => ({
-                    url: `/student/students/filter${buildPaginationQuery(params)}`,
-                    method: "GET",
-                }),
-                providesTags: ["Student"],
+            IApiPaginationRequest | void
+        >({
+            query: (params) => ({
+                url: `/student/students/report${buildPaginationQuery(params)}`,
+                method: "GET",
             }),
+            providesTags: ["Student"],
+        }),
+
+        // Get Student By ID
+        getStudentById: builder.query<IStudent, string>({
+            query: (id) => ({
+                url: `/student/students/${id}`,
+                method: "GET",
+            }),
+            providesTags: ["Student"],
+        }),
 
         // Create Student
         createStudent: builder.mutation<
@@ -63,19 +68,22 @@ export const studentApi = baseApi.injectEndpoints({
             invalidatesTags: ["Student"],
         }),
 
-        // Get Student By ID
-        getStudentById: builder.query<IStudent, string>({
-            query: (id) => ({
-                url: `/student/students/${id}`,
-                method: "GET",
+        createStudentByExcel: builder.mutation<
+            IApiResponse<ICreateStudentResponse>,
+            FormData
+        >({
+            query: (body) => ({
+                url: "/student/students/bulk/excel",
+                method: "POST",
+                body,
             }),
-            providesTags: ["Student"],
+            invalidatesTags: ["Student"],
         }),
 
         // Update Student
         updateStudent: builder.mutation<
             IStudent,
-            { id: string; body: IStudentForm }
+            { id: string; body: IStudent }
         >({
             query: ({ id, body }) => ({
                 url: `/student/students/${id}`,
@@ -99,10 +107,11 @@ export const studentApi = baseApi.injectEndpoints({
 
 export const {
     useGetAllStudentsQuery,
-    useLazyGetFilterStudentsQuery,
+    useGetStudentsReportQuery,
+    useGetStudentByIdQuery,
     useCreateStudentMutation,
     useCreateBulkStudentMutation,
-    useGetStudentByIdQuery,
+    useCreateStudentByExcelMutation,
     useUpdateStudentMutation,
     useDeleteStudentMutation,
 } = studentApi;

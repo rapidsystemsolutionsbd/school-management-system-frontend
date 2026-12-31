@@ -6,28 +6,22 @@ import {
     ReusableTabs,
     type TabItem,
 } from "@/components/common/tabs/ReusableTabs";
-import ClassWiseStudent from "./ClassWiseStudent";
-import SectionWiseStudent from "./SectionWiseStudent";
 import StudentSummaryReport from "./StudentSummaryReport";
+import StudentReport from "./StudentReport";
 
 
 
-type ReportTab = "class" | "section" | "group" | "summary";
+type ReportTab = "all" | "summary";
 
 const updateTabs: TabItem<ReportTab>[] = [
     {
-        value: "class",
-        label: "CLass Wise Sudent",
-        content: <ClassWiseStudent />,
-    },
-    {
-        value: "section",
-        label: "Section Wise Sudent",
-        content: <SectionWiseStudent />,
+        value: "all",
+        label: "All Student",
+        content: <StudentReport />,
     },
     {
         value: "summary",
-        label: " Sudent Summary",
+        label: " Student Summary",
         content: <StudentSummaryReport />,
     },
 

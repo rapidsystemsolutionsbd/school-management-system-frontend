@@ -31,7 +31,8 @@ export default function LoginPage() {
     const onSubmit = async (values: ILoginRequest) => {
         try {
             const response = await login(values).unwrap();
-            dispatch(setCredentials(response.user));
+            console.log({ response })
+            dispatch(setCredentials(response.data.user));
             router.replace("/");
         } catch (error) {
             console.error("Login failed:", error);

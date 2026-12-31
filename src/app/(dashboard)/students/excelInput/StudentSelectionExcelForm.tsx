@@ -2,11 +2,6 @@
 "use client";
 
 import { useRef, useState } from "react";
-import {
-    useForm,
-    type Resolver,
-} from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { FileSpreadsheet, Upload } from "lucide-react";
 
 import { Button } from "@/components/common/buttons";
@@ -15,60 +10,65 @@ import {
     FormSelect,
 } from "@/components/form";
 
-import {
-    autoStudentSchema,
-    customStudentSchema,
-} from "./student.schema";
 
-import {
-    handleDownloadSample,
-} from "./excel";
+import { handleDownloadSample, } from "./excel";
 import { useSetupOptions } from "@/hooks/useSetupOptions";
-
 import { toast } from "react-toastify";
 import { getApiErrorMessage } from "@/lib/ApiErrorHandle";
 import { StudentIdMode } from "../registration/student.types";
-import { IAutoStudentFormValues } from "../registration/student.schema";
+import { StudentExcelFormValues, studentExcelSchema } from "./student.schema";
+import { useForm, useWatch, type Resolver, } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { getStudentDefaultValues } from "../registration/student.constants";
+import { ICreateExcelStudentRequest } from "./student.type";
+import { useCreateStudentByExcelMutation } from "@/lib/api/studentApi";
 
-interface StudentSelectionFormProps {
+interface StudentSelectionExcelFormProps {
     mode: StudentIdMode;
 }
 
-export default function StudentSelectionForm({
+export default function StudentSelectionExcelForm({
     mode,
-}: StudentSelectionFormProps) {
+}: StudentSelectionExcelFormProps) {
+
+    const form = useForm<ICreateExcelStudentRequest>({
+        resolver: zodResolver(studentExcelSchema) as Resolver<ICreateExcelStudentRequest>,
+        defaultValues: getStudentDefaultValues(),
+        mode: "onBlur",
+    });
+    const [createStudent, { isLoading: isCreating }] = useCreateStudentByExcelMutation();
     const [excelFile, setExcelFile] = useState<File | null>(null);
 
 
 
-    const { academicYears, groups, sections, versions, shifts, classes } = useSetupOptions()
-    const isAutoMode = mode === "auto";
+    const { academicYears, versions, shifts, classes, sectionConfig, groupConfig } = useSetupOptions()
 
-    const schema = isAutoMode
-        ? autoStudentSchema
-        : customStudentSchema;
-
-    const form = useForm<IAutoStudentFormValues>({
-        resolver: zodResolver(schema) as Resolver<IAutoStudentFormValues>,
-        defaultValues: getStudentDefaultValues(),
-        mode: "onBlur",
+    const selectedClass = useWatch({
+        control: form.control,
+        name: "class",
     });
+
+
+    const sectionOptions = sectionConfig.filter(
+        (section) => section.class === selectedClass
+    );
+
+    const groupOptions = groupConfig.filter(
+        (group) => group.class === selectedClass
+    );
+
+
+    const isAutoMode = mode === "auto";
 
 
     const fileInputRef = useRef<HTMLInputElement>(null);
 
 
 
-    const handleSave = async (values: IAutoStudentFormValues) => {
-        if (!excelFile) {
-            toast.error("Please select an Excel file.");
-            return;
-        }
-
+    const handleSave = async (values: StudentExcelFormValues) => {
         const formData = new FormData();
 
-        formData.append("file", excelFile);
+        formData.append("file", values.file);
         formData.append("year", values.year);
         formData.append("version", values.version);
         formData.append("shift", values.shift);
@@ -76,13 +76,17 @@ export default function StudentSelectionForm({
         formData.append("section", values.section);
         formData.append("group", values.group);
         formData.append("sendSms", String(values.sendSms));
+        formData.append("autoId", String(isAutoMode));
 
         try {
-            // await createStudent(formData).unwrap();
+            await createStudent(formData).unwrap();
 
             toast.success("Students created successfully!");
+
             form.reset();
-            setExcelFile(null);
+            if (fileInputRef.current) {
+                fileInputRef.current.value = "";
+            }
         } catch (error) {
             getApiErrorMessage(error);
         }
@@ -95,42 +99,42 @@ export default function StudentSelectionForm({
                 {/* Selection Filters */}
                 <div className="rounded-xl border border-border bg-card p-4 shadow-sm">
                     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-                        <FormSelect<IAutoStudentFormValues>
+                        <FormSelect<ICreateExcelStudentRequest>
                             name="year"
                             label="Academic Year"
                             options={academicYears}
                             required
                         />
-                        <FormSelect<IAutoStudentFormValues>
+                        <FormSelect<ICreateExcelStudentRequest>
                             name="version"
                             label="Version"
                             options={versions}
                             required
                         />
-                        <FormSelect<IAutoStudentFormValues>
+                        <FormSelect<ICreateExcelStudentRequest>
                             name="shift"
                             label="Shift"
                             options={shifts}
                             required
                         />
-                        <FormSelect<IAutoStudentFormValues>
+                        <FormSelect<ICreateExcelStudentRequest>
                             name="class"
                             label="Class"
                             options={classes}
                             required
                         />
 
-                        <FormSelect<IAutoStudentFormValues>
+                        <FormSelect<ICreateExcelStudentRequest>
                             name="section"
                             label="Section"
-                            options={sections}
+                            options={sectionOptions}
                             required
                         />
 
-                        <FormSelect<IAutoStudentFormValues>
+                        <FormSelect<ICreateExcelStudentRequest>
                             name="group"
                             label="Group"
-                            options={groups}
+                            options={groupOptions}
                             required
                         />
 
@@ -170,21 +174,51 @@ export default function StudentSelectionForm({
                         </Button>
 
                         <input
-                            ref={fileInputRef}
                             type="file"
                             accept=".xlsx,.xls"
                             className="hidden"
+                            ref={(element) => {
+                                fileInputRef.current = element;
+                            }}
                             onChange={(event) => {
-                                const file = event.target.files?.[0];
+                                const file = event.currentTarget.files?.[0];
 
                                 if (file) {
-                                    setExcelFile(file);
+                                    form.setValue("file", file, {
+                                        shouldValidate: true,
+                                        shouldDirty: true,
+                                    });
                                 }
-
-                                event.currentTarget.value = "";
                             }}
                         />
                     </div>
+                    {excelFile && (
+                        <div className="mt-3 flex items-center gap-2 rounded-lg border border-border bg-muted/30 p-3">
+                            <FileSpreadsheet className="size-5 text-green-600" />
+
+                            <div className="min-w-0 flex-1">
+                                <p className="truncate text-sm font-medium">
+                                    {excelFile.name}
+                                </p>
+                                <p className="text-xs text-muted-foreground">
+                                    {(excelFile.size / 1024).toFixed(2)} KB
+                                </p>
+                            </div>
+
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setExcelFile(null);
+                                    if (fileInputRef.current) {
+                                        fileInputRef.current.value = "";
+                                    }
+                                }}
+                                className="text-sm text-destructive hover:underline"
+                            >
+                                Remove
+                            </button>
+                        </div>
+                    )}
                 </div>
 
                 {/* Bottom Action Bar */}
