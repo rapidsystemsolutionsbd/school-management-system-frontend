@@ -260,6 +260,7 @@ export default function StudentSummaryReport({
         () => getSummaryRows(students, selectedFields),
         [students, selectedFields],
     );
+    console.log({ summaryRows })
     const [page, setPage] = useState(defaultPagination.page);
     const [pageSize, setPageSize] = useState(defaultPagination.pageSize);
 
@@ -450,7 +451,7 @@ export default function StudentSummaryReport({
                                     </p>
                                 </div>
 
-                                <ReportActions config={reportConfig} />
+                                {/* <ReportActions config={reportConfig} /> */}
                             </div>
 
                             <DataTable

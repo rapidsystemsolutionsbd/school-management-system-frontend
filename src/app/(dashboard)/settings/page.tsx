@@ -1,7 +1,6 @@
 
 "use client";
 
-import * as React from "react";
 import {
     Building2,
     Save,
@@ -14,6 +13,10 @@ import { toast } from "react-toastify";
 import { Button } from "@/components/common/buttons";
 import { FormField } from "@/components/form";
 import ImageUpload from "@/components/common/upload/ImageUpload";
+import { useGetTenantByIdQuery } from "@/lib/api/tenantApi";
+import { useAppSelector } from "@/lib/redux/hooks";
+import { ITenant } from "../tenants/tenant.types";
+import { ChangeEvent, useEffect, useRef, useState } from "react";
 
 const instituteSchema = z.object({
     instituteName: z.string().trim().max(150, "Maximum 150 characters allowed."),
@@ -50,21 +53,45 @@ const defaultValues: InstituteFormValues = {
 };
 
 export default function InstituteSettingsPage() {
-    const [logoPreview, setLogoPreview] = React.useState<string | null>(null);
+    const [logoPreview, setLogoPreview] = useState<string | null>(null);
 
-    const fileInputRef = React.useRef<HTMLInputElement>(null);
+    const fileInputRef = useRef<HTMLInputElement>(null);
 
     const form = useForm<InstituteFormValues>({
         resolver: zodResolver(instituteSchema),
         defaultValues,
         mode: "onBlur",
     });
+    const user = useAppSelector((state) => state.auth.user);
+    // const subdomain = user?.subdomain || "0d8d0102-b49e-4ff5-956e-7f6225510b2e"
+    const subdomain = "0d8d0102-b49e-4ff5-956e-7f6225510b2e"
+    const { data: tenantData } = useGetTenantByIdQuery(subdomain)
+    const tenant = tenantData?.data as ITenant
+    const { handleSubmit, setValue, watch, formState: { isSubmitting }, reset } = form;
 
-    const { handleSubmit, setValue, watch, formState: { isSubmitting } } = form;
+    useEffect(() => {
+        if (!tenant) return;
+
+        reset({
+            instituteName: tenant.name ?? "",
+            eiin: tenant.eiin ?? "",
+            location: tenant.location ?? "",
+            email: tenant.email ?? "",
+            phone: tenant.phone ?? "",
+            website: tenant.website ?? "",
+            instituteHeadName: tenant.instituteHeadName ?? "",
+            logo: null,
+            instituteHeadSignature: null,
+        });
+
+        setLogoPreview(tenant.logo ?? null);
+        setSignaturePreview(tenant.instituteHeadSign ?? null);
+    }, [tenant, reset]);
+
 
     const logo = watch("logo");
 
-    React.useEffect(() => {
+    useEffect(() => {
         if (!logo) {
             setLogoPreview(null);
             return;
@@ -77,7 +104,7 @@ export default function InstituteSettingsPage() {
     }, [logo]);
 
     const handleLogoChange = (
-        event: React.ChangeEvent<HTMLInputElement>
+        event: ChangeEvent<HTMLInputElement>
     ) => {
         const file = event.target.files?.[0];
 
@@ -112,13 +139,13 @@ export default function InstituteSettingsPage() {
         }
     };
 
-    const [signaturePreview, setSignaturePreview] = React.useState<string | null>(null);
+    const [signaturePreview, setSignaturePreview] = useState<string | null>(null);
 
-    const signatureInputRef = React.useRef<HTMLInputElement>(null);
+    const signatureInputRef = useRef<HTMLInputElement>(null);
 
     const signature = watch("instituteHeadSignature");
 
-    React.useEffect(() => {
+    useEffect(() => {
         if (!signature) {
             setSignaturePreview(null);
             return;
@@ -131,7 +158,7 @@ export default function InstituteSettingsPage() {
     }, [signature]);
 
     const handleSignatureChange = (
-        event: React.ChangeEvent<HTMLInputElement>
+        event: ChangeEvent<HTMLInputElement>
     ) => {
         const file = event.target.files?.[0];
 

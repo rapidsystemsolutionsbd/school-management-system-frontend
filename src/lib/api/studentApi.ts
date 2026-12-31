@@ -22,12 +22,12 @@ export const studentApi = baseApi.injectEndpoints({
             providesTags: ["Student"],
         }),
 
-        getFilterStudents: builder.query<
+        getStudentsReport: builder.query<
             IApiResponse<IStudent[]>,
             IApiPaginationRequest | void
         >({
             query: (params) => ({
-                url: `/student/students/filter${buildPaginationQuery(params)}`,
+                url: `/student/students/report${buildPaginationQuery(params)}`,
                 method: "GET",
             }),
             providesTags: ["Student"],
@@ -107,8 +107,7 @@ export const studentApi = baseApi.injectEndpoints({
 
 export const {
     useGetAllStudentsQuery,
-    useLazyGetAllStudentsQuery,
-    useLazyGetFilterStudentsQuery,
+    useGetStudentsReportQuery,
     useGetStudentByIdQuery,
     useCreateStudentMutation,
     useCreateBulkStudentMutation,

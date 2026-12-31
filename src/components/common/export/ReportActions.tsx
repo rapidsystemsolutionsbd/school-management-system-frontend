@@ -14,8 +14,8 @@ import { downloadReportPdf } from "./reportPdf";
 import { downloadReportExcel } from "./reportExcel";
 import { ReportColumn, ReportConfig } from "@/app/(dashboard)/students/reports/report.types";
 import { IFilter, ISearchItemId } from "@/app/(dashboard)/students/reports/StudentReport";
-import { useGetAllStudentsQuery } from "@/lib/api/studentApi";
 import { IStudent } from "@/app/(dashboard)/students/update/student.type";
+import { useGetStudentsReportQuery } from "@/lib/api/studentApi";
 
 
 interface ReportActionsProps {
@@ -39,8 +39,7 @@ export function ReportActions({
 
     const {
         data: studentData,
-        isFetching, error
-    } = useGetAllStudentsQuery({
+    } = useGetStudentsReportQuery({
         filters,
         page: 1,
         pageSize: 20000,
@@ -81,7 +80,10 @@ export function ReportActions({
             },
         ],
         columns: studentColumns,
-        data: studentData?.items || []
+        data: (studentData?.items || []).map((student, index) => ({
+            ...student,
+            sl: index + 1,
+        }))
     };
 
     const hasData = (studentData?.items?.length ?? 0) > 0;

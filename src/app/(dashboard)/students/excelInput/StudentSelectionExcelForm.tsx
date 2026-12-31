@@ -17,7 +17,7 @@ import { toast } from "react-toastify";
 import { getApiErrorMessage } from "@/lib/ApiErrorHandle";
 import { StudentIdMode } from "../registration/student.types";
 import { StudentExcelFormValues, studentExcelSchema } from "./student.schema";
-import { useForm, type Resolver, } from "react-hook-form";
+import { useForm, useWatch, type Resolver, } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { getStudentDefaultValues } from "../registration/student.constants";
 import { ICreateExcelStudentRequest } from "./student.type";
@@ -41,7 +41,23 @@ export default function StudentSelectionExcelForm({
 
 
 
-    const { academicYears, groups, sections, versions, shifts, classes } = useSetupOptions()
+    const { academicYears, versions, shifts, classes, sectionConfig, groupConfig } = useSetupOptions()
+
+    const selectedClass = useWatch({
+        control: form.control,
+        name: "class",
+    });
+
+
+    const sectionOptions = sectionConfig.filter(
+        (section) => section.class === selectedClass
+    );
+
+    const groupOptions = groupConfig.filter(
+        (group) => group.class === selectedClass
+    );
+
+
     const isAutoMode = mode === "auto";
 
 
@@ -111,14 +127,14 @@ export default function StudentSelectionExcelForm({
                         <FormSelect<ICreateExcelStudentRequest>
                             name="section"
                             label="Section"
-                            options={sections}
+                            options={sectionOptions}
                             required
                         />
 
                         <FormSelect<ICreateExcelStudentRequest>
                             name="group"
                             label="Group"
-                            options={groups}
+                            options={groupOptions}
                             required
                         />
 

@@ -13,5 +13,10 @@ export interface IClassConfiguration extends IClassConfigurationForm {
     id: string;
     createdAt?: string;
     updatedAt?: string;
+    className: string
+    sectionName: string
+    shiftName: string
+    versionName: string
+
 }
 
