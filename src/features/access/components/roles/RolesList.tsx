@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -11,6 +11,7 @@ import { toast } from "react-toastify";
 import { Button } from "@/components/common/buttons";
 import { ConfirmDialog } from "@/components/common/overlay/ConfirmDialog";
 import { Modal, ModalBody, ModalFooter } from "@/components/common/overlay/Modal";
+import { ReusableTabs } from "@/components/common/tabs/ReusableTabs";
 import { ActionButton } from "@/components/common/ui/ActionButton";
 import { Badge } from "@/components/common/ui/Badge";
 import { PageHeader } from "@/components/common/ui/PageHeader";
@@ -24,11 +25,22 @@ import { roleDetailsSchema } from "../../access.schema";
 import type { IAccessRole } from "../../access.types";
 import { showFormError } from "../../formErrors";
 import { useAccess } from "../../useAccess";
+import { useSchoolScope } from "../../useSchoolScope";
+import { SchoolSelect } from "../SchoolSelect";
+import { ApiList } from "./ApiList";
 
 export function RolesList() {
+    const { tenantId } = useSchoolScope();
+
+    // A new school never shows the previous school's roles.
+    return <SchoolRoles key={tenantId ?? "platform"} />;
+}
+
+function SchoolRoles() {
     const router = useRouter();
+    const { tenantId, withSchool } = useSchoolScope();
     const { can, hasFullAccess, roleIds } = useAccess();
-    const { data: roles, error, isLoading, refetch } = useGetAccessRolesQuery();
+    const { data: roles, error, isLoading, refetch } = useGetAccessRolesQuery({ tenantId });
     const [copying, setCopying] = useState<IAccessRole | null>(null);
     const [deleting, setDeleting] = useState<IAccessRole | null>(null);
     const [deleteRole, { isLoading: isDeleting }] = useDeleteAccessRoleMutation();
@@ -43,12 +55,10 @@ export function RolesList() {
         }
     };
 
-    const newButton = can(ACCESS_CODES.createRole) && <Button onClick={() => router.push("/users/roles/new")}>New role</Button>;
+    const newButton = can(ACCESS_CODES.createRole) && <Button onClick={() => router.push(withSchool("/users/roles/new"))}>New role</Button>;
 
-    return (
-        <div className="space-y-6">
-            <PageHeader title="Roles" description="A role is a named set of permissions, such as Teacher or Accountant. Give it to people instead of picking permissions one by one." action={newButton} />
-
+    const cards = (
+        <>
             {error ? (
                 <ErrorState error={error} onRetry={refetch} />
             ) : isLoading || !roles ? (
@@ -65,7 +75,7 @@ export function RolesList() {
                             <li key={role.id} className="border-border bg-card flex flex-col gap-3 rounded-xl border p-4">
                                 <div className="flex items-start justify-between gap-2">
                                     <h2 className="min-w-0">
-                                        <Link href={`/users/roles/${role.id}`} className="text-foreground hover:text-primary focus-visible:ring-ring rounded-sm font-semibold break-words focus-visible:ring-2 focus-visible:outline-none">
+                                        <Link href={withSchool(`/users/roles/${role.id}`)} className="text-foreground hover:text-primary focus-visible:ring-ring rounded-sm font-semibold break-words focus-visible:ring-2 focus-visible:outline-none">
                                             {role.name}
                                         </Link>
                                     </h2>
@@ -81,7 +91,7 @@ export function RolesList() {
                                     </Badge>
                                 </div>
                                 <div className="border-border flex justify-end gap-1 border-t pt-2">
-                                    <ActionButton label={`${editable ? "Edit" : "View"} ${role.name}`} icon={editable ? Pencil : Eye} onClick={() => router.push(`/users/roles/${role.id}`)} />
+                                    <ActionButton label={`${editable ? "Edit" : "View"} ${role.name}`} icon={editable ? Pencil : Eye} onClick={() => router.push(withSchool(`/users/roles/${role.id}`))} />
                                     {can(ACCESS_CODES.copyRole) && <ActionButton label={`Copy ${role.name}`} icon={Copy} tone="info" onClick={() => setCopying(role)} />}
                                     {can(ACCESS_CODES.deleteRole) && (
                                         <ActionButton
@@ -104,6 +114,26 @@ export function RolesList() {
                     })}
                 </ul>
             )}
+        </>
+    );
+
+    return (
+        <div className="space-y-6">
+            <PageHeader title="Roles" description="A role is a named set of permissions, such as Teacher or Accountant. Give it to people instead of picking permissions one by one." action={newButton} />
+            <SchoolSelect />
+
+            {can(ACCESS_CODES.viewEndpoints) ? (
+                <Suspense fallback={<Skeleton rows={4} />}>
+                    <ReusableTabs
+                        tabs={[
+                            { value: "roles", label: "Roles", content: cards },
+                            { value: "api", label: "API list", content: <ApiList tenantId={tenantId} /> },
+                        ]}
+                    />
+                </Suspense>
+            ) : (
+                cards
+            )}
 
             {copying && <CopyRoleModal role={copying} onClose={() => setCopying(null)} />}
             {deleting && (
@@ -125,6 +155,7 @@ const copySchema = roleDetailsSchema.pick({ name: true });
 
 function CopyRoleModal({ role, onClose }: { role: IAccessRole; onClose: () => void }) {
     const router = useRouter();
+    const { withSchool } = useSchoolScope();
     const [copyRole, { isLoading }] = useCopyAccessRoleMutation();
     const form = useForm<{ name: string }>({ resolver: zodResolver(copySchema), defaultValues: { name: `${role.name} copy`.slice(0, 100) } });
 
@@ -132,7 +163,7 @@ function CopyRoleModal({ role, onClose }: { role: IAccessRole; onClose: () => vo
         try {
             const copy = await copyRole({ id: role.id, name: name.trim() }).unwrap();
             toast.success(`Role ${copy.name} was created.`);
-            router.push(`/users/roles/${copy.id}`);
+            router.push(withSchool(`/users/roles/${copy.id}`));
         } catch (error) {
             showFormError(error, form.setError, ["name"]);
         }

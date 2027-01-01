@@ -16,6 +16,7 @@ import { useGetAccessRolesQuery, useGetAccessUserQuery, useSetUserPermissionsMut
 import { ACCESS_CODES } from "../../access.codes";
 import type { IAccessUserDetail } from "../../access.types";
 import { usePermissionCatalog } from "../../catalog";
+import { useSchoolScope } from "../../useSchoolScope";
 import { useDraft, useUnsavedWarning } from "../../useDraft";
 import { PermissionPicker, TYPE_TONES } from "../permissions/PermissionPicker";
 import { SaveBar } from "../SaveBar";
@@ -37,13 +38,15 @@ export function UserDetail({ id }: { id: string }) {
 function UserDetailView({ user }: { user: IAccessUserDetail }) {
     const router = useRouter();
     const rules = useUserRules();
-    const actions = useUserActions(() => router.replace("/users"));
+    const scope = useSchoolScope();
+    const school = scope.scopeOf(user.tenantId);
+    const actions = useUserActions(() => router.replace(scope.withSchool("/users")));
     const [editing, setEditing] = useState(false);
     const { can } = rules.access;
 
     const canReadRoles = can(ACCESS_CODES.viewRoles);
-    const { data: roles = [], error: rolesError, isLoading: rolesLoading } = useGetAccessRolesQuery(undefined, { skip: !canReadRoles });
-    const catalog = usePermissionCatalog();
+    const { currentData: roles = [], error: rolesError, isLoading: rolesLoading } = useGetAccessRolesQuery({ tenantId: school }, { skip: !canReadRoles });
+    const catalog = usePermissionCatalog(school);
 
     const roleDraft = useDraft(user.roles.map((role) => role.id));
     const permissionDraft = useDraft(user.directPermissions);
@@ -69,6 +72,7 @@ function UserDetailView({ user }: { user: IAccessUserDetail }) {
             {[
                 ["Full name", user.fullName],
                 ["Email", user.email],
+                ...(scope.isSuperAdmin ? [["School", user.schoolName]] : []),
                 ["Status", <StatusBadges key="status" user={user} />],
                 ["Roles", <RoleChips key="roles" roles={user.roles} />],
             ].map(([label, value]) => (
@@ -95,7 +99,7 @@ function UserDetailView({ user }: { user: IAccessUserDetail }) {
                     description="Create a role first, then give it to people."
                     action={
                         can(ACCESS_CODES.createRole) && (
-                            <Link href="/users/roles/new" className="text-primary text-sm font-medium underline">
+                            <Link href={school ? `/users/roles/new?tenantId=${school}` : "/users/roles/new"} className="text-primary text-sm font-medium underline">
                                 Create a role
                             </Link>
                         )
@@ -170,7 +174,7 @@ function UserDetailView({ user }: { user: IAccessUserDetail }) {
                         <h3 className="border-border text-foreground border-b p-3 text-sm font-semibold">{group.group}</h3>
                         <ul className="divide-border divide-y">
                             {group.permissions.map((item) => (
-                                <li key={item.code} className="flex flex-wrap items-center gap-2 px-3 py-2.5">
+                                <li key={`${group.group}-${item.code}-${item.name}`} className="flex flex-wrap items-center gap-2 px-3 py-2.5">
                                     <span className="text-foreground min-w-0 flex-1 text-sm break-words">{item.name}</span>
                                     <Badge tone={TYPE_TONES[item.type]}>{item.type}</Badge>
                                     <Badge>{item.isDefault ? "Always included" : direct.has(item.code) ? "Direct" : user.isSchoolAdmin ? "School Admin" : "From role"}</Badge>
@@ -184,7 +188,7 @@ function UserDetailView({ user }: { user: IAccessUserDetail }) {
 
     return (
         <div className="space-y-6">
-            <Link href="/users" className="text-primary inline-flex items-center gap-1 text-sm font-medium">
+            <Link href={scope.withSchool("/users")} className="text-primary inline-flex items-center gap-1 text-sm font-medium">
                 <ArrowLeft aria-hidden="true" className="size-4" /> All users
             </Link>
 

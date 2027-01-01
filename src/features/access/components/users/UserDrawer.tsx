@@ -13,6 +13,8 @@ import { Form, FormCheckbox, FormField } from "@/components/form";
 import GroupCheckboxDropdown from "@/components/form/GroupCheckboxDropdown";
 import { useCreateAccessUserMutation, useGetAccessRolesQuery, useSetUserRolesMutation, useUpdateAccessUserMutation } from "@/lib/api/accessApi";
 import { ACCESS_CODES } from "../../access.codes";
+import { useSchoolScope } from "../../useSchoolScope";
+import { useSchools } from "../SchoolSelect";
 import { userSchema } from "../../access.schema";
 import type { IAccessUser } from "../../access.types";
 import { showFormError } from "../../formErrors";
@@ -37,7 +39,11 @@ export function UserDrawer({ user, onClose }: { user?: IAccessUser; onClose: () 
     const isEdit = !!user;
     const { access, lastAdmin, ownAccess } = useUserRules();
     const canReadRoles = access.can(ACCESS_CODES.viewRoles);
-    const { data: roles = [] } = useGetAccessRolesQuery(undefined, { skip: !canReadRoles });
+    // Roles always come from the user's own school; a new user joins the chosen one.
+    const scope = useSchoolScope();
+    const school = user ? scope.scopeOf(user.tenantId) : scope.tenantId;
+    const { schools } = useSchools();
+    const { currentData: roles = [] } = useGetAccessRolesQuery({ tenantId: school }, { skip: !canReadRoles });
 
     const [createUser, { isLoading: isCreating }] = useCreateAccessUserMutation();
     const [updateUser, { isLoading: isUpdating }] = useUpdateAccessUserMutation();
@@ -69,7 +75,7 @@ export function UserDrawer({ user, onClose }: { user?: IAccessUser; onClose: () 
     const save = async (values: IUserFormValues) => {
         try {
             if (!user) {
-                await createUser({ email: values.email.trim(), fullName: values.fullName.trim(), password: values.password, roleIds: values.roleIds }).unwrap();
+                await createUser({ email: values.email.trim(), fullName: values.fullName.trim(), password: values.password, roleIds: values.roleIds, tenantId: school }).unwrap();
                 toast.success(`${values.fullName.trim()} was added.`);
             } else {
                 if (canEditDetails) {
@@ -101,9 +107,11 @@ export function UserDrawer({ user, onClose }: { user?: IAccessUser; onClose: () 
     const onSubmit = (values: IUserFormValues) => (values.isSchoolAdmin && !user?.isSchoolAdmin && access.hasFullAccess && isEdit ? setGrantAdmin(values) : save(values));
 
     const busy = isCreating || isUpdating || isSettingRoles;
+    const schoolName = schools.find((item) => item.id === school)?.name;
+    const newUserNote = scope.isSuperAdmin ? `They will belong to ${school ? (schoolName ?? "the chosen school") : "the platform"}.` : "";
 
     return (
-        <Modal open onClose={onClose} variant="drawer" title={isEdit ? `Edit ${user.fullName}` : "Add user"} description={isEdit ? user.email : "They sign in with this email and password."}>
+        <Modal open onClose={onClose} variant="drawer" title={isEdit ? `Edit ${user.fullName}` : "Add user"} description={isEdit ? user.email : `They sign in with this email and password. ${newUserNote}`.trim()}>
             <Form form={form} onSubmit={onSubmit} noValidate className="flex min-h-0 flex-1 flex-col">
                 <ModalBody>
                     <FormField<IUserFormValues> name="fullName" label="Full name" required autoComplete="off" disabled={!canEditDetails} />

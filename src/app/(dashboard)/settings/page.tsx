@@ -1,224 +1,121 @@
-
 "use client";
 
-import {
-    Building2,
-    Save,
-} from "lucide-react";
-import { FormProvider, useForm } from "react-hook-form";
+import { ChangeEvent, useEffect, useRef, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
+import { Building2, Save } from "lucide-react";
+import { FormProvider, useForm } from "react-hook-form";
 import { toast } from "react-toastify";
+import { z } from "zod";
 
 import { Button } from "@/components/common/buttons";
-import { FormField } from "@/components/form";
+import { Skeleton } from "@/components/common/ui/Skeleton";
+import { ErrorState } from "@/components/common/ui/States";
 import ImageUpload from "@/components/common/upload/ImageUpload";
-import { useGetTenantByIdQuery } from "@/lib/api/tenantApi";
-import { useAppSelector } from "@/lib/redux/hooks";
-import { ITenant } from "../tenants/tenant.types";
-import { ChangeEvent, useEffect, useRef, useState } from "react";
+import { FormField } from "@/components/form";
+import { showFormError } from "@/features/access/formErrors";
+import { getApiErrorMessage } from "@/lib/ApiErrorHandle";
+import { apiFileUrl, type ISchoolProfile, type ISchoolProfileForm, type SchoolImage, useGetSchoolQuery, useUpdateSchoolMutation, useUploadSchoolImageMutation } from "@/lib/api/schoolApi";
+
+const text = (max: number) => z.string().trim().max(max, `Maximum ${max} characters allowed.`);
 
 const instituteSchema = z.object({
-    instituteName: z.string().trim().max(150, "Maximum 150 characters allowed."),
-    eiin: z.string().trim().max(20, "Maximum 20 characters allowed."),
-    location: z.string().trim().max(250, "Maximum 250 characters allowed."),
-    email: z.string().trim().refine(
-        (value) => !value || z.string().email().safeParse(value).success,
-        "Enter a valid email address."
-    ),
-    phone: z.string().trim().max(20, "Maximum 20 characters allowed."),
-    website: z.string().trim().refine(
-        (value) =>
-            !value ||
-            z.string().url().safeParse(value).success,
-        "Enter a valid website URL."
-    ),
-    instituteHeadName: z.string().trim().max(150, "Maximum 150 characters allowed."),
-    logo: z.instanceof(File).nullable(),
-    instituteHeadSignature: z.instanceof(File).nullable(),
+    name: text(200).min(1, "Institute name is required."),
+    eiin: text(20),
+    location: text(300),
+    instituteHeadName: text(200),
+    email: text(256).refine((value) => !value || z.string().email().safeParse(value).success, "Enter a valid email address."),
+    phone: text(30),
+    website: text(200).refine((value) => !value || z.string().url().safeParse(value).success, "Enter a valid website URL."),
 });
 
-type InstituteFormValues = z.infer<typeof instituteSchema>;
+const FIELDS = ["name", "eiin", "location", "instituteHeadName", "email", "phone", "website"] as const;
 
-const defaultValues: InstituteFormValues = {
-    instituteName: "",
-    eiin: "",
-    location: "",
-    email: "",
-    phone: "",
-    website: "",
-    instituteHeadName: "",
-    logo: null,
-    instituteHeadSignature: null,
-};
+const IMAGE_TYPES = ["image/jpeg", "image/png"];
+
+const toForm = (school: ISchoolProfile) => Object.fromEntries(FIELDS.map((field) => [field, school[field] ?? ""])) as unknown as ISchoolProfileForm;
+
+/** A picked image that is not uploaded yet, with the saved one shown until then. */
+function useImagePick(saved: string | null | undefined, label: string) {
+    const [file, setFile] = useState<File | null>(null);
+    const [preview, setPreview] = useState<string | null>(null);
+    const inputRef = useRef<HTMLInputElement>(null);
+
+    useEffect(() => () => {
+        if (preview) URL.revokeObjectURL(preview);
+    }, [preview]);
+
+    const clear = () => {
+        setFile(null);
+        setPreview(null);
+        if (inputRef.current) inputRef.current.value = "";
+    };
+
+    const onChange = (event: ChangeEvent<HTMLInputElement>) => {
+        const picked = event.target.files?.[0];
+
+        if (!picked) return;
+
+        if (!IMAGE_TYPES.includes(picked.type) || picked.size > 2 * 1024 * 1024) {
+            toast.error(`${label} must be a JPG or PNG of at most 2 MB.`);
+            event.target.value = "";
+            return;
+        }
+
+        setFile(picked);
+        setPreview(URL.createObjectURL(picked));
+    };
+
+    return { file, clear, field: { inputRef, onChange, preview: preview ?? apiFileUrl(saved), onRemove: file ? clear : undefined } };
+}
 
 export default function InstituteSettingsPage() {
-    const [logoPreview, setLogoPreview] = useState<string | null>(null);
+    const { data: school, error, refetch } = useGetSchoolQuery();
 
-    const fileInputRef = useRef<HTMLInputElement>(null);
+    if (error) return <ErrorState error={error} onRetry={refetch} />;
+    if (!school) return <Skeleton rows={5} />;
 
-    const form = useForm<InstituteFormValues>({
-        resolver: zodResolver(instituteSchema),
-        defaultValues,
-        mode: "onBlur",
-    });
-    const user = useAppSelector((state) => state.auth.user);
-    // const subdomain = user?.subdomain || "0d8d0102-b49e-4ff5-956e-7f6225510b2e"
-    const subdomain = "0d8d0102-b49e-4ff5-956e-7f6225510b2e"
-    const { data: tenantData } = useGetTenantByIdQuery(subdomain)
+    return <InstituteForm school={school} />;
+}
 
-    const tenant = tenantData?.items
+function InstituteForm({ school }: { school: ISchoolProfile }) {
+    const saved = toForm(school);
+    const form = useForm<ISchoolProfileForm>({ resolver: zodResolver(instituteSchema), defaultValues: saved, values: saved, resetOptions: { keepDirtyValues: true }, mode: "onBlur" });
 
-    const { handleSubmit, setValue, watch, formState: { isSubmitting }, reset } = form;
+    const [updateSchool] = useUpdateSchoolMutation();
+    const [uploadImage] = useUploadSchoolImageMutation();
+    const logo = useImagePick(school.logo, "The logo");
+    const signature = useImagePick(school.instituteHeadSign, "The signature");
 
-    useEffect(() => {
-        if (!tenant) return;
+    const { handleSubmit, reset, formState: { isSubmitting } } = form;
 
-        reset({
-            instituteName: tenant.name ?? "",
-            eiin: tenant.eiin ?? "",
-            location: tenant.location ?? "",
-            email: tenant.email ?? "",
-            phone: tenant.phone ?? "",
-            website: tenant.website ?? "",
-            instituteHeadName: tenant.instituteHeadName ?? "",
-            logo: null,
-            instituteHeadSignature: null,
-        });
+    const handleFormSubmit = async (values: ISchoolProfileForm) => {
+        // Every field is sent; an empty one is cleared.
+        const body = instituteSchema.parse(values);
 
-        setLogoPreview(tenant.logo ?? null);
-        setSignaturePreview(tenant.instituteHeadSign ?? null);
-    }, [tenant, reset]);
-
-
-    const logo = watch("logo");
-
-    useEffect(() => {
-        if (!logo) {
-            setLogoPreview(null);
-            return;
-        }
-
-        const preview = URL.createObjectURL(logo);
-        setLogoPreview(preview);
-
-        return () => URL.revokeObjectURL(preview);
-    }, [logo]);
-
-    const handleLogoChange = (
-        event: ChangeEvent<HTMLInputElement>
-    ) => {
-        const file = event.target.files?.[0];
-
-        if (!file) return;
-
-        if (!file.type.startsWith("image/")) {
-            toast.error("Please select a valid image.");
-            event.target.value = "";
-            return;
-        }
-
-        if (file.size > 2 * 1024 * 1024) {
-            toast.error("Logo size cannot exceed 2 MB.");
-            event.target.value = "";
-            return;
-        }
-
-        setValue("logo", file, {
-            shouldValidate: true,
-            shouldDirty: true,
-        });
-    };
-
-    const handleRemoveLogo = () => {
-        setValue("logo", null, {
-            shouldValidate: true,
-            shouldDirty: true,
-        });
-
-        if (fileInputRef.current) {
-            fileInputRef.current.value = "";
-        }
-    };
-
-    const [signaturePreview, setSignaturePreview] = useState<string | null>(null);
-
-    const signatureInputRef = useRef<HTMLInputElement>(null);
-
-    const signature = watch("instituteHeadSignature");
-
-    useEffect(() => {
-        if (!signature) {
-            setSignaturePreview(null);
-            return;
-        }
-
-        const preview = URL.createObjectURL(signature);
-        setSignaturePreview(preview);
-
-        return () => URL.revokeObjectURL(preview);
-    }, [signature]);
-
-    const handleSignatureChange = (
-        event: ChangeEvent<HTMLInputElement>
-    ) => {
-        const file = event.target.files?.[0];
-
-        if (!file) return;
-
-        if (!file.type.startsWith("image/")) {
-            toast.error("Please select a valid signature image.");
-            event.target.value = "";
-            return;
-        }
-
-        if (file.size > 2 * 1024 * 1024) {
-            toast.error("Signature image cannot exceed 2 MB.");
-            event.target.value = "";
-            return;
-        }
-
-        setValue("instituteHeadSignature", file, {
-            shouldValidate: true,
-            shouldDirty: true,
-        });
-    };
-
-    const handleRemoveSignature = () => {
-        setValue("instituteHeadSignature", null, {
-            shouldValidate: true,
-            shouldDirty: true,
-        });
-
-        if (signatureInputRef.current) {
-            signatureInputRef.current.value = "";
-        }
-    };
-
-    const handleFormSubmit = async (values: InstituteFormValues) => {
         try {
-            const formData = new FormData();
-
-            formData.append("instituteName", values.instituteName);
-            formData.append("eiin", values.eiin);
-            formData.append("location", values.location);
-            formData.append("email", values.email);
-            formData.append("phone", values.phone);
-            formData.append("website", values.website);
-
-            if (values.logo) {
-                formData.append("logo", values.logo);
-            }
-
-            // TODO: Connect your RTK Query mutation here.
-            // await updateInstituteSettings(formData).unwrap();
-
-            console.log("Institute Settings:", values);
-
-            toast.success("Institute settings saved successfully.");
-        } catch {
-            toast.error("Failed to save institute settings.");
+            await updateSchool(body).unwrap();
+        } catch (error) {
+            showFormError(error, form.setError, FIELDS);
+            return;
         }
+        reset(body);
+
+        const picks: [SchoolImage, typeof logo][] = [["logo", logo], ["head-sign", signature]];
+
+        for (const [kind, pick] of picks) {
+            if (!pick.file) continue;
+
+            try {
+                await uploadImage({ kind, file: pick.file }).unwrap();
+                pick.clear();
+            } catch (error) {
+                // The details are saved; the file stays chosen so it can be sent again.
+                getApiErrorMessage(error);
+                return;
+            }
+        }
+
+        toast.success("Institute settings saved successfully.");
     };
 
     return (
@@ -261,14 +158,15 @@ export default function InstituteSettingsPage() {
                                 </div>
 
                                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                                    <FormField<InstituteFormValues>
-                                        name="instituteName"
+                                    <FormField<ISchoolProfileForm>
+                                        name="name"
                                         label="Institute Name"
+                                        required
                                         autoComplete="organization"
                                         placeholder="Enter institute name"
                                     />
 
-                                    <FormField<InstituteFormValues>
+                                    <FormField<ISchoolProfileForm>
                                         name="eiin"
                                         label="EIIN"
                                         autoComplete="off"
@@ -276,13 +174,13 @@ export default function InstituteSettingsPage() {
                                     />
 
 
-                                    <FormField<InstituteFormValues>
+                                    <FormField<ISchoolProfileForm>
                                         name="location"
                                         label="Location / Address"
                                         autoComplete="street-address"
                                         placeholder="Enter institute address"
                                     />
-                                    <FormField<InstituteFormValues>
+                                    <FormField<ISchoolProfileForm>
                                         name="instituteHeadName"
                                         label="Institute Head Name"
                                         placeholder="Enter institute head name"
@@ -306,14 +204,14 @@ export default function InstituteSettingsPage() {
                                 </div>
 
                                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                                    <FormField<InstituteFormValues>
+                                    <FormField<ISchoolProfileForm>
                                         name="email"
                                         label="Email Address"
                                         autoComplete="email"
                                         placeholder="example@institute.edu.bd"
                                     />
 
-                                    <FormField<InstituteFormValues>
+                                    <FormField<ISchoolProfileForm>
                                         name="phone"
                                         label="Phone Number"
                                         autoComplete="tel"
@@ -321,7 +219,7 @@ export default function InstituteSettingsPage() {
                                     />
 
                                     <div className="sm:col-span-2">
-                                        <FormField<InstituteFormValues>
+                                        <FormField<ISchoolProfileForm>
                                             name="website"
                                             label="Website"
                                             autoComplete="url"
@@ -346,24 +244,18 @@ export default function InstituteSettingsPage() {
                                 <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
                                     <ImageUpload
                                         label="Institute Logo"
-                                        description="PNG, JPG or WEBP. Maximum 2 MB."
-                                        preview={logoPreview}
-                                        inputRef={fileInputRef}
-                                        onChange={handleLogoChange}
-                                        onRemove={handleRemoveLogo}
-                                        accept="image/png,image/jpeg,image/webp"
+                                        description="PNG or JPG. Maximum 2 MB."
+                                        accept="image/png,image/jpeg"
                                         aspect="square"
+                                        {...logo.field}
                                     />
 
                                     <ImageUpload
                                         label="Institute Head Signature"
-                                        description="Upload a clear scanned signature. Maximum 2 MB."
-                                        preview={signaturePreview}
-                                        inputRef={signatureInputRef}
-                                        onChange={handleSignatureChange}
-                                        onRemove={handleRemoveSignature}
-                                        accept="image/png,image/jpeg,image/webp"
+                                        description="Upload a clear scanned signature, PNG or JPG. Maximum 2 MB."
+                                        accept="image/png,image/jpeg"
                                         aspect="landscape"
+                                        {...signature.field}
                                     />
                                 </div>
                             </section>
