@@ -6,7 +6,7 @@ import { bloodGroups, genderOptions, religionOptions } from "@/features/students
 
 import type { StudentAdmissionFormValues } from "@/features/students/student.types";
 
-export function StudentBasicInfo() {
+export function StudentBasicInfo({ isEdit = false }: { isEdit?: boolean }) {
     return (
         <section className="space-y-5">
             <div>
@@ -19,7 +19,7 @@ export function StudentBasicInfo() {
 
                 <FormField<StudentAdmissionFormValues> name="name" label="Student Name (English)" required />
 
-                <FormField<StudentAdmissionFormValues> name="dob" label="Date of Birth" type="date" required disabled />
+                <FormField<StudentAdmissionFormValues> name="dob" label="Date of Birth" type="date" required disabled={isEdit} />
 
                 <FormSelect<StudentAdmissionFormValues> name="gender" label="Gender" options={genderOptions} required />
 
@@ -30,7 +30,7 @@ export function StudentBasicInfo() {
                 <FormField<StudentAdmissionFormValues>
                     name="brn"
                     label="Birth Registration No."
-                    disabled
+                    disabled={isEdit}
                     maxLength={17}
                     required
                 />

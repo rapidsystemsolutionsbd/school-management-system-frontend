@@ -13,9 +13,8 @@ import { toast } from "react-toastify";
 import { Button } from "@/components/common/buttons";
 import { FormField } from "@/components/form";
 import ImageUpload from "@/components/common/upload/ImageUpload";
-import { useGetTenantByIdQuery } from "@/lib/api/tenantApi";
+import { useGetTenantByIdQuery, useUpdateTenantMutation, useUploadTenantHeadSignMutation, useUploadTenantLogoMutation } from "@/lib/api/tenantApi";
 import { useAppSelector } from "@/lib/redux/hooks";
-import { ITenant } from "../tenants/tenant.types";
 import { ChangeEvent, useEffect, useRef, useState } from "react";
 
 const instituteSchema = z.object({
@@ -57,16 +56,24 @@ export default function InstituteSettingsPage() {
 
     const fileInputRef = useRef<HTMLInputElement>(null);
 
+    const [updateTenant, { isLoading: isUpdating }] =
+        useUpdateTenantMutation();
+
+    const [uploadLogo, { isLoading: isUploadingLogo }] =
+        useUploadTenantLogoMutation();
+    const [uploadHeadSign, { isLoading: isUploadingSignature }] =
+        useUploadTenantHeadSignMutation();
+
     const form = useForm<InstituteFormValues>({
         resolver: zodResolver(instituteSchema),
         defaultValues,
         mode: "onBlur",
     });
     const user = useAppSelector((state) => state.auth.user);
-    // const subdomain = user?.subdomain || "0d8d0102-b49e-4ff5-956e-7f6225510b2e"
-    const subdomain = "0d8d0102-b49e-4ff5-956e-7f6225510b2e"
-    const { data: tenantData } = useGetTenantByIdQuery(subdomain)
-
+    const subdomain = user?.tenantId || ""
+    // const subdomain = "0d8d0102-b49e-4ff5-956e-7f6225510b2e"
+    const { data: tenantData, error } = useGetTenantByIdQuery(subdomain)
+    console.log(error)
     const tenant = tenantData?.items
 
     const { handleSubmit, setValue, watch, formState: { isSubmitting }, reset } = form;
@@ -195,31 +202,77 @@ export default function InstituteSettingsPage() {
         }
     };
 
-    const handleFormSubmit = async (values: InstituteFormValues) => {
+
+    const handleSaveDetails = async () => {
+        const values = form.getValues();
+
         try {
-            const formData = new FormData();
+            await updateTenant({
+                id: subdomain,
+                body: {
+                    name: values.instituteName.trim(),
+                    eiin: values.eiin.trim(),
+                    location: values.location.trim(),
+                    email: values.email.trim(),
+                    phone: values.phone.trim(),
+                    website: values.website.trim(),
+                    instituteHeadName: values.instituteHeadName.trim(),
+                },
+            }).unwrap();
 
-            formData.append("instituteName", values.instituteName);
-            formData.append("eiin", values.eiin);
-            formData.append("location", values.location);
-            formData.append("email", values.email);
-            formData.append("phone", values.phone);
-            formData.append("website", values.website);
-
-            if (values.logo) {
-                formData.append("logo", values.logo);
-            }
-
-            // TODO: Connect your RTK Query mutation here.
-            // await updateInstituteSettings(formData).unwrap();
-
-            console.log("Institute Settings:", values);
-
-            toast.success("Institute settings saved successfully.");
-        } catch {
-            toast.error("Failed to save institute settings.");
+            toast.success("Institute details saved successfully.");
+        } catch (error) {
+            console.error(error);
+            toast.error("Failed to save institute details.");
         }
     };
+
+
+
+    const handleSaveLogo = async () => {
+        const logo = form.getValues("logo");
+
+        if (!logo) return;
+
+        const formData = new FormData();
+        formData.append("logo", logo);
+
+        try {
+            await uploadLogo({
+                id: subdomain,
+                body: formData,
+            }).unwrap();
+
+            toast.success("Institute logo saved successfully.");
+        } catch (error) {
+            console.error(error);
+            toast.error("Failed to save institute logo.");
+        }
+    };
+
+
+
+    const handleSaveSignature = async () => {
+        const signature = form.getValues("instituteHeadSignature");
+
+        if (!signature) return;
+
+        const formData = new FormData();
+        formData.append("headSign", signature);
+
+        try {
+            await uploadHeadSign({
+                id: subdomain,
+                body: formData,
+            }).unwrap();
+
+            toast.success("Institute head signature saved successfully.");
+        } catch (error) {
+            console.error(error);
+            toast.error("Failed to save signature.");
+        }
+    };
+
 
     return (
         <div className="space-y-6">
@@ -243,22 +296,13 @@ export default function InstituteSettingsPage() {
             </div>
 
             <FormProvider {...form}>
-                <form onSubmit={handleSubmit(handleFormSubmit)}>
+                <form onSubmit={handleSubmit(handleSaveDetails)}>
                     <div className="border-border bg-card overflow-hidden rounded-2xl border shadow-sm">
 
                         <div className="space-y-7 p-5 sm:p-6">
 
                             {/* Institute Details */}
                             <div className="space-y-4">
-                                <div>
-                                    <h3 className="text-foreground text-sm font-semibold">
-                                        Institute Details
-                                    </h3>
-
-                                    <p className="text-muted mt-1 text-xs">
-                                        Enter your institution&apos;s official details.
-                                    </p>
-                                </div>
 
                                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                                     <FormField<InstituteFormValues>
@@ -291,19 +335,10 @@ export default function InstituteSettingsPage() {
                                 </div>
                             </div>
 
-                            <div className="border-border border-t" />
 
                             {/* Contact Information */}
                             <div className="space-y-4">
-                                <div>
-                                    <h3 className="text-foreground text-sm font-semibold">
-                                        Contact Information
-                                    </h3>
 
-                                    <p className="text-muted mt-1 text-xs">
-                                        Contact details for your institution.
-                                    </p>
-                                </div>
 
                                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                                     <FormField<InstituteFormValues>
@@ -330,50 +365,13 @@ export default function InstituteSettingsPage() {
                                     </div>
                                 </div>
                             </div>
-                            <div className="border-border border-t" />
 
-                            {/* Branding & Authorization */}
-                            <section className="space-y-4">
-                                <div>
-                                    <h3 className="text-foreground text-sm font-semibold">
-                                        Branding & Authorization
-                                    </h3>
-                                    <p className="text-muted mt-1 text-xs">
-                                        Manage your institute logo and authorized signature.
-                                    </p>
-                                </div>
-
-                                <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-                                    <ImageUpload
-                                        label="Institute Logo"
-                                        description="PNG, JPG or WEBP. Maximum 2 MB."
-                                        preview={logoPreview}
-                                        inputRef={fileInputRef}
-                                        onChange={handleLogoChange}
-                                        onRemove={handleRemoveLogo}
-                                        accept="image/png,image/jpeg,image/webp"
-                                        aspect="square"
-                                    />
-
-                                    <ImageUpload
-                                        label="Institute Head Signature"
-                                        description="Upload a clear scanned signature. Maximum 2 MB."
-                                        preview={signaturePreview}
-                                        inputRef={signatureInputRef}
-                                        onChange={handleSignatureChange}
-                                        onRemove={handleRemoveSignature}
-                                        accept="image/png,image/jpeg,image/webp"
-                                        aspect="landscape"
-                                    />
-                                </div>
-                            </section>
                         </div>
 
                         {/* Footer */}
                         <div className="border-border bg-muted-background/30 flex flex-col-reverse gap-3 border-t p-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
 
-
-                            <div className="flex justify-end gap-3">
+                            <div className="flex justify-end">
 
                                 <Button
                                     type="submit"
@@ -381,13 +379,78 @@ export default function InstituteSettingsPage() {
                                     disabled={isSubmitting}
                                 >
                                     <Save className="mr-2 size-4" />
-                                    {isSubmitting ? "Saving..." : "Save Changes"}
+                                    Save Institute Details
                                 </Button>
                             </div>
                         </div>
                     </div>
+
                 </form>
             </FormProvider>
-        </div>
+            <div className="border-border border-t" />
+
+            {/* Branding & Authorization */}
+            <section className="space-y-4">
+                <div>
+                    <h3 className="text-foreground text-sm font-semibold">
+                        Branding & Authorization
+                    </h3>
+                    <p className="text-muted mt-1 text-xs">
+                        Manage your institute logo and authorized signature.
+                    </p>
+                </div>
+
+                <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+
+                    {/* Institute Logo */}
+                    <div className="space-y-3">
+                        <ImageUpload
+                            label="Institute Logo"
+                            description="PNG, JPG or WEBP. Maximum 2 MB."
+                            preview={logoPreview}
+                            inputRef={fileInputRef}
+                            onChange={handleLogoChange}
+                            onRemove={handleRemoveLogo}
+                            accept="image/png,image/jpeg,image/webp"
+                            aspect="square"
+                        />
+
+                        <div className="flex justify-end">
+                            <Button
+                                type="save"
+                                onClick={handleSaveLogo}
+                            >
+                                <Save className="mr-2 size-4" />
+                                Save Logo
+                            </Button>
+                        </div>
+                    </div>
+
+                    {/* Institute Head Signature */}
+                    <div className="space-y-3">
+                        <ImageUpload
+                            label="Institute Head Signature"
+                            description="Upload a clear scanned signature. Maximum 2 MB."
+                            preview={signaturePreview}
+                            inputRef={signatureInputRef}
+                            onChange={handleSignatureChange}
+                            onRemove={handleRemoveSignature}
+                            accept="image/png,image/jpeg,image/webp"
+                            aspect="landscape"
+                        />
+
+                        <div className="flex justify-end">
+                            <Button
+                                type="save"
+                                onClick={handleSaveSignature}
+                            >
+                                <Save className="mr-2 size-4" />
+                                Save Signature
+                            </Button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div >
     );
 }

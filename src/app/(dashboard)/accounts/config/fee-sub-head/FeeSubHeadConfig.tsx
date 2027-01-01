@@ -14,7 +14,7 @@ import {
 import { getApiErrorMessage } from "@/lib/ApiErrorHandle";
 
 import {
-    useGetAllFeeSubHeadConfigurationsQuery,
+    useGetAllFeeSubHeadConfigurationsGroupQuery,
     useCreateFeeSubHeadConfigurationMutation,
     useUpdateFeeSubHeadConfigurationMutation,
     useDeleteFeeSubHeadConfigurationMutation,
@@ -33,7 +33,7 @@ export default function FeeSubHeadConfig() {
     const [pageSize, setPageSize] = useState(defaultPagination.pageSize);
 
     const { data: feeSubHeadConfigsData } =
-        useGetAllFeeSubHeadConfigurationsQuery({
+        useGetAllFeeSubHeadConfigurationsGroupQuery({
             page,
             pageSize,
         });
@@ -63,7 +63,7 @@ export default function FeeSubHeadConfig() {
 
     const [selectedFeeSubHeadConfig, setSelectedFeeSubHeadConfig] =
         useState<IFeeSubHeadConfig | null>(null);
-
+    console.log(selectedFeeSubHeadConfig)
     // Create Fee Sub Head Configuration
     const handleCreate = () => {
         setSelectedFeeSubHeadConfig(null);
@@ -155,20 +155,25 @@ export default function FeeSubHeadConfig() {
             ),
         },
         {
-            key: "feeSubHeadName",
+            key: "feeSubHeads",
             header: "Fee Sub Head Name",
             className: "min-w-[220px]",
             render: (value) => (
                 <div className="flex flex-wrap gap-2">
-                    <span className="rounded-md bg-primary/10 px-3 py-1 text-sm font-medium text-primary"                    >
-                        {String(value)}
-                    </span>
-
+                    {(Array.isArray(value) ? value : []).map((item) => (
+                        <span
+                            key={item.id}
+                            className="rounded-md bg-primary/10 px-3 py-1 text-sm font-medium text-primary"
+                        >
+                            {item.feeSubHeadName}
+                        </span>
+                    ))}
                 </div>
-
             ),
         },
     ];
+
+    console.log(feeSubHeadConfigsData)
 
     return (
         <div className="space-y-6">
