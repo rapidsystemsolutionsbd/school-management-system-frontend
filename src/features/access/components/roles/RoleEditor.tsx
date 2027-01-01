@@ -12,9 +12,9 @@ import { ConfirmDialog } from "@/components/common/overlay/ConfirmDialog";
 import { ReusableTabs } from "@/components/common/tabs/ReusableTabs";
 import { PageHeader } from "@/components/common/ui/PageHeader";
 import { Skeleton } from "@/components/common/ui/Skeleton";
-import { ErrorState } from "@/components/common/ui/States";
+import { EmptyState, ErrorState } from "@/components/common/ui/States";
 import { Form, FormField, FormTextarea } from "@/components/form";
-import { useCreateAccessRoleMutation, useGetAccessRoleQuery, useUpdateAccessRoleMutation } from "@/lib/api/accessApi";
+import { useCreateAccessRoleMutation, useGetAccessRoleQuery, useGetAccessRolesQuery, useUpdateAccessRoleMutation } from "@/lib/api/accessApi";
 import { ACCESS_CODES } from "../../access.codes";
 import { roleDetailsSchema } from "../../access.schema";
 import type { IAccessRoleDetail } from "../../access.types";
@@ -22,6 +22,7 @@ import { usePermissionCatalog } from "../../catalog";
 import { showFormError } from "../../formErrors";
 import { useAccess } from "../../useAccess";
 import { useDraft, useUnsavedWarning } from "../../useDraft";
+import { useSchoolScope } from "../../useSchoolScope";
 import { PermissionPicker } from "../permissions/PermissionPicker";
 import { SaveBar } from "../SaveBar";
 import { RoleUsers } from "./RoleUsers";
@@ -34,9 +35,12 @@ interface IRoleDetails {
 /** Creates a role, or edits the one with `id`. */
 export function RoleEditor({ id }: { id?: string }) {
     const { data: role, error, isLoading, refetch } = useGetAccessRoleQuery(id!, { skip: !id });
-    const catalog = usePermissionCatalog();
+    const { isSuperAdmin, tenantId, withSchool } = useSchoolScope();
+    const catalog = usePermissionCatalog(tenantId);
+    // A super admin can open any school's role, but its permissions must come from that school's list.
+    const schoolRoles = useGetAccessRolesQuery({ tenantId }, { skip: !isSuperAdmin || !id });
 
-    const failure = error ?? catalog.error;
+    const failure = error ?? catalog.error ?? schoolRoles.error;
 
     if (failure)
         return (
@@ -48,13 +52,27 @@ export function RoleEditor({ id }: { id?: string }) {
                 }}
             />
         );
-    if (isLoading || catalog.isLoading || (id && !role)) return <Skeleton rows={5} />;
+    if (isLoading || catalog.isLoading || schoolRoles.isLoading || (id && !role)) return <Skeleton rows={5} />;
 
-    return <RoleForm key={id ?? "new"} role={id ? role : undefined} catalog={catalog} />;
+    if (id && schoolRoles.data && !schoolRoles.data.some((item) => item.id === id))
+        return (
+            <EmptyState
+                title="This role belongs to another school"
+                description="Choose its school on the Roles screen, then open the role again."
+                action={
+                    <Link href={withSchool("/users/roles")} className="text-primary text-sm font-medium underline">
+                        Go to Roles
+                    </Link>
+                }
+            />
+        );
+
+    return <RoleForm key={`${tenantId ?? "own"}-${id ?? "new"}`} role={id ? role : undefined} catalog={catalog} />;
 }
 
 function RoleForm({ role, catalog }: { role?: IAccessRoleDetail; catalog: ReturnType<typeof usePermissionCatalog> }) {
     const router = useRouter();
+    const { tenantId, withSchool } = useSchoolScope();
     const { can, hasFullAccess, roleIds } = useAccess();
     const [createRole, { isLoading: isCreating }] = useCreateAccessRoleMutation();
     const [updateRole, { isLoading: isUpdating }] = useUpdateAccessRoleMutation();
@@ -85,9 +103,9 @@ function RoleForm({ role, catalog }: { role?: IAccessRoleDetail; catalog: Return
                 form.reset(values);
                 toast.success(`Role ${body.name} was saved.`);
             } else {
-                const created = await createRole(body).unwrap();
+                const created = await createRole({ ...body, tenantId }).unwrap();
                 toast.success(`Role ${body.name} was created.`);
-                router.replace(`/users/roles/${created.id}`);
+                router.replace(withSchool(`/users/roles/${created.id}`));
             }
         } catch (error) {
             showFormError(error, form.setError, ["name", "description"]);
@@ -97,7 +115,7 @@ function RoleForm({ role, catalog }: { role?: IAccessRoleDetail; catalog: Return
     const discard = () => {
         form.reset(saved);
         permissions.reset();
-        router.push("/users/roles");
+        router.push(withSchool("/users/roles"));
     };
 
     const count = new Set([...permissions.value, ...catalog.defaults]).size;
@@ -121,7 +139,7 @@ function RoleForm({ role, catalog }: { role?: IAccessRoleDetail; catalog: Return
     return (
         <div className="space-y-6">
             <Link
-                href="/users/roles"
+                href={withSchool("/users/roles")}
                 onClick={(event) => {
                     if (!dirty) return;
                     event.preventDefault();

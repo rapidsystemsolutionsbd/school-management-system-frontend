@@ -5,6 +5,7 @@
 export const ACCESS_CODES = {
     viewPermissions: "Access.Permissioncatalog.Read",
     viewRoles: "Access.Role.Read",
+    viewEndpoints: "Access.Endpoint.Read",
     createRole: "Access.Createrole.Create",
     updateRole: "Access.Updaterole.Update",
     copyRole: "Access.Copyrole.Create",
