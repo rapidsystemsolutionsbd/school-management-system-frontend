@@ -113,8 +113,8 @@ export default function FeeSubHeadConfig() {
         try {
             if (id) {
                 await updateFeeSubHeadConfig({
-                    id,
-                    body: payload,
+                    feeHead: id,
+                    feeSubHead: values.feeSubHead,
                 }).unwrap();
 
                 toast.success(

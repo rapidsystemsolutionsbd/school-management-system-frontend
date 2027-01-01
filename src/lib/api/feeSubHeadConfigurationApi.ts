@@ -48,7 +48,7 @@ export const feeSubHeadConfigurationApi = baseApi.injectEndpoints({
         // Update Fee Sub Head Configuration
         updateFeeSubHeadConfiguration: builder.mutation<
             IFeeSubHeadConfig,
-            { id: string; body: IFeeSubHeadConfigForm }
+            { feeHead: string; feeSubHead: string[] }
         >({
             query: (body) => ({
                 url: "/finance/fee-sub-head-configurations",
