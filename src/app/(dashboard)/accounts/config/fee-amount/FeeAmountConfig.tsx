@@ -6,18 +6,14 @@ import { toast } from "react-toastify";
 import { CalendarDays, ReceiptText, } from "lucide-react";
 import { IStudentFilter, ReusableFilter, } from "@/components/common/filter/ReusableFilter";
 import { getApiErrorMessage } from "@/lib/ApiErrorHandle";
-import { useLazyGetAllFeeAmountsQuery, useUpdateFeeAmountMutation } from "@/lib/api/feeAmountApi";
-import { IFeeAmountConfig } from "./fee-sub-head.types";
+import { useCreateFeeAmountsMutation, useLazyGetAllFeeAmountsQuery, useUpdateFeeAmountMutation } from "@/lib/api/feeAmountApi";
+import { IFeeAmountConfig, IFilterFeeAmount } from "./fee-sub-head.types";
 
 
 
 export default function FeeAmountConfig() {
     const [selectedFilter, setSelectedFilter] = useState<IStudentFilter | null>(null);
 
-    const [getAllFeeAmount, { data: feeSubHeadConfigsData, isFetching }] =
-        useLazyGetAllFeeAmountsQuery();
-
-    console.log({ feeSubHeadConfigsData })
     const [updateFeeAmountConfig, { isLoading: isSaving },] = useUpdateFeeAmountMutation();
 
     // States
@@ -27,24 +23,34 @@ export default function FeeAmountConfig() {
     const [hasSearched, setHasSearched] = useState(false);
 
 
+    const [getFeeAmount, { isFetching }] = useLazyGetAllFeeAmountsQuery();
 
     const handleSearch = async (values: IStudentFilter) => {
         try {
-            const filters = Object.entries(values).map(([key, value]) => ({
-                key,
-                value,
-            }));
+            const filters = Object.entries({
+                classId: values.class,
+                yearId: values.year,
+                versionId: values.version,
+                groupId: values.group,
+            })
+                .filter(([, value]) => value !== undefined && value !== "")
+                .map(([key, value]) => ({
+                    key,
+                    value: String(value),
+                }));
 
-            await getAllFeeAmount({
-                filters,
+            const response = await getFeeAmount({
                 page: 1,
-                pageSize: 20,
+                pageSize: 100,
+                filters,
             }).unwrap();
+            setFeeSubHeadConfigs(response.items)
+            console.log("Generated fee amounts:", response);
 
             setSelectedFilter(values);
             setHasSearched(true);
         } catch (error) {
-            console.error("Failed to load fee amounts:", error);
+            console.error("Failed to fetch fee amounts:", error);
             setHasSearched(false);
         }
     };
@@ -160,7 +166,7 @@ export default function FeeAmountConfig() {
             <ReusableFilter
                 fields={["year", "version", "class", "group"]}
                 onSearch={handleSearch}
-                isSearching={isFetching}
+            // isSearching={isFetching}
             />
 
             {/* Configuration Table */}

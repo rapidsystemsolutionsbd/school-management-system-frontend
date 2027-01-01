@@ -138,6 +138,7 @@ export default function GroupCheckboxDropdown<T extends FieldValues>({
                     <button
                         type="button"
                         aria-expanded={open}
+                        aria-label={`${title}: ${availableSelectedIds.length} selected`}
                         onClick={() => setOpen((previous) => !previous)}
                         className="flex h-full w-full items-center justify-between gap-3 bg-transparent pt-1 text-left text-sm text-foreground outline-none"
                     >
@@ -198,6 +199,7 @@ export default function GroupCheckboxDropdown<T extends FieldValues>({
                                         key={item.id}
                                         type="button"
                                         onClick={() => toggleGroup(item.id)}
+                                        aria-pressed={checked}
                                         className={cn(
                                             "flex w-full items-center gap-3 rounded-md px-3 py-2.5",
                                             "text-left text-sm text-foreground",

@@ -19,7 +19,6 @@ export function buildQueryString(
     });
 
     const queryString = searchParams.toString();
-    console.log(queryString)
     return queryString ? `?${queryString}` : "";
 }
 
@@ -45,6 +44,5 @@ export function buildPaginationQuery(
     });
 
     const queryString = searchParams.toString();
-    console.log(queryString)
     return queryString ? `?${queryString}` : "";
 }

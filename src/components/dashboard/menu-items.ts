@@ -20,12 +20,15 @@ import {
     BookMarked,
     type LucideIcon,
 } from "lucide-react";
+import { ACCESS_CODES } from "@/features/access/access.codes";
 
 export interface MenuItem {
     title: string;
     href?: string;
     icon: LucideIcon;
     children?: MenuItem[];
+    /** Shown only to users with this code, or to super admins. */
+    access?: { code?: string; superAdmin?: boolean };
 }
 
 export const mainMenuItems: MenuItem[] = [
@@ -216,38 +219,32 @@ export const mainMenuItems: MenuItem[] = [
         icon: Network,
     },
     {
-        title: "Users",
-        icon: Users,
+        title: "Access Management",
+        icon: ShieldCheck,
         children: [
             {
-                title: "All Users",
+                title: "Users",
                 href: "/users",
                 icon: UserRound,
+                access: { code: ACCESS_CODES.viewUsers },
             },
             {
                 title: "Roles",
                 href: "/users/roles",
                 icon: ShieldCheck,
+                access: { code: ACCESS_CODES.viewRoles },
             },
             {
-                title: "Permissions",
+                title: "Custom Permissions",
                 href: "/users/permissions",
                 icon: CheckCircle2,
-            },
-            {
-                title: "User Roles",
-                href: "/users/user-roles",
-                icon: UserRound,
-            },
-            {
-                title: "User Permissions",
-                href: "/users/user-permission",
-                icon: ShieldCheck,
+                access: { superAdmin: true },
             },
             {
                 title: "Endpoint Permissions",
                 href: "/users/endpoint-permission",
                 icon: Network,
+                access: { superAdmin: true },
             },
         ],
     },

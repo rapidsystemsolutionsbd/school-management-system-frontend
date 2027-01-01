@@ -149,7 +149,6 @@ export default function StudentDetailsUpdate() {
             form.setValue("section", values.section as string);
             form.setValue("group", values.group as string);
 
-            console.log("Search filters:", values);
 
             // Demo data: replace with your RTK Query response.
             replace(
@@ -193,7 +192,6 @@ export default function StudentDetailsUpdate() {
         form.clearErrors("root.selection");
 
         // Payload contains only students with newly selected photos.
-        console.log("Changed photo payload:", changedPhotos);
 
         // For a multipart/form-data RTK Query mutation:
         const payload = new FormData();

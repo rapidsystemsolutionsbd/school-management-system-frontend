@@ -83,7 +83,6 @@ export default function AddGroupConfiguration({
     const handleFormSubmit = (
         values: IGroupConfigurationForm
     ) => {
-        console.log({ values })
         onSubmit(values, groupItem?.id);
         groupItem?.id
     };

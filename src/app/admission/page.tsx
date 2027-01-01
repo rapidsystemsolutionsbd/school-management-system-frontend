@@ -50,7 +50,6 @@ export default function AdmissionVerification() {
                 brn: Number(brn),
                 dob: new Date(dob).toISOString().split("T")[0],
             }).unwrap();
-            console.log(response)
             const { isExisting } = response;
 
             if (isExisting) {
@@ -72,7 +71,6 @@ export default function AdmissionVerification() {
                     message?: string;
                 };
             };
-            console.log(err)
             setError(true);
         }
     };

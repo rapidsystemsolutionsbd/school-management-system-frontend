@@ -138,7 +138,6 @@ export default function GroupConfigurationPage() {
         values: IGroupConfigurationForm,
         id?: string
     ) => {
-        console.log({ values })
         const payload: IGroupConfigurationForm = {
             classId: values.classId,
             versionId: values.versionId,

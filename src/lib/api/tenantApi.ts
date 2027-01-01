@@ -15,7 +15,29 @@ export const tenantApi = baseApi.injectEndpoints({
                 url: `/admin/Tenants${buildPaginationQuery(params)}`,
                 method: "GET",
             }),
-            providesTags: ["Period"],
+            providesTags: ["Tenant"],
+        }),
+
+        getTenantById: builder.query<
+            IApiResponse<ITenant>,
+            string
+        >({
+            query: (tenantId) => ({
+                url: `/admin/Tenants/${tenantId}`,
+                method: "GET",
+            }),
+            providesTags: ["Tenant"],
+        }),
+
+        getTenantBySubdomain: builder.query<
+            IApiResponse<ITenant>,
+            string
+        >({
+            query: (subdomain) => ({
+                url: `/admin/Tenants/subdomain/${subdomain}`,
+                method: "GET",
+            }),
+            providesTags: ["Tenant"],
         }),
 
 
@@ -34,5 +56,7 @@ export const tenantApi = baseApi.injectEndpoints({
 
 export const {
     useGetAllTenantsQuery,
+    useGetTenantByIdQuery,
+    useGetTenantBySubdomainQuery,
     useCreateTenantMutation,
 } = tenantApi;

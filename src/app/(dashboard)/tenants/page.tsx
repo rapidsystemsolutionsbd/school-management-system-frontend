@@ -49,7 +49,6 @@ export default function TenantsPage() {
         },
     };
 
-    console.log({ tenantsData })
     const [createTenant, { isLoading: isCreating }] =
         useCreateTenantMutation();
 

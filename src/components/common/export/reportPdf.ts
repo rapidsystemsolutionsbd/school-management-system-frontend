@@ -3,6 +3,49 @@ import { ReportConfig } from "@/app/(dashboard)/students/reports/report.types";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 
+async function registerHelveticaCompressed(pdf: jsPDF) {
+    const loadFont = async (url: string) => {
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error(`Failed to load font: ${url}`);
+        }
+
+        const buffer = await response.arrayBuffer();
+        const bytes = new Uint8Array(buffer);
+
+        let binary = "";
+
+        bytes.forEach((byte) => {
+            binary += String.fromCharCode(byte);
+        });
+
+        return btoa(binary);
+    };
+
+    const regular = await loadFont(
+        "/fonts/HelveticaCompressed.ttf"
+    );
+
+    const bold = await loadFont(
+        "/fonts/HelveticaCompressed-Bold.ttf"
+    );
+
+    pdf.addFileToVFS("HelveticaCompressed.ttf", regular);
+    pdf.addFont(
+        "HelveticaCompressed.ttf",
+        "HelveticaCompressed",
+        "normal"
+    );
+
+    pdf.addFileToVFS("HelveticaCompressed-Bold.ttf", bold);
+    pdf.addFont(
+        "HelveticaCompressed-Bold.ttf",
+        "HelveticaCompressed",
+        "bold"
+    );
+}
+
 async function loadImage(src: string): Promise<HTMLImageElement> {
     return new Promise((resolve, reject) => {
         const image = new Image();
@@ -51,12 +94,11 @@ export async function downloadReportPdf<T extends object>(
         format: "a4",
     });
 
+    await registerHelveticaCompressed(pdf);
     const pageWidth = pdf.internal.pageSize.getWidth();
     const pageHeight = pdf.internal.pageSize.getHeight();
 
-    const logoUrl =
-        config.logoUrl ??
-        "https://cchs.edu.bd/assets/logo-DR7j1HNk.jpg";
+    const logoUrl = config.logoUrl ?? "https://cchs.edu.bd/assets/logo-DR7j1HNk.jpg";
 
     let logoData: string | undefined;
     let watermarkData: string | undefined;
@@ -69,8 +111,11 @@ export async function downloadReportPdf<T extends object>(
     } catch (error) {
         console.error("PDF logo loading failed:", error);
     }
-    pdf.setFont("helvetica", "bold");
-    pdf.setFontSize(18);
+    // pdf.setFont("HelveticaCompressed", "normal");
+    // pdf.setFontSize(18);
+    // pdf.setTextColor(37, 99, 235);
+    pdf.setFont("HelveticaCompressed", "normal");
+    pdf.setFontSize(20);
     pdf.setTextColor(37, 99, 235);
     pdf.text(config.schoolName, pageWidth / 2, 14, {
         align: "center",
@@ -80,46 +125,108 @@ export async function downloadReportPdf<T extends object>(
         pdf.addImage(logoData, "PNG", 12, 7, 20, 20);
     }
 
-    pdf.setFont("helvetica", "normal");
-    pdf.setFontSize(9);
-    pdf.setTextColor(100, 116, 139);
+    pdf.setFont("HelveticaCompressed", "normal");
+    pdf.setFontSize(13);
+    pdf.setTextColor(15, 23, 42);
 
     if (config.schoolAddress) {
-        pdf.text(config.schoolAddress, pageWidth / 2, 20, {
+        pdf.text(config.schoolAddress, pageWidth / 2, 19, {
             align: "center",
         });
     }
 
-    pdf.setDrawColor(37, 99, 235);
-    pdf.line(12, 29, pageWidth - 12, 29);
-
-    pdf.setFont("helvetica", "bold");
-    pdf.setFontSize(13);
+    pdf.setFont("HelveticaCompressed");
+    pdf.setFontSize(15);
     pdf.setTextColor(15, 23, 42);
-    pdf.text(config.title, pageWidth / 2, 37, {
+    pdf.text(config.title, pageWidth / 2, 25, {
         align: "center",
     });
 
+    pdf.setDrawColor(37, 99, 235);
+    pdf.line(12, 27, pageWidth - 12, 27);
+
     const metadata = config.metadata ?? [];
-    const metadataY = 45;
-    const metadataWidth = (pageWidth - 24) / Math.max(metadata.length, 1);
+    const metadataY = 30;
 
-    pdf.setFont("helvetica", "normal");
-    pdf.setFontSize(9);
+    let tableStartY = metadataY;
 
-    metadata.forEach((item, index) => {
-        const x = 12 + index * metadataWidth;
+    if (metadata.length > 0) {
+        autoTable(pdf, {
+            head: [
+                metadata.map((item) => item.label),
+            ],
+            body: [
+                metadata.map((item) => String(item.value ?? "-")),
+            ],
+            startY: metadataY,
+            margin: { left: 12, right: 12 },
+            theme: "grid",
+            styles: {
+                font: "helvetica",
+                fontSize: 12,
+                cellPadding: 1,
+                halign: "center",
+                valign: "middle",
+                lineColor: [200, 200, 200],
+                lineWidth: 0.2,
+            },
+            headStyles: {
+                fontStyle: "bold",
+                fillColor: [240, 240, 240],
+                textColor: [30, 30, 30],
+            },
+            bodyStyles: {
+                textColor: [50, 50, 50],
+            },
+        });
 
-        pdf.text(
-            `${item.label}: ${item.value}`,
-            x,
-            metadataY,
-            { maxWidth: metadataWidth - 3 }
+        tableStartY =
+            (pdf as jsPDF & { lastAutoTable: { finalY: number } })
+                .lastAutoTable.finalY + 5;
+    }
+
+    function drawFooter(
+        pdf: jsPDF,
+        pageWidth: number,
+        pageHeight: number,
+        watermarkData?: string
+    ) {
+        if (watermarkData) {
+            pdf.addImage(
+                watermarkData,
+                "PNG",
+                pageWidth / 2 - 40,
+                pageHeight / 2 - 40,
+                80,
+                80
+            );
+        }
+
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(10);
+        pdf.setTextColor(100, 116, 139);
+
+        // Footer separator
+        pdf.setDrawColor(37, 99, 235);
+        pdf.setLineWidth(0.3);
+
+        pdf.line(
+            12,
+            pageHeight - 14,
+            pageWidth - 12,
+            pageHeight - 14
         );
-    });
+
+        // Footer branding
+        pdf.text(
+            "Powered By Ediniq.com",
+            12,
+            pageHeight - 8
+        );
+    }
 
     autoTable(pdf, {
-        startY: metadataY + 6,
+        startY: tableStartY,
         head: [
             config.columns.map((column) => column.header),
         ],
@@ -135,16 +242,16 @@ export async function downloadReportPdf<T extends object>(
         theme: "grid",
         styles: {
             font: "helvetica",
-            fontSize: 8,
-            cellPadding: 2.5,
+            fontSize: 12,
+            cellPadding: 1.5,
             textColor: [30, 41, 59],
             lineColor: [203, 213, 225],
             lineWidth: 0.15,
             overflow: "linebreak",
         },
         headStyles: {
-            fillColor: [255, 255, 255],
-            textColor: [0, 0, 0],
+            fillColor: [240, 240, 240],
+            textColor: [30, 30, 30],
             fontStyle: "bold",
         },
         alternateRowStyles: {
@@ -158,38 +265,34 @@ export async function downloadReportPdf<T extends object>(
         },
 
 
-
-        didDrawPage: (data) => {
-            if (watermarkData) {
-                pdf.addImage(
-                    watermarkData,
-                    "PNG",
-                    pageWidth / 2 - 40,
-                    pageHeight / 2 - 40,
-                    80,
-                    80
-                );
-            }
-
-            pdf.setFont("helvetica", "normal");
-            pdf.setFontSize(8);
-            pdf.setTextColor(100, 116, 139);
-
-            pdf.text(
-                config.footerText ?? config.schoolName,
-                12,
-                pageHeight - 8,
-                { maxWidth: pageWidth - 45 }
-            );
-
-            pdf.text(
-                `Page ${data.pageNumber}`,
-                pageWidth - 12,
-                pageHeight - 8,
-                { align: "right" }
+        didDrawPage: () => {
+            drawFooter(
+                pdf,
+                pageWidth,
+                pageHeight,
+                watermarkData
             );
         },
     });
+    // Generate total page count after all tables
+    const totalPages = pdf.getNumberOfPages();
 
+    // Add page numbers to every page
+    for (let page = 1; page <= totalPages; page++) {
+        pdf.setPage(page);
+
+        pdf.setFont("helvetica", "normal");
+        pdf.setFontSize(10);
+        pdf.setTextColor(100, 116, 139);
+
+        pdf.text(
+            `Page ${page} of ${totalPages}`,
+            pageWidth - 12,
+            pageHeight - 8,
+            { align: "right" }
+        );
+    }
+
+    // Download PDF
     pdf.save(`${config.fileName}.pdf`);
 }

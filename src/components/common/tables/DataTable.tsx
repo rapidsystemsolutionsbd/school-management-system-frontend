@@ -54,19 +54,23 @@ export interface DataTableProps<T extends object> {
     rowKey?: keyof T;
     className?: string;
     pagination: TablePaginationConfig;
+    /** Own buttons for the Actions column, instead of `actions`. */
+    rowActions?: (row: T) => React.ReactNode;
+    /** When given, rows are shown as these cards on small screens. */
+    mobileCard?: (row: T) => React.ReactNode;
 }
 
 /* =========================
    DataTable
 ========================= */
 
-export function DataTable<T extends object>({ data, columns, actions, loading = false, emptyMessage = "No data found.", rowKey, className, pagination }: DataTableProps<T>) {
+export function DataTable<T extends object>({ data, columns, actions, loading = false, emptyMessage = "No data found.", rowKey, className, pagination, rowActions, mobileCard }: DataTableProps<T>) {
 
     /* =========================
        Actions
     ========================= */
 
-    const hasActions = !!actions && (!!actions.view || !!actions.edit || !!actions.delete || !!actions.print);
+    const hasActions = !!rowActions || (!!actions && (!!actions.view || !!actions.edit || !!actions.delete || !!actions.print));
 
 
     return (
@@ -75,7 +79,17 @@ export function DataTable<T extends object>({ data, columns, actions, loading = 
                 Table Wrapper
             ========================= */}
 
-            <div className="w-full overflow-x-auto">
+            {mobileCard && !loading && data.length > 0 && (
+                <ul className="divide-border divide-y md:hidden">
+                    {data.map((row, index) => (
+                        <li key={rowKey ? String(row[rowKey]) : index} className="p-4">
+                            {mobileCard(row)}
+                        </li>
+                    ))}
+                </ul>
+            )}
+
+            <div className={cn("w-full overflow-x-auto", mobileCard && !loading && data.length > 0 && "hidden md:block")}>
                 <table className="w-full min-w-max border-collapse">
                     {/* =========================
                         Header
@@ -115,20 +129,33 @@ export function DataTable<T extends object>({ data, columns, actions, loading = 
                             </tr>
                         ) : (
                             data.map((row, index) => {
+                                const serialNumber =
+                                    (pagination.page - 1) * pagination.pageSize + index + 1;
                                 const rowId = rowKey ? String(row[rowKey]) : index;
 
                                 return (
-                                    <tr key={rowId} className="border-border hover:bg-muted-background/50 border-b transition-colors last:border-b-0">
+                                    <tr key={index} className="border-border hover:bg-muted-background/50 border-b transition-colors last:border-b-0">
                                         {/* =========================
                                                 Columns
                                             ========================= */}
-
                                         {columns.map((column) => {
                                             const value = row[column.key as keyof T];
 
                                             return (
-                                                <td key={String(column.key)} className={cn("px-4 py-3", "text-sm", "text-foreground", column.className)}>
-                                                    {column.render ? column.render(value, row, index) : String(value ?? "-")}
+                                                <td
+                                                    key={String(column.key)}
+                                                    className={cn(
+                                                        "px-4 py-3",
+                                                        "text-sm",
+                                                        "text-foreground",
+                                                        column.className
+                                                    )}
+                                                >
+                                                    {column.key === "sl"
+                                                        ? serialNumber
+                                                        : column.render
+                                                            ? column.render(value, row, index)
+                                                            : String(value ?? "-")}
                                                 </td>
                                             );
                                         })}
@@ -140,6 +167,8 @@ export function DataTable<T extends object>({ data, columns, actions, loading = 
                                         {hasActions && (
                                             <td className="px-4 py-3">
                                                 <div className="flex items-center justify-end gap-1">
+                                                    {rowActions?.(row)}
+
                                                     {/* View */}
 
                                                     {actions?.view && (
