@@ -59,6 +59,8 @@ export interface IRoleSave {
 
 export interface IAccessUser {
     id: string;
+    tenantId: string;
+    schoolName: string;
     email: string;
     fullName: string;
     isActive: boolean;
@@ -77,6 +79,7 @@ export interface IAccessUserQuery {
     search?: string;
     roleId?: string;
     isActive?: boolean;
+    tenantId?: string;
 }
 
 export interface IAccessUserCreate {
@@ -90,4 +93,17 @@ export interface IAccessUserUpdate {
     fullName: string;
     isActive: boolean;
     isSchoolAdmin?: boolean;
+}
+
+export interface IApiEndpoint {
+    id: string;
+    method: string;
+    url: string;
+    group: string;
+    name: string;
+    code: string;
+    type: PermissionType;
+    canBeGranted: boolean;
+    isDefault: boolean;
+    isPublic: boolean;
 }

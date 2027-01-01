@@ -13,7 +13,8 @@ interface ImageUploadProps {
     preview: string | null;
     inputRef: React.RefObject<HTMLInputElement | null>;
     onChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
-    onRemove: () => void;
+    /** Leave out when there is nothing that can be removed. */
+    onRemove?: () => void;
     accept?: string;
     aspect?: "square" | "landscape";
 }
@@ -91,13 +92,17 @@ export default function ImageUpload({
                         <Button
                             type="submit"
                             size="sm"
-                            onClick={() => inputRef.current?.click()}
+                            onClick={(event) => {
+                                // The button sits inside a form, which choosing a file must not submit.
+                                event.preventDefault();
+                                inputRef.current?.click();
+                            }}
                         >
                             <Upload className="mr-2 size-4" />
                             {preview ? "Change Image" : "Choose Image"}
                         </Button>
 
-                        {preview && (
+                        {preview && onRemove && (
                             <Button
                                 type="cancel"
                                 size="sm"

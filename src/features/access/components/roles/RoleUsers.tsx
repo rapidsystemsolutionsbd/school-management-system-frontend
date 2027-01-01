@@ -16,6 +16,7 @@ import { useAddRoleUsersMutation, useGetAccessUsersQuery, useRemoveRoleUserMutat
 import { ACCESS_CODES } from "../../access.codes";
 import type { IAccessRoleDetail, IUserRef } from "../../access.types";
 import { useAccess } from "../../useAccess";
+import { useSchoolScope } from "../../useSchoolScope";
 
 export function RoleUsers({ role }: { role: IAccessRoleDetail }) {
     const { can, hasFullAccess, userId } = useAccess();
@@ -86,7 +87,10 @@ function AddRoleUsersModal({ role, onClose }: { role: IAccessRoleDetail; onClose
     const [search, setSearch] = useState("");
     const [chosen, setChosen] = useState<string[]>([]);
     const deferredSearch = useDeferredValue(search.trim());
-    const { data, error, isLoading } = useGetAccessUsersQuery({ page: 1, pageSize: 50, search: deferredSearch || undefined });
+    // Only the role's own school. A super admin's list would otherwise hold everyone, so the platform is named too.
+    const scope = useSchoolScope();
+    const tenantId = scope.isSuperAdmin ? (scope.tenantId ?? scope.platformTenantId) : undefined;
+    const { data, error, isLoading } = useGetAccessUsersQuery({ page: 1, pageSize: 50, search: deferredSearch || undefined, tenantId });
     const [addUsers, { isLoading: isAdding }] = useAddRoleUsersMutation();
 
     const candidates = data?.items.filter((user) => !role.users.some((member) => member.id === user.id) && (hasFullAccess || user.id !== userId)) ?? [];

@@ -139,5 +139,6 @@ export const baseApi = createApi({
         "AccessRole",
         "Permission",
         "MyAccess",
+        "School",
     ],
 });

@@ -15,6 +15,8 @@ import { EmptyState, ErrorState } from "@/components/common/ui/States";
 import { FormField, FormSelect } from "@/components/form";
 import { useGetAccessRolesQuery, useGetAccessUsersQuery } from "@/lib/api/accessApi";
 import { ACCESS_CODES } from "../../access.codes";
+import { SchoolSelect } from "../SchoolSelect";
+import { useSchoolScope } from "../../useSchoolScope";
 import type { IAccessUser } from "../../access.types";
 import { RoleChips, StatusBadges } from "./UserBadges";
 import { UserActionButtons } from "./UserActionButtons";
@@ -34,7 +36,15 @@ const STATUS_OPTIONS = [
 ];
 
 export function UsersList() {
+    const { tenantId } = useSchoolScope();
+
+    // A new school starts with fresh filters and pages, and never shows the previous school's rows.
+    return <SchoolUsers key={tenantId ?? "platform"} />;
+}
+
+function SchoolUsers() {
     const router = useRouter();
+    const { isSuperAdmin, tenantId, withSchool } = useSchoolScope();
     const rules = useUserRules();
     const actions = useUserActions();
     const { can } = rules.access;
@@ -49,13 +59,14 @@ export function UsersList() {
     const page = paging.key === filterKey ? paging.page : 1;
     const setPage = (next: number) => setPaging({ key: filterKey, page: next });
 
-    const { data: roles = [] } = useGetAccessRolesQuery(undefined, { skip: !can(ACCESS_CODES.viewRoles) });
+    const { data: roles = [] } = useGetAccessRolesQuery({ tenantId }, { skip: !can(ACCESS_CODES.viewRoles) });
     const { data, error, isLoading, isFetching, refetch } = useGetAccessUsersQuery({
         page,
         pageSize,
         search: deferredSearch || undefined,
         roleId: roleId || undefined,
         isActive: status ? status === "active" : undefined,
+        tenantId,
     });
 
     // Deleting the last row of the last page leaves us past the end.
@@ -64,14 +75,14 @@ export function UsersList() {
     const [drawer, setDrawer] = useState<{ user?: IAccessUser } | null>(null);
     const filtered = !!(search || roleId || status);
 
-    const buttons = (user: IAccessUser) => <UserActionButtons user={user} rules={rules} actions={actions} onView={() => router.push(`/users/${user.id}`)} onEdit={() => setDrawer({ user })} />;
+    const buttons = (user: IAccessUser) => <UserActionButtons user={user} rules={rules} actions={actions} onView={() => router.push(withSchool(`/users/${user.id}`))} onEdit={() => setDrawer({ user })} />;
 
     const identity = (user: IAccessUser) => (
         <div className="flex min-w-0 items-center gap-3">
             <Avatar name={user.fullName} />
             <div className="min-w-0">
                 {can(ACCESS_CODES.viewUser) ? (
-                    <Link href={`/users/${user.id}`} className="text-foreground hover:text-primary focus-visible:ring-ring block truncate rounded-sm font-semibold focus-visible:ring-2 focus-visible:outline-none">
+                    <Link href={withSchool(`/users/${user.id}`)} className="text-foreground hover:text-primary focus-visible:ring-ring block truncate rounded-sm font-semibold focus-visible:ring-2 focus-visible:outline-none">
                         {user.fullName}
                     </Link>
                 ) : (
@@ -82,17 +93,23 @@ export function UsersList() {
         </div>
     );
 
+    // A super admin also sees the School column, so the others are narrower to keep the actions on screen.
+    const width = isSuperAdmin ? { user: "w-36 2xl:w-56", other: "w-24 2xl:w-36" } : { user: "w-40 xl:w-56 2xl:w-96", other: "w-24 xl:w-36 2xl:w-64" };
+    const className = isSuperAdmin ? "px-2" : undefined;
+
     const columns: TableColumn<IAccessUser>[] = [
-        { key: "fullName", header: "User", render: (_value, user) => <div className="w-44 xl:w-64 2xl:w-96">{identity(user)}</div> },
-        { key: "roles", header: "Roles", render: (_value, user) => <div className="w-28 xl:w-40 2xl:w-64"><RoleChips roles={user.roles} /></div> },
-        { key: "isActive", header: "Status", render: (_value, user) => <div className="w-28 xl:w-40 2xl:w-64"><StatusBadges user={user} /></div> },
+        { key: "fullName", header: "User", className, render: (_value, user) => <div className={width.user}>{identity(user)}</div> },
+        ...(isSuperAdmin ? [{ key: "schoolName", header: "School", className, render: (_value: unknown, user: IAccessUser) => <div className={`${width.other} break-words`}>{user.schoolName}</div> }] : []),
+        { key: "roles", header: "Roles", className, render: (_value, user) => <div className={width.other}><RoleChips roles={user.roles} /></div> },
+        { key: "isActive", header: "Status", className, render: (_value, user) => <div className={width.other}><StatusBadges user={user} /></div> },
     ];
 
     const addButton = can(ACCESS_CODES.createUser) && <Button onClick={() => setDrawer({})}>Add user</Button>;
 
     return (
         <div className="space-y-6">
-            <PageHeader title="Users" description="The people who can sign in to your school, and what role each one has." action={addButton} />
+            <PageHeader title="Users" description={isSuperAdmin && !tenantId ? "The people who can sign in, across all schools." : "The people who can sign in to the school, and what role each one has."} action={addButton} />
+            <SchoolSelect />
 
             <FormProvider {...form}>
                 <form role="search" onSubmit={(event) => event.preventDefault()} className="border-border bg-card grid grid-cols-1 gap-5 rounded-xl border p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-4">
@@ -133,6 +150,7 @@ export function UsersList() {
                         mobileCard={(user) => (
                             <div className="space-y-3">
                                 {identity(user)}
+                                {isSuperAdmin && <p className="text-muted text-xs">School: {user.schoolName}</p>}
                                 <StatusBadges user={user} />
                                 <RoleChips roles={user.roles} />
                                 <div className="flex flex-wrap gap-1">{buttons(user)}</div>
