@@ -3,7 +3,7 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
-export type ButtonType = "submit" | "cancel" | "reset" | "search";
+export type ButtonType = "submit" | "save" | "cancel" | "reset" | "search";
 
 export type ButtonSize = "sm" | "md" | "lg";
 
@@ -60,30 +60,6 @@ const baseStyles = `
     disabled:opacity-50
 `;
 
-// const baseStyles = `
-//     inline-flex
-//     items-center
-//     justify-center
-//     gap-2
-//     font-medium
-//     text-center
-//     leading-5
-//     rounded-md
-//     cursor-pointer
-//     transition-all
-//     duration-200
-//     ease-in-out
-//     active:translate-y-0
-//     active:scale-[0.95]
-//     focus:outline-none
-//     disabled:pointer-events-none
-//     disabled:cursor-not-allowed
-//     disabled:opacity-50
-//     text-white
-//     bg-gradient-to-r
-//     hover:bg-gradient-to-br
-//     shadow
-// `;
 
 /* --------------------------------
  * Button Type Styles
@@ -91,6 +67,13 @@ const baseStyles = `
 
 const typeStyles: Record<ButtonType, string> = {
     submit: `
+        from-primary-500
+        via-primary-600
+        to-primary-700
+        shadow-primary-500/50
+        dark:shadow-primary-800/80
+    `,
+    save: `
         from-primary-500
         via-primary-600
         to-primary-700
@@ -138,6 +121,7 @@ const sizeStyles: Record<ButtonSize, string> = {
 
 const buttonText: Record<ButtonType, string> = {
     submit: "Save",
+    save: "Save",
     cancel: "Cancel",
     reset: "Reset",
     search: "Search",
@@ -147,8 +131,18 @@ const buttonText: Record<ButtonType, string> = {
  * Button Component
  * -------------------------------- */
 
-export function Button({ type = "submit", size = "md", loading = false, loadingText, disabled, children, className, ...props }: ButtonProps) {
-    const htmlType = type === "cancel" || type === "search" ? "button" : type;
+export function Button({
+    type = "submit",
+    size = "md",
+    loading = false,
+    loadingText,
+    disabled,
+    children,
+    className,
+    ...props
+}: ButtonProps) {
+
+    const htmlType = type === "save" || type === "cancel" || type === "search" ? "button" : type;
 
     return (
         <button

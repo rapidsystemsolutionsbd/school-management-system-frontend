@@ -161,7 +161,7 @@ export function StudentInfoModal({
 
                         <div className="rounded-xl border border-border
                             bg-card p-4 shadow-sm sm:p-6">
-                            <StudentBasicInfo />
+                            <StudentBasicInfo isEdit={true} />
                         </div>
 
                         <div className="rounded-xl border border-border

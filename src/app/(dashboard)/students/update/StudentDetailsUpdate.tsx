@@ -23,6 +23,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { IStudentFilter, ReusableFilter } from "@/components/common/filter/ReusableFilter";
 import Image from "next/image";
 import { StudentInfoModal } from "./StudentInfoModal";
+import { useLazyGetAllStudentsShortListQuery } from "@/lib/api/studentApi";
+import { getImageUrl } from "@/utils/imageUrl";
 
 // --------------------------------------------------
 // Types and validation
@@ -68,49 +70,16 @@ const photoUpdateSchema = z.object({
 // Replace this with your RTK Query response.
 // --------------------------------------------------
 
-const demoStudents: IPhotoStudent[] = [
-    {
-        studentId: "2026-001",
-        roll: "1",
-        name: "Rahim Ahmed",
-        fatherName: "Karim Ahmed",
-        motherName: "Fatema Begum",
-        currentPhoto: "",
-        photoFile: null,
-    },
-    {
-        studentId: "2026-002",
-        roll: "2",
-        name: "Nusrat Jahan",
-        fatherName: "Abdul Hakim",
-        motherName: "Salma Begum",
-        currentPhoto: "",
-        photoFile: null,
-    },
-    {
-        studentId: "2026-003",
-        roll: "3",
-        name: "Sabbir Hossain",
-        fatherName: "Jamal Hossain",
-        motherName: "Rokeya Begum",
-        currentPhoto: "",
-        photoFile: null,
-    },
-    {
-        studentId: "2026-004",
-        roll: "4",
-        name: "Priya Akter",
-        fatherName: "Bimal Chandra",
-        motherName: "Mita Rani",
-        currentPhoto: "",
-        photoFile: null,
-    },
-];
+
 
 export default function StudentDetailsUpdate() {
     const [hasSearched, setHasSearched] = useState(false);
-    const [isSearching, setIsSearching] = useState(false);
     const [editingStudent, setEditingStudent] = useState<any>(null);
+
+    const [
+        getStudentInfo,
+        { isFetching: isSearching },
+    ] = useLazyGetAllStudentsShortListQuery();
 
     const form = useForm<IPhotoUpdateForm>({
         resolver: zodResolver(
@@ -124,6 +93,8 @@ export default function StudentDetailsUpdate() {
         },
         mode: "onBlur",
     });
+
+
 
     const { fields, replace } = useFieldArray({
         control: form.control,
@@ -140,20 +111,41 @@ export default function StudentDetailsUpdate() {
     // --------------------------------------------------
 
     const handleSearch = async (values: IStudentFilter) => {
-        setIsSearching(true);
         setHasSearched(false);
 
         try {
-            // Save selected filters in the parent form.
             form.setValue("year", values.year as string);
             form.setValue("section", values.section as string);
             form.setValue("group", values.group as string);
 
+            const filters = Object.entries({
+                year: values.year,
+                section: values.section,
+                group: values.group,
+            })
+                .filter(([, value]) => Boolean(value))
+                .map(([key, value]) => ({
+                    key,
+                    value: String(value),
+                }));
 
-            // Demo data: replace with your RTK Query response.
+            const response = await getStudentInfo({
+                filters,
+                page: 1,
+                pageSize: 200,
+            }).unwrap();
+
+            // Assuming API response is IApiResponse<IStudent[]>
+            const students = response.items ?? [];
+
             replace(
-                demoStudents.map((student) => ({
-                    ...student,
+                students.map((student) => ({
+                    studentId: student.studentId,
+                    roll: String(student.roll ?? ""),
+                    name: student.name ?? "",
+                    fatherName: student.fatherName ?? "",
+                    motherName: student.motherName ?? "",
+                    currentPhoto: getImageUrl(student.photoURL ?? ""),
                     photoFile: null,
                 }))
             );
@@ -162,8 +154,6 @@ export default function StudentDetailsUpdate() {
         } catch (error) {
             console.error("Failed to load students:", error);
             replace([]);
-        } finally {
-            setIsSearching(false);
         }
     };
 
@@ -222,9 +212,9 @@ export default function StudentDetailsUpdate() {
             <div className="w-full space-y-5">
 
 
-                {/* Search filters */}
+
                 <ReusableFilter
-                    fields={["year", "section", "group"]}
+                    fields={["year", "class", "section", "group"]}
                     onSearch={handleSearch}
                     isSearching={isSearching}
                 />
@@ -311,7 +301,7 @@ export default function StudentDetailsUpdate() {
                                                     <button
                                                         type="button"
                                                         onClick={() => setEditingStudent(student)}
-                                                        className="inline-flex items-center gap-2 text-primary"
+                                                        className="inline-flex items-center gap-2 text-primary cursor-pointer"
                                                     >
                                                         <Pencil className="size-4" />
                                                         Update
@@ -371,7 +361,6 @@ export default function StudentDetailsUpdate() {
                         console.log("Student ID:", studentId);
                         console.log("Updated values:", values);
 
-                        // RTK Query mutation এখানে call করবে।
 
                         setEditingStudent(null);
                     }}
