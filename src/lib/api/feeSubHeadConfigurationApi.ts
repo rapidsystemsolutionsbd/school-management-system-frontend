@@ -20,6 +20,17 @@ export const feeSubHeadConfigurationApi = baseApi.injectEndpoints({
             }),
             providesTags: ["FeeSubHeadConfiguration"],
         }),
+        // Get All Fee Sub Head Configurations
+        getAllFeeSubHeadConfigurationsGroup: builder.query<
+            IApiResponse<IFeeSubHeadConfig[]>,
+            IApiPaginationRequest | void
+        >({
+            query: (params) => ({
+                url: `/finance/fee-sub-head-configurations/cascade${buildPaginationQuery(params)}`,
+                method: "GET",
+            }),
+            providesTags: ["FeeSubHeadConfiguration"],
+        }),
 
         // Create Fee Sub Head Configuration
         createFeeSubHeadConfiguration: builder.mutation<
@@ -37,7 +48,7 @@ export const feeSubHeadConfigurationApi = baseApi.injectEndpoints({
         // Update Fee Sub Head Configuration
         updateFeeSubHeadConfiguration: builder.mutation<
             IFeeSubHeadConfig,
-            { id: string; body: IFeeSubHeadConfigForm }
+            { feeHead: string; feeSubHead: string[] }
         >({
             query: (body) => ({
                 url: "/finance/fee-sub-head-configurations",
@@ -76,6 +87,7 @@ export const feeSubHeadConfigurationApi = baseApi.injectEndpoints({
 
 export const {
     useGetAllFeeSubHeadConfigurationsQuery,
+    useGetAllFeeSubHeadConfigurationsGroupQuery,
     useCreateFeeSubHeadConfigurationMutation,
     useUpdateFeeSubHeadConfigurationMutation,
     useGetFeeSubHeadConfigurationByFeeHeadIdQuery,

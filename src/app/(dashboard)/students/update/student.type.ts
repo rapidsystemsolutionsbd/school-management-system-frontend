@@ -64,3 +64,13 @@ export interface IStudent {
     permanentVillageRoad?: string;
     permanentHouseNo?: string;
 }
+
+export interface IStudentShortList {
+    id: string;
+    studentId: string;
+    roll: string;
+    name: string;
+    fatherName: string;
+    motherName: string;
+    photoURL: string;
+}

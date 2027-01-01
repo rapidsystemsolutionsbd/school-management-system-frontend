@@ -33,39 +33,84 @@ const FIELDS = ["name", "eiin", "location", "instituteHeadName", "email", "phone
 const IMAGE_TYPES = ["image/jpeg", "image/png"];
 
 const toForm = (school: ISchoolProfile) => Object.fromEntries(FIELDS.map((field) => [field, school[field] ?? ""])) as unknown as ISchoolProfileForm;
-
+type UploadSchoolImage = ReturnType<
+    typeof useUploadSchoolImageMutation
+>[0];
 /** A picked image that is not uploaded yet, with the saved one shown until then. */
-function useImagePick(saved: string | null | undefined, label: string) {
+function useImagePick(
+    saved: string | null | undefined,
+    label: string,
+    kind: SchoolImage,
+    upload: UploadSchoolImage,
+    message: string,
+) {
     const [file, setFile] = useState<File | null>(null);
     const [preview, setPreview] = useState<string | null>(null);
+    const [isUploading, setIsUploading] = useState(false);
+
     const inputRef = useRef<HTMLInputElement>(null);
 
-    useEffect(() => () => {
-        if (preview) URL.revokeObjectURL(preview);
+    useEffect(() => {
+        return () => {
+            if (preview) URL.revokeObjectURL(preview);
+        };
     }, [preview]);
 
     const clear = () => {
         setFile(null);
         setPreview(null);
-        if (inputRef.current) inputRef.current.value = "";
+
+        if (inputRef.current) {
+            inputRef.current.value = "";
+        }
     };
 
-    const onChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const onChange = async (event: ChangeEvent<HTMLInputElement>) => {
         const picked = event.target.files?.[0];
 
         if (!picked) return;
 
-        if (!IMAGE_TYPES.includes(picked.type) || picked.size > 2 * 1024 * 1024) {
+        if (
+            !IMAGE_TYPES.includes(picked.type) ||
+            picked.size > 2 * 1024 * 1024
+        ) {
             toast.error(`${label} must be a JPG or PNG of at most 2 MB.`);
             event.target.value = "";
             return;
         }
 
+        const objectUrl = URL.createObjectURL(picked);
+
         setFile(picked);
-        setPreview(URL.createObjectURL(picked));
+        setPreview(objectUrl);
+        setIsUploading(true);
+
+        try {
+            await upload({
+                kind,
+                file: picked,
+            }).unwrap();
+
+            toast.success(message);
+
+            clear();
+        } catch (error) {
+            getApiErrorMessage(error);
+        } finally {
+            setIsUploading(false);
+        }
     };
 
-    return { file, clear, field: { inputRef, onChange, preview: preview ?? apiFileUrl(saved), onRemove: file ? clear : undefined } };
+    return {
+        file,
+        isUploading,
+        field: {
+            inputRef,
+            onChange,
+            preview: preview ?? apiFileUrl(saved),
+            onRemove: file && !isUploading ? clear : undefined,
+        },
+    };
 }
 
 export default function InstituteSettingsPage() {
@@ -82,9 +127,25 @@ function InstituteForm({ school }: { school: ISchoolProfile }) {
     const form = useForm<ISchoolProfileForm>({ resolver: zodResolver(instituteSchema), defaultValues: saved, values: saved, resetOptions: { keepDirtyValues: true }, mode: "onBlur" });
 
     const [updateSchool] = useUpdateSchoolMutation();
-    const [uploadImage] = useUploadSchoolImageMutation();
-    const logo = useImagePick(school.logo, "The logo");
-    const signature = useImagePick(school.instituteHeadSign, "The signature");
+
+    const [uploadLogo] = useUploadSchoolImageMutation();
+    const [uploadSignature] = useUploadSchoolImageMutation();
+
+    const logo = useImagePick(
+        school.logo,
+        "Institute logo",
+        "logo",
+        uploadLogo,
+        "Institute logo saved successfully."
+    );
+
+    const signature = useImagePick(
+        school.instituteHeadSign,
+        "Institute head signature",
+        "head-sign",
+        uploadSignature,
+        "Institute head signature saved successfully."
+    );
 
     const { handleSubmit, reset, formState: { isSubmitting } } = form;
 
@@ -99,24 +160,10 @@ function InstituteForm({ school }: { school: ISchoolProfile }) {
             return;
         }
         reset(body);
-
-        const picks: [SchoolImage, typeof logo][] = [["logo", logo], ["head-sign", signature]];
-
-        for (const [kind, pick] of picks) {
-            if (!pick.file) continue;
-
-            try {
-                await uploadImage({ kind, file: pick.file }).unwrap();
-                pick.clear();
-            } catch (error) {
-                // The details are saved; the file stays chosen so it can be sent again.
-                getApiErrorMessage(error);
-                return;
-            }
-        }
-
-        toast.success("Institute settings saved successfully.");
+        toast.success("Institute details saved successfully.");
     };
+
+
 
     return (
         <div className="space-y-6">
@@ -147,16 +194,6 @@ function InstituteForm({ school }: { school: ISchoolProfile }) {
 
                             {/* Institute Details */}
                             <div className="space-y-4">
-                                <div>
-                                    <h3 className="text-foreground text-sm font-semibold">
-                                        Institute Details
-                                    </h3>
-
-                                    <p className="text-muted mt-1 text-xs">
-                                        Enter your institution&apos;s official details.
-                                    </p>
-                                </div>
-
                                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                                     <FormField<ISchoolProfileForm>
                                         name="name"
@@ -189,20 +226,8 @@ function InstituteForm({ school }: { school: ISchoolProfile }) {
                                 </div>
                             </div>
 
-                            <div className="border-border border-t" />
-
                             {/* Contact Information */}
                             <div className="space-y-4">
-                                <div>
-                                    <h3 className="text-foreground text-sm font-semibold">
-                                        Contact Information
-                                    </h3>
-
-                                    <p className="text-muted mt-1 text-xs">
-                                        Contact details for your institution.
-                                    </p>
-                                </div>
-
                                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                                     <FormField<ISchoolProfileForm>
                                         name="email"
@@ -228,37 +253,6 @@ function InstituteForm({ school }: { school: ISchoolProfile }) {
                                     </div>
                                 </div>
                             </div>
-                            <div className="border-border border-t" />
-
-                            {/* Branding & Authorization */}
-                            <section className="space-y-4">
-                                <div>
-                                    <h3 className="text-foreground text-sm font-semibold">
-                                        Branding & Authorization
-                                    </h3>
-                                    <p className="text-muted mt-1 text-xs">
-                                        Manage your institute logo and authorized signature.
-                                    </p>
-                                </div>
-
-                                <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-                                    <ImageUpload
-                                        label="Institute Logo"
-                                        description="PNG or JPG. Maximum 2 MB."
-                                        accept="image/png,image/jpeg"
-                                        aspect="square"
-                                        {...logo.field}
-                                    />
-
-                                    <ImageUpload
-                                        label="Institute Head Signature"
-                                        description="Upload a clear scanned signature, PNG or JPG. Maximum 2 MB."
-                                        accept="image/png,image/jpeg"
-                                        aspect="landscape"
-                                        {...signature.field}
-                                    />
-                                </div>
-                            </section>
                         </div>
 
                         {/* Footer */}
@@ -273,13 +267,54 @@ function InstituteForm({ school }: { school: ISchoolProfile }) {
                                     disabled={isSubmitting}
                                 >
                                     <Save className="mr-2 size-4" />
-                                    {isSubmitting ? "Saving..." : "Save Changes"}
+                                    {isSubmitting ? "Saving..." : "Save Institute Details"}
                                 </Button>
                             </div>
                         </div>
                     </div>
                 </form>
             </FormProvider>
+
+            <div className="border-border border-t" />
+
+            {/* Branding & Authorization */}
+            <section className="space-y-4">
+                <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+
+                    <div className="space-y-3">
+                        <ImageUpload
+                            label="Institute Logo"
+                            description="PNG or JPG. Maximum 2 MB."
+                            accept="image/png,image/jpeg"
+                            aspect="square"
+                            {...logo.field}
+                        />
+
+                        {logo.isUploading && (
+                            <p className="text-sm text-muted-foreground">
+                                Uploading institute logo...
+                            </p>
+                        )}
+                    </div>
+
+                    <div className="space-y-3">
+                        <ImageUpload
+                            label="Institute Head Signature"
+                            description="Upload a clear scanned signature, PNG or JPG. Maximum 2 MB."
+                            accept="image/png,image/jpeg"
+                            aspect="landscape"
+                            {...signature.field}
+                        />
+
+                        {signature.isUploading && (
+                            <p className="text-sm text-muted-foreground">
+                                Uploading institute head signature...
+                            </p>
+                        )}
+                    </div>
+
+                </div>
+            </section>
         </div>
     );
 }

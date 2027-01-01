@@ -67,7 +67,8 @@ export default function AddFeeSubHeadConfig({
     const handleFormSubmit = (
         values: IFeeSubHeadConfigForm
     ) => {
-        onSubmit(values, feeSubHeadItem?.id);
+        console.log({ feeSubHeadItem })
+        onSubmit(values, feeSubHeadItem?.feeHead);
     };
 
     if (!open) return null;

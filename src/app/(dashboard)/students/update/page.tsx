@@ -12,6 +12,7 @@ import PhotoUpdateForm from "./PhotoUpdateForm";
 import StudentDetailsUpdate from "./StudentDetailsUpdate";
 import StudentUpdateStatus from "./StudentUpdateStatus";
 import StudentUpdateClass from "./StudentUpdateClass";
+// import StudentUpdateForm from "./StudentUpdateForm";
 
 type RegistrationTab = "basic" | "photo" | "details" | "class" | "status";
 

@@ -68,8 +68,8 @@ export function UserDrawer({ user, onClose }: { user?: IAccessUser; onClose: () 
     const rolesLocked = !canReadRoles
         ? "You don't have access to the list of roles."
         : user
-          ? (ownAccess(user) ?? (access.can(ACCESS_CODES.setUserRoles) ? undefined : "You don't have access to change roles."))
-          : undefined;
+            ? (ownAccess(user) ?? (access.can(ACCESS_CODES.setUserRoles) ? undefined : "You don't have access to change roles."))
+            : undefined;
     const adminLocked = user ? (user.id === access.userId ? "You cannot block yourself or change your own admin right." : lastAdmin(user)) : undefined;
 
     const save = async (values: IUserFormValues) => {
@@ -79,12 +79,14 @@ export function UserDrawer({ user, onClose }: { user?: IAccessUser; onClose: () 
                 toast.success(`${values.fullName.trim()} was added.`);
             } else {
                 if (canEditDetails) {
-                    await updateUser({
+                    const res = await updateUser({
                         id: user.id,
                         fullName: values.fullName.trim(),
                         isActive: values.isActive,
                         ...(access.hasFullAccess && { isSchoolAdmin: values.isSchoolAdmin }),
                     }).unwrap();
+
+                    console.log({ res })
                 }
                 if (
                     !rolesLocked &&
@@ -93,12 +95,18 @@ export function UserDrawer({ user, onClose }: { user?: IAccessUser; onClose: () 
                         user.roles.map((role) => role.id),
                     )
                 ) {
-                    await setUserRoles({ id: user.id, roleIds: values.roleIds }).unwrap();
+                    const payload = {
+                        id: user.id, roleIds: values.roleIds
+                    }
+                    console.log(payload)
+                    const response = await setUserRoles(payload).unwrap();
+                    console.log({ response })
                 }
                 toast.success(`${values.fullName.trim()} was saved.`);
             }
             onClose();
         } catch (error) {
+            console.log("Error saving user:", error);
             setGrantAdmin(null);
             showFormError(error, form.setError, FIELDS);
         }
