@@ -18,6 +18,10 @@ export const TYPE_TONES: Record<PermissionType, BadgeTone> = {
     Screen: "neutral",
 };
 
+// The API lists these only for a super admin on "Platform".
+const PLATFORM_GROUPS = ["debug", "endpointpermissions", "permissions", "tenants"];
+const isPlatformGroup = (name: string) => PLATFORM_GROUPS.includes(name.replace(/\s+/g, "").toLowerCase());
+
 interface PermissionPickerProps {
     groups: IPermissionGroup[];
     /** Chosen codes. The "always included" ones are shown as chosen whether listed or not. */
@@ -30,15 +34,17 @@ interface PermissionPickerProps {
 const quickButton = "border-border text-foreground hover:bg-muted-background focus-visible:ring-ring cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium focus-visible:ring-2 focus-visible:outline-none";
 
 export function PermissionPicker({ groups, value, onChange, readOnlyReason }: PermissionPickerProps) {
-    const { can, hasFullAccess } = useAccess();
+    const { can, hasFullAccess, isSuperAdmin } = useAccess();
     const [search, setSearch] = useState("");
     const [selectedOnly, setSelectedOnly] = useState(false);
     const [open, setOpen] = useState<string[]>([]);
 
     const selected = new Set(value);
-    const isChecked = (item: IPermissionItem) => item.isDefault || selected.has(item.code);
+    // Rows that share a code are one permission: they are ticked, locked and counted together.
+    const defaults = new Set(groups.flatMap((group) => group.permissions.filter((item) => item.isDefault).map((item) => item.code)));
+    const isChecked = (item: IPermissionItem) => defaults.has(item.code) || selected.has(item.code);
     // Users who aren't admins can only give or take away what they hold.
-    const isLocked = (item: IPermissionItem) => !!readOnlyReason || item.isDefault || !can(item.code);
+    const isLocked = (item: IPermissionItem) => !!readOnlyReason || defaults.has(item.code) || !can(item.code);
 
     const change = (items: IPermissionItem[], wanted: (item: IPermissionItem) => boolean) => {
         const next = new Set(value);
@@ -91,8 +97,9 @@ export function PermissionPicker({ groups, value, onChange, readOnlyReason }: Pe
             {visible.length === 0 && <EmptyState title="Nothing to show" description={selectedOnly ? "Nothing is selected yet, or the search matches none of it." : "No permission matches your search."} />}
 
             {visible.map((group, index) => {
-                const count = group.permissions.filter(isChecked).length;
-                const all = count === group.permissions.length;
+                const count = new Set(group.permissions.filter(isChecked).map((item) => item.code)).size;
+                const total = new Set(group.permissions.map((item) => item.code)).size;
+                const all = count === total;
                 // Searching opens the matches.
                 const expanded = !!text || selectedOnly || open.includes(group.group);
                 const editable = group.permissions.some((item) => !isLocked(item));
@@ -122,7 +129,7 @@ export function PermissionPicker({ groups, value, onChange, readOnlyReason }: Pe
                                     <ChevronDown aria-hidden="true" className={cn("text-muted size-4 shrink-0 transition-transform", !expanded && "-rotate-90")} />
                                     <span className="text-foreground text-sm font-semibold break-words">{group.group}</span>
                                     <span className="text-muted text-xs">
-                                        {count} of {group.permissions.length} selected
+                                        {count} of {total} selected
                                     </span>
                                 </button>
                             </h3>
@@ -138,13 +145,15 @@ export function PermissionPicker({ groups, value, onChange, readOnlyReason }: Pe
                             )}
                         </div>
 
+                        {isSuperAdmin && isPlatformGroup(group.group) && <p className="bg-warning/10 text-foreground border-border border-t px-3 py-2 text-sm">These give control over all schools.</p>}
+
                         {expanded && (
                             <ul id={`permission-group-${index}`} className="border-border divide-border divide-y border-t">
                                 {group.shown.map((item) => {
                                     const locked = isLocked(item);
 
                                     return (
-                                        <li key={item.code} className="flex items-center gap-2 px-3 py-2.5">
+                                        <li key={`${item.code}-${item.name}`} className="flex items-center gap-2 px-3 py-2.5">
                                             <label className={cn("flex min-w-0 flex-1 items-center gap-3", locked ? "cursor-not-allowed" : "cursor-pointer")}>
                                                 <input
                                                     type="checkbox"
@@ -155,7 +164,7 @@ export function PermissionPicker({ groups, value, onChange, readOnlyReason }: Pe
                                                 />
                                                 <span className="min-w-0">
                                                     <span className="text-foreground block text-sm break-words">{item.name}</span>
-                                                    {item.isDefault ? (
+                                                    {defaults.has(item.code) ? (
                                                         <span className="text-muted block text-xs">Always included</span>
                                                     ) : (
                                                         !readOnlyReason && !can(item.code) && <span className="text-muted block text-xs">You don&apos;t have this yourself</span>

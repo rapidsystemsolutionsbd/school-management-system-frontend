@@ -6,6 +6,7 @@ import type {
     IAccessUserDetail,
     IAccessUserQuery,
     IAccessUserUpdate,
+    IApiEndpoint,
     ICustomPermissionForm,
     IMyAccess,
     IPermissionGroup,
@@ -24,12 +25,25 @@ const CHANGED = ["AccessRole", "AccessUser", "MyAccess"] as const;
 const ROLE_LIST = { type: "AccessRole", id: "LIST" } as const;
 const USER_LIST = { type: "AccessUser", id: "LIST" } as const;
 
+/** The school a request is about; none means the platform (or, for a school admin, their own). */
+export interface ISchoolArg {
+    tenantId?: string;
+}
+
+const inSchool = (path: string, tenantId?: string) => `${path}${buildQueryString({ tenantId })}`;
+const schoolTag = <T extends "AccessRole" | "AccessUser" | "Permission">(type: T, tenantId?: string) => ({ type, id: `SCHOOL-${tenantId ?? "own"}` });
+
 export const accessApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
-        getPermissionCatalog: builder.query<IPermissionGroup[], void>({
-            query: () => "/access/permissions",
+        getPermissionCatalog: builder.query<IPermissionGroup[], ISchoolArg>({
+            query: ({ tenantId }) => inSchool("/access/permissions", tenantId),
             transformResponse: items<IPermissionGroup[]>,
-            providesTags: ["Permission"],
+            providesTags: (_result, _error, { tenantId }) => ["Permission", schoolTag("Permission", tenantId)],
+        }),
+        getApiEndpoints: builder.query<IApiEndpoint[], ISchoolArg>({
+            query: ({ tenantId }) => inSchool("/access/endpoints", tenantId),
+            transformResponse: items<IApiEndpoint[]>,
+            providesTags: (_result, _error, { tenantId }) => ["Permission", schoolTag("Permission", tenantId)],
         }),
         createPermission: builder.mutation<IApiResponse<IPermissionItem>, ICustomPermissionForm>({
             query: (body) => ({ url: "/access/permissions", method: "POST", body }),
@@ -44,18 +58,18 @@ export const accessApi = baseApi.injectEndpoints({
             query: (body) => ({ url: "/access/my-password", method: "POST", body }),
         }),
 
-        getAccessRoles: builder.query<IAccessRole[], void>({
-            query: () => "/access/roles",
+        getAccessRoles: builder.query<IAccessRole[], ISchoolArg>({
+            query: ({ tenantId }) => inSchool("/access/roles", tenantId),
             transformResponse: items<IAccessRole[]>,
-            providesTags: ["AccessRole", ROLE_LIST],
+            providesTags: (_result, _error, { tenantId }) => ["AccessRole", ROLE_LIST, schoolTag("AccessRole", tenantId)],
         }),
         getAccessRole: builder.query<IAccessRoleDetail, string>({
             query: (id) => `/access/roles/${id}`,
             transformResponse: items<IAccessRoleDetail>,
             providesTags: (_result, _error, id) => [{ type: "AccessRole", id }],
         }),
-        createAccessRole: builder.mutation<IAccessRoleDetail, IRoleSave>({
-            query: (body) => ({ url: "/access/roles", method: "POST", body }),
+        createAccessRole: builder.mutation<IAccessRoleDetail, IRoleSave & ISchoolArg>({
+            query: ({ tenantId, ...body }) => ({ url: inSchool("/access/roles", tenantId), method: "POST", body }),
             transformResponse: items<IAccessRoleDetail>,
             invalidatesTags: [...CHANGED],
         }),
@@ -85,15 +99,15 @@ export const accessApi = baseApi.injectEndpoints({
         getAccessUsers: builder.query<{ items: IAccessUser[]; pagination: IPagination }, IAccessUserQuery>({
             query: (params) => `/access/users${buildQueryString({ ...params })}`,
             transformResponse: (response: IApiResponse<IAccessUser[]>) => ({ items: response.items, pagination: response.pagination }),
-            providesTags: ["AccessUser", USER_LIST],
+            providesTags: (_result, _error, { tenantId }) => ["AccessUser", USER_LIST, schoolTag("AccessUser", tenantId)],
         }),
         getAccessUser: builder.query<IAccessUserDetail, string>({
             query: (id) => `/access/users/${id}`,
             transformResponse: items<IAccessUserDetail>,
             providesTags: (_result, _error, id) => [{ type: "AccessUser", id }],
         }),
-        createAccessUser: builder.mutation<IAccessUserDetail, IAccessUserCreate>({
-            query: (body) => ({ url: "/access/users", method: "POST", body }),
+        createAccessUser: builder.mutation<IAccessUserDetail, IAccessUserCreate & ISchoolArg>({
+            query: ({ tenantId, ...body }) => ({ url: inSchool("/access/users", tenantId), method: "POST", body }),
             transformResponse: items<IAccessUserDetail>,
             invalidatesTags: [...CHANGED],
         }),
@@ -121,6 +135,7 @@ export const accessApi = baseApi.injectEndpoints({
 
 export const {
     useGetPermissionCatalogQuery,
+    useGetApiEndpointsQuery,
     useCreatePermissionMutation,
     useGetMyAccessQuery,
     useChangeMyPasswordMutation,
